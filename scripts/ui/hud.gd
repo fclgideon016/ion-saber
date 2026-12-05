@@ -60,31 +60,33 @@ func _build_left_panel() -> void:
 
 	_hull_bar = ProgressBar.new()
 	_hull_bar.position = Vector2(12, 14)
-	_hull_bar.size = Vector2(136, 18)
+	_hull_bar.size = Vector2(136, 16)
+	_hull_bar.custom_minimum_size = Vector2(0, 16)
 	_hull_bar.show_percentage = false
 	_hull_bar.modulate = Color(0.45, 1.0, 0.55)
 	add_child(_hull_bar)
 
 	_shield_bar = ProgressBar.new()
-	_shield_bar.position = Vector2(12, 36)
+	_shield_bar.position = Vector2(12, 48)
 	_shield_bar.size = Vector2(136, 12)
+	_shield_bar.custom_minimum_size = Vector2(0, 12)
 	_shield_bar.show_percentage = false
 	_shield_bar.modulate = Color(0.35, 0.8, 1.0)
 	add_child(_shield_bar)
 
 	_hp_label = Label.new()
-	_hp_label.position = Vector2(12, 52)
+	_hp_label.position = Vector2(12, 76)
 	_hp_label.add_theme_font_size_override("font_size", 12)
 	add_child(_hp_label)
 
 	var stats_title := Label.new()
 	stats_title.text = "STATS"
-	stats_title.position = Vector2(12, 88)
+	stats_title.position = Vector2(12, 120)
 	stats_title.add_theme_font_size_override("font_size", 15)
 	add_child(stats_title)
 
 	var stats_box := VBoxContainer.new()
-	stats_box.position = Vector2(12, 110)
+	stats_box.position = Vector2(12, 144)
 	stats_box.add_theme_constant_override("separation", 4)
 	add_child(stats_box)
 
