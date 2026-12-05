@@ -26,7 +26,7 @@ const WAVE_ENEMY_POOLS: Dictionary = {
 	8: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser"],
 	9: ["drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
 	10: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
-	11: ["drone", "shooter", "shooter", "cruiser", "cruiser"],
+	11: ["drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
 	12: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser"],
 	13: ["drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
 	14: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],

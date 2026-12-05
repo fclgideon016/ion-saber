@@ -68,6 +68,8 @@ func _physics_process(delta: float) -> void:
 		_slow_timer -= delta
 	position.y += speed * delta
 	position.x += sin(_time * data.sway_frequency + _phase) * data.sway_amplitude * delta
+	if data.id == &"boss" and position.y > 240.0:
+		position.y = 240.0
 
 	if data.shoot_cooldown > 0.0:
 		_shoot_timer -= delta

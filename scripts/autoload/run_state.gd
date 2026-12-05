@@ -163,7 +163,7 @@ func _player_node() -> Player:
 func get_stat_int(stat: int) -> int:
 	if stats == null:
 		return 0
-	return stats.get_int(stat)
+	return int(round(get_stat(stat)))
 
 
 func get_effect_total(effect_id: StringName) -> float:

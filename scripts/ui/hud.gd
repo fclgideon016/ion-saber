@@ -308,23 +308,29 @@ func _effect_line(id: StringName, total: float) -> String:
 		&"explosion_radius":
 			return "+%d%% Explosionsradius" % int(100.0 * total)
 		&"slow_power":
-			return "Verlangsamung verstärkt (55 %)"
+			return "Verlangsamung verstärkt (65 %)"
 		&"wave_start_invuln":
 			return "%.1fs Unverwundbarkeit bei Wellenstart" % total
+		&"credits_damage":
+			var steps_d := floorf(float(RunState.credits) / 20.0)
+			return "+%d%% Schaden aus Credits (live)" % int(total * minf(steps_d, 8.0))
+		&"credits_speed":
+			var steps_s := floorf(float(RunState.credits) / 30.0)
+			return "+%d%% Tempo aus Credits (live)" % int(total * minf(steps_s, 8.0))
 	return ""
 
 
 func _format_stat(stat: int) -> String:
 	var stat_name: String = StatType.DISPLAY_NAMES.get(stat, "???")
+	if stat == StatType.Type.CRIT_CHANCE or stat == StatType.Type.CRIT_DAMAGE:
+		return "%s: %d%%" % [stat_name, roundi(RunState.get_stat(stat))]
 	if StatType.IS_PERCENT.get(stat, false):
-		return "%s: %+d%%" % [stat_name, RunState.get_stat_int(stat)]
+		return "%s: %+d%%" % [stat_name, roundi(RunState.get_stat(stat))]
 	match stat:
-		StatType.Type.CRIT_CHANCE, StatType.Type.CRIT_DAMAGE:
-			return "%s: %d%%" % [stat_name, RunState.get_stat_int(stat)]
 		StatType.Type.HULL_REGEN, StatType.Type.SHIELD_REGEN:
 			return "%s: %.1f/s" % [stat_name, RunState.get_stat(stat)]
 		_:
-			return "%s: %d" % [stat_name, RunState.get_stat_int(stat)]
+			return "%s: %d" % [stat_name, roundi(RunState.get_stat(stat))]
 
 
 func _refresh_rows() -> void:
