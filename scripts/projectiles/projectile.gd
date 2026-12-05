@@ -24,6 +24,7 @@ func setup(p_direction: Vector2, p_speed: float, p_damage: float, p_from_player:
 
 
 func _ready() -> void:
+	add_to_group("projectiles")
 	area_entered.connect(_on_area_entered)
 
 

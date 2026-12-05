@@ -25,6 +25,7 @@ var wave_time_left := 0.0
 var spawn_interval := 1.0
 var spawn_timer := 0.0
 var kills := 0
+var _wave_banner: Label
 
 const ARENA := Rect2(160, 0, 960, 720)
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 	shop.continue_pressed.connect(_on_shop_continue)
 	pause_overlay = PauseOverlay.new()
 	add_child(pause_overlay)
+	_build_wave_banner()
 	_start_wave(1)
 
 
@@ -70,7 +72,38 @@ func _start_wave(index: int) -> void:
 	spawn_timer = 0.5
 	shop.visible = false
 	pause_overlay.combat_active = true
+	for projectile in get_tree().get_nodes_in_group("projectiles"):
+		projectile.queue_free()
+	_show_wave_banner(index)
 	Events.wave_started.emit(wave)
+
+
+func _build_wave_banner() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 15
+	add_child(layer)
+	_wave_banner = Label.new()
+	_wave_banner.text = ""
+	_wave_banner.add_theme_font_size_override("font_size", 56)
+	_wave_banner.add_theme_color_override("font_color", Color(0.37, 0.84, 1.0))
+	_wave_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_wave_banner.add_theme_constant_override("outline_size", 8)
+	_wave_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_wave_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_wave_banner.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_wave_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wave_banner.visible = false
+	layer.add_child(_wave_banner)
+
+
+func _show_wave_banner(index: int) -> void:
+	_wave_banner.text = "WELLE %d" % index
+	_wave_banner.visible = true
+	_wave_banner.modulate = Color(1, 1, 1, 1)
+	var tween := create_tween()
+	tween.tween_interval(1.1)
+	tween.tween_property(_wave_banner, "modulate:a", 0.0, 0.7)
+	tween.tween_callback(func(): _wave_banner.visible = false)
 
 
 func _end_wave() -> void:
