@@ -99,12 +99,12 @@ func _build_left_panel() -> void:
 
 	var effects_title := Label.new()
 	effects_title.text = "SPEZIAL"
-	effects_title.position = Vector2(12, 316)
+	effects_title.position = Vector2(12, 376)
 	effects_title.add_theme_font_size_override("font_size", 15)
 	add_child(effects_title)
 
 	_effects_box = VBoxContainer.new()
-	_effects_box.position = Vector2(12, 338)
+	_effects_box.position = Vector2(12, 398)
 	_effects_box.add_theme_constant_override("separation", 3)
 	add_child(_effects_box)
 

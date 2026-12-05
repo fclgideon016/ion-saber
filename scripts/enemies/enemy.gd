@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 
 	var speed := data.speed * _speed_scale
 	if _slow_timer > 0.0:
-		speed *= 0.6 - 0.15 * minf(RunState.get_effect_total(&"slow_power"), 1.0)
+		speed *= 0.6 - 0.25 * minf(RunState.get_effect_total(&"slow_power"), 1.0)
 		_slow_timer -= delta
 	position.y += speed * delta
 	position.x += sin(_time * data.sway_frequency + _phase) * data.sway_amplitude * delta

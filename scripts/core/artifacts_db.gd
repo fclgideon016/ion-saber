@@ -17,18 +17,18 @@ static func roll_offers(count: int, excluded_ids: Array = []) -> Array[ArtifactD
 
 static func _build() -> void:
 	_artifacts = [
-		_make(&"zwillingsspulen", "Zwillingsspulen", "Alle Waffen feuern eine zweite Salve pro Schuss", [], {&"double_shot": 1.0}),
-		_make(&"blutpakt", "Blutpakt", "+60 % Schaden, aber Hüllenregen stoppt komplett", [[StatType.Type.DAMAGE, 0.0, 60.0]], {&"no_hull_regen": 1.0}),
-		_make(&"spiegelschild", "Spiegelschild", "+50 % Reflektor und +5 Schild — Geschosse prallen massiv zurück", [[StatType.Type.REFLECTOR, 0.0, 50.0], [StatType.Type.SHIELD, 5.0, 0.0]], {}),
-		_make(&"overdrive_kern", "Overdrive-Kern", "+40 % Angriffstempo, aber Gegner werden 15 % schneller", [[StatType.Type.ATTACK_SPEED, 0.0, 40.0]], {&"enemy_speed_up": 0.15}),
-		_make(&"goldrausch", "Goldrausch", "+40 % Credits, aber −10 % Schaden — stark mit Kredit-Items", [[StatType.Type.DAMAGE, 0.0, -10.0]], {&"credit_mult": 0.4}),
-		_make(&"zeitsplitter", "Zeitsplitter", "+10 s Wellenzeit, aber +10 % Gegner-HP", [], {&"wave_time_up": 10.0, &"enemy_hp_up": 0.10}),
-		_make(&"phantom_protokoll", "Phantom-Protokoll", "2 s Unverwundbarkeit bei jedem Wellenstart", [], {&"wave_start_invuln": 2.0}),
-		_make(&"kettenreaktor", "Kettenreaktor", "Explosionen bei Abschuss +2 Stacks und +50 % Explosionsradius", [], {&"explosion_on_kill": 2.0, &"explosion_radius": 0.5}),
-		_make(&"kryo_ampulle", "Kryo-Ampulle", "Verlangsamung trifft 55 % statt 40 % — stark mit Frostkern", [], {&"slow_power": 1.0}),
-		_make(&"praezisionsmatrix", "Präzisionsmatrix", "+10 % Krit-Chance und +30 % Krit-Schaden", [[StatType.Type.CRIT_CHANCE, 0.0, 10.0], [StatType.Type.CRIT_DAMAGE, 0.0, 30.0]], {}),
-		_make(&"leviathan_rumpf", "Leviathan-Rumpf", "+10 Hülle und +2/s Hüllenregen, aber −15 % Angriffstempo", [[StatType.Type.HULL, 10.0, 0.0], [StatType.Type.HULL_REGEN, 2.0, 0.0], [StatType.Type.ATTACK_SPEED, 0.0, -15.0]], {}),
-		_make(&"vampir_syphon", "Vampir-Syphon", "+2 Hülle pro Abschuss, aber −1/s Schildregen", [[StatType.Type.SHIELD_REGEN, -1.0, 0.0]], {&"heal_on_kill": 2.0}),
+		_make(&"zwillingsspulen", "Zwillingsspulen", "Alle Waffen feuern eine zweite Salve pro Schuss, aber −30 % Schaden", [[StatType.Type.DAMAGE, 0.0, -30.0]], {&"double_shot": 1.0}),
+		_make(&"blutpakt", "Blutpakt", "+100 % Schaden und −10 Hülle, Hüllenregen stoppt komplett", [[StatType.Type.DAMAGE, 0.0, 100.0], [StatType.Type.HULL, -10.0, 0.0]], {&"no_hull_regen": 1.0}),
+		_make(&"spiegelschild", "Spiegelschild", "+100 % Reflektor und +5 Schild, aber −25 % Angriffstempo", [[StatType.Type.REFLECTOR, 0.0, 100.0], [StatType.Type.SHIELD, 5.0, 0.0], [StatType.Type.ATTACK_SPEED, 0.0, -25.0]], {}),
+		_make(&"overdrive_kern", "Overdrive-Kern", "+60 % Angriffstempo, aber Gegner werden 25 % schneller", [[StatType.Type.ATTACK_SPEED, 0.0, 60.0]], {&"enemy_speed_up": 0.25}),
+		_make(&"goldrausch", "Goldrausch", "+60 % Credits, aber −15 % Schaden — stark mit Kredit-Items", [[StatType.Type.DAMAGE, 0.0, -15.0]], {&"credit_mult": 0.6}),
+		_make(&"zeitsplitter", "Zeitsplitter", "+15 s Wellenzeit pro Welle, aber +20 % Gegner-HP", [], {&"wave_time_up": 15.0, &"enemy_hp_up": 0.20}),
+		_make(&"phantom_protokoll", "Phantom-Protokoll", "3 s Unverwundbarkeit bei jedem Wellenstart, aber −15 % Schaden", [[StatType.Type.DAMAGE, 0.0, -15.0]], {&"wave_start_invuln": 3.0}),
+		_make(&"kettenreaktor", "Kettenreaktor", "Explosionen bei Abschuss +2 Stacks und +80 % Explosionsradius, aber −10 % Angriffstempo", [[StatType.Type.ATTACK_SPEED, 0.0, -10.0]], {&"explosion_on_kill": 2.0, &"explosion_radius": 0.8}),
+		_make(&"kryo_ampulle", "Kryo-Ampulle", "Gegner werden 65 % statt 40 % verlangsamt, aber −10 % Schaden — stark mit Frostkern", [[StatType.Type.DAMAGE, 0.0, -10.0]], {&"slow_power": 1.0}),
+		_make(&"praezisionsmatrix", "Präzisionsmatrix", "+15 % Krit-Chance und +50 % Krit-Schaden, aber −15 % Angriffstempo", [[StatType.Type.CRIT_CHANCE, 0.0, 15.0], [StatType.Type.CRIT_DAMAGE, 0.0, 50.0], [StatType.Type.ATTACK_SPEED, 0.0, -15.0]], {}),
+		_make(&"leviathan_rumpf", "Leviathan-Rumpf", "+15 Hülle und +3/s Hüllenregen, aber −25 % Angriffstempo", [[StatType.Type.HULL, 15.0, 0.0], [StatType.Type.HULL_REGEN, 3.0, 0.0], [StatType.Type.ATTACK_SPEED, 0.0, -25.0]], {}),
+		_make(&"vampir_syphon", "Vampir-Syphon", "+3 Hülle pro Abschuss, aber −2/s Schildregen", [[StatType.Type.SHIELD_REGEN, -2.0, 0.0]], {&"heal_on_kill": 3.0}),
 	]
 
 

@@ -6,6 +6,8 @@ const MAX_WAVES := 15
 const WAVE_DURATION := 25.0
 const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 
+const ARTIFACT_WAVES: Array[int] = [4, 8, 12]
+
 const WAVE_MODIFIERS: Array[Dictionary] = [
 	{"name": "SCHWARM", "desc": "Doppelter Spawn-Strom, 30 % weniger Credits", "spawn": 0.55, "credits": 0.7, "hp": 1.0, "speed": 1.0},
 	{"name": "ELITE-EXPEDITION", "desc": "Weniger Gegner, +50 % Gegner-HP", "spawn": 1.7, "credits": 1.0, "hp": 1.5, "speed": 1.0},
@@ -42,7 +44,6 @@ var credit_factor := 1.0
 var wave_modifier: Dictionary = {}
 var boss: Enemy = null
 var _special_wave := false
-var _last_wave_special := false
 var artifact_picker: ArtifactPicker
 var _wave_banner: Label
 var _wave_mod_label: Label
@@ -104,14 +105,13 @@ func _start_wave(index: int) -> void:
 	wave_time_left = WAVE_DURATION + RunState.get_effect_total(&"wave_time_up")
 	wave_modifier = {}
 	credit_factor = 1.0
-	if index >= 5:
+	_special_wave = ARTIFACT_WAVES.has(index)
+	if _special_wave:
 		wave_modifier = WAVE_MODIFIERS.pick_random()
 		credit_factor = float(wave_modifier.get("credits", 1.0))
-	_special_wave = index >= 4 and index < MAX_WAVES and not _last_wave_special and randf() < 0.18
-	_last_wave_special = _special_wave
 	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index)) * float(wave_modifier.get("spawn", 1.0))
 	if _special_wave:
-		spawn_interval *= 0.8
+		spawn_interval *= 0.85
 	spawn_timer = 0.5
 	boss = null
 	shop.visible = false
@@ -165,7 +165,7 @@ func _show_wave_banner(index: int) -> void:
 		_wave_mod_label.text = "Besiege den Overlord!"
 	elif _special_wave:
 		_wave_banner.text = "ARTIFAKT-WELLE"
-		_wave_mod_label.text = "Schwer, aber am Ende winkt ein Artefakt!"
+		_wave_mod_label.text = "%s — %s\nAm Ende winkt ein Artefakt!" % [wave_modifier.get("name"), wave_modifier.get("desc")]
 	elif not wave_modifier.is_empty():
 		_wave_mod_label.text = "%s — %s" % [wave_modifier.get("name"), wave_modifier.get("desc")]
 	_wave_banner_box.visible = true
@@ -217,8 +217,6 @@ func _spawn_enemy(forced_id: StringName = &"") -> Enemy:
 	if not wave_modifier.is_empty():
 		hp_scale *= float(wave_modifier.get("hp", 1.0))
 	hp_scale *= 1.0 + RunState.get_effect_total(&"enemy_hp_up")
-	if _special_wave:
-		hp_scale *= 1.5
 	var elite_chance := 0.3 if _special_wave else 0.12
 	var is_elite := forced_id == &"" and wave >= 4 and randf() < elite_chance
 	var speed_scale := float(wave_modifier.get("speed", 1.0)) * (1.0 + RunState.get_effect_total(&"enemy_speed_up"))

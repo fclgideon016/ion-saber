@@ -11,9 +11,9 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
   3. Nächste Welle — Schwierigkeit steigt
 - **Run-Ende:** nach Welle 15 (Sieg, sobald der Boss tot ist) oder Tod (Game Over), danach Neustart mit frischem Run
 - **Wellen-Länge:** 15 Wellen à ca. 25 Sekunden (Boss-Welle ohne Timer, bis der Overlord fällt) → Run ~10–12 Minuten inkl. Shops
-- **Wellen-Modifikatoren ab Welle 5:** jede Welle erhält zufällig einen Zusatz-Regel-Mutator, angezeigt im Wellen-Banner:
+- **Wellen-Modifikatoren nur auf Artefakt-Wellen:** normale Wellen laufen ohne Zusatzregeln; nur die Artefakt-Wellen (4/8/12) ziehen zufällig einen Mutator, angezeigt im Wellen-Banner:
   - Schwarm (doppelter Spawn-Strom, −30 % Credits) · Elite-Expedition (weniger Gegner, +50 % HP) · Turbulenzen (+25 % Gegnertempo) · Glückskasse (+50 % Credits, +15 % HP)
-- **Elite-Gegner ab Welle 5:** ~12 % Chance pro Spawn — goldener Ring, ×1,25 Größe, 3× HP, +50 % Credits
+- **Elite-Gegner ab Welle 4:** ~12 % Chance pro Spawn — goldener Ring, ×1,25 Größe, 3× HP, +50 % Credits
 - **Boss (Welle 15):** Overlord — 150 Basis-HP (× Wellen-Skalierung), Ring-Salven mit 12 Projektilen, 150–200 Credits, ohne Zeitlimit; Sieg erst mit seinem Tod
 - **Endscreen:** Spielzeit, Abschüsse, Credits, alle 9 Stats und die komplette Item-Liste
 - **Playtest-Logging:** Am Run-Ende wird eine JSON-Zeile (Zeit, Sieg, Endwelle, Spielzeit, Kills, Credits, letzter Modifikator, Stats, Items, Waffen) an `user://playtest_log.jsonl` angehängt — unter Windows `%APPDATA%\Godot\app_userdata\Ion Saber\`
@@ -88,7 +88,19 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
   - Kreditlinie: +2 % Schaden pro volle 20 Credits (pro Stack)
   - Kriegsanleihen: +3 % Angriffstempo pro volle 30 Credits (pro Stack)
 - **Zufalls-Start-Item:** Jeder Run beginnt mit 1 zufälligen Item aus dem Pool — unterschiedliche Ausgangslagen pro Durchlauf
-- **Artefakt-Wellen:** Ab Welle 4 ~18 % Chance pro Welle (nie zweimal hintereinander): +50 % Gegner-HP, dichterer Spawn, 30 % Elite-Chance; nach der Welle wählt man 1 von 3 zufälligen Artefakten aus einem Pool von 12 — starke Build-Definierer, teils mit Trade-off, teils kombinierbar (Zwillingsspulen+Multischuss, Kryo-Ampulle+Frostkern, Goldrausch+Kredit-Items, Kettenreaktor+Fusionssprengkopf, Präzisionsmatrix+Krit-Kaskade, Spiegelschild+Schildklinge)
+- **Artefakt-Wellen (fix):** Welle 4, 8 und 12 sind besondere Wellen — zufälliger Modifikator, dichterer Spawn (−15 % Spawn-Intervall), 30 % Elite-Chance; nach der Welle wählt man 1 von 3 zufälligen Artefakten aus einem Pool von 12 (einmalig pro Run, keine Wiederholung). Artefakte sind starke Build-Definierer mit echten Trade-offs, teils kombinierbar (Zwillingsspulen+Multischuss, Kryo-Ampulle+Frostkern, Goldrausch+Kredit-Items, Kettenreaktor+Fusionssprengkopf, Präzisionsmatrix+Krit-Kaskade, Spiegelschild+Schildklinge):
+  - **Zwillingsspulen** — zweite Salve pro Schuss, −30 % Schaden
+  - **Blutpakt** — +100 % Schaden, −10 Hülle, Hüllenregen stoppt
+  - **Spiegelschild** — +100 % Reflektor, +5 Schild, −25 % Angriffstempo
+  - **Overdrive-Kern** — +60 % Angriffstempo, Gegner +25 % Tempo
+  - **Goldrausch** — +60 % Credits, −15 % Schaden
+  - **Zeitsplitter** — +15 s Wellenzeit, +20 % Gegner-HP
+  - **Phantom-Protokoll** — 3 s Unverwundbarkeit bei Wellenstart, −15 % Schaden
+  - **Kettenreaktor** — Explosionen +2 Stacks, +80 % Radius, −10 % Angriffstempo
+  - **Kryo-Ampulle** — Verlangsamung 65 % statt 40 %, −10 % Schaden
+  - **Präzisionsmatrix** — +15 % Krit-Chance, +50 % Krit-Schaden, −15 % Angriffstempo
+  - **Leviathan-Rumpf** — +15 Hülle, +3/s Hüllenregen, −25 % Angriffstempo
+  - **Vampir-Syphon** — +3 Hülle pro Abschuss, −2/s Schildregen
 - **Dynamische Stats:** Alle konditionalen Boni (Kredit-Boni, Wut, Schildklinge, Krit-Tempo) fließen zentral in `RunState.get_stat()` — HUD, Endscreen und Waffen rechnen identisch und live
 - **SPEZIAL-Sektion im HUD:** Aktive Effekt-Boni (Projektile, Durchschlag, Heilung, Artefakt-Effekte …) werden links unter den Stats aufgelistet
 - **Build-Achsen über Spezial-Items:**
