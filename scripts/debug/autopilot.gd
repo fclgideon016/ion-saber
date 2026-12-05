@@ -268,6 +268,11 @@ func _later(action: StringName, seconds: float) -> void:
 	_timer.start(seconds)
 
 
+func schedule_restart() -> void:
+	if active:
+		_later(&"restart", 1.2)
+
+
 func _on_timer() -> void:
 	var action := _pending
 	_pending = &""
@@ -278,6 +283,9 @@ func _on_timer() -> void:
 			_continue_buying()
 		&"finish":
 			_finish_shop()
+		&"restart":
+			get_tree().paused = false
+			get_tree().reload_current_scene()
 
 
 func _handle_wave_end() -> void:

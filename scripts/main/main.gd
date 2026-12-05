@@ -379,12 +379,7 @@ func _show_end_screen(victory: bool) -> void:
 	box.add_child(restart)
 
 	if AutoPilot.is_active():
-		var bot_timer := get_tree().create_timer(1.2, true, false, true)
-		bot_timer.timeout.connect(func():
-			if AutoPilot.is_active():
-				get_tree().paused = false
-				get_tree().reload_current_scene()
-		)
+		autopilot.schedule_restart()
 
 
 func _record_wave_snapshot(died: bool) -> void:
