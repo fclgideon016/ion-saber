@@ -129,18 +129,27 @@ func _build_tooltip() -> void:
 
 
 func _process(_delta: float) -> void:
+	_poll_tooltip()
+	_update_stat_texts()
+
+
+func _poll_tooltip() -> void:
+	var mouse := get_viewport().get_mouse_position()
 	var source: Control = null
-	var node: Node = get_viewport().gui_get_hovered_control()
-	while node is Control:
-		if node.has_meta("tooltip_text"):
-			source = node
+	for container: Control in [_items_grid, _weapons_box]:
+		if container == null:
+			continue
+		for child in container.get_children():
+			if child is Control and not child.is_queued_for_deletion() and child.has_meta("tooltip_text"):
+				if (child as Control).get_global_rect().has_point(mouse):
+					source = child
+					break
+		if source:
 			break
-		node = node.get_parent()
 	if source:
 		_show_tooltip(String(source.get_meta("tooltip_text")), source)
 	else:
 		_hide_tooltip()
-	_update_stat_texts()
 
 
 func _update_stat_texts() -> void:
@@ -158,9 +167,12 @@ func _show_tooltip(text: String, source: Control) -> void:
 	_tooltip_panel.visible = true
 	var panel_size := _tooltip_panel.get_combined_minimum_size()
 	_tooltip_panel.size = panel_size
-	var pos := source.get_global_rect().position
-	var y := clampf(pos.y, 8.0, maxf(8.0, 720.0 - panel_size.y - 8.0))
-	_tooltip_panel.position = Vector2(pos.x - panel_size.x - 10.0, y)
+	var source_rect := source.get_global_rect()
+	var y := clampf(source_rect.position.y, 8.0, maxf(8.0, 720.0 - panel_size.y - 8.0))
+	var x := source_rect.position.x - panel_size.x - 10.0
+	if x < 8.0:
+		x = source_rect.end.x + 10.0
+	_tooltip_panel.position = Vector2(x, y)
 
 
 func _hide_tooltip() -> void:
