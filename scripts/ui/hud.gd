@@ -110,8 +110,8 @@ func _build_right_panel() -> void:
 	add_child(_wave_label)
 
 	_timer_label = Label.new()
-	_timer_label.position = Vector2(1128, 66)
-	_timer_label.add_theme_font_size_override("font_size", 15)
+	_timer_label.position = Vector2(1128, 64)
+	_timer_label.add_theme_font_size_override("font_size", 22)
 	add_child(_timer_label)
 
 	var items_title := Label.new()
@@ -153,7 +153,7 @@ func _on_wave_started(wave: int) -> void:
 
 
 func _on_wave_time(time_left: float) -> void:
-	_timer_label.text = "%.1f s" % maxf(time_left, 0.0)
+	_timer_label.text = "%d s" % ceili(maxf(time_left, 0.0))
 
 
 func _refresh_credits() -> void:

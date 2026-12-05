@@ -52,7 +52,8 @@ func _fire_ring(damage: float) -> void:
 
 
 func _spawn(direction: Vector2, base_damage: float) -> void:
-	var crit := randf() * 100.0 < RunState.get_stat(StatType.Type.CRIT_CHANCE)
+	var crit_chance := minf(RunState.get_stat(StatType.Type.CRIT_CHANCE), 99.0)
+	var crit := randf() * 100.0 < crit_chance
 	var damage := base_damage
 	if crit:
 		damage *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0

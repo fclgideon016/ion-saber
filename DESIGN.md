@@ -36,12 +36,12 @@ Alle Werte sind im Stat-System **additiv** berechnet: `Basiswert + Flat-Modifier
 | Stat | Wirkung |
 |---|---|
 | **Schaden** | Prozentpunkte Bonus auf Waffenschaden (Basis 10) |
-| **Krit-Chance** | Trefferchance in %, **gewürfelt pro Projektil** (Basis 5) |
+| **Krit-Chance** | Trefferchance in %, **gewürfelt pro Projektil** (Basis 5, Limit 99 %) |
 | **Krit-Schaden** | Bonus-Multiplikator bei Krit in % (Basis 50) |
 | **Angriffsgeschwindigkeit** | Verkürzt Feuer-Cooldowns: `Cooldown ÷ (1 + Wert/100)`, ohne Obergrenze |
-| **Hülle** | Max-HP des Spielers |
-| **Schild** | Zusätzliche Trefferpunkte, werden **vor** der Hülle abgezogen — Startwert 20 |
-| **Schildregeneration** | Kontinuierliche Punkte/Sekunde (läuft immer, auch im Kampf) |
+| **Hülle** | Max-HP des Spielers, ganzzahlig — Shop-Käufe für Hülle/Schild werden stets aufgerundet gewertet |
+| **Schild** | Zusätzliche Trefferpunkte, werden **vor** der Hülle abgezogen — Startwert 20, ganzzahlig |
+| **Schildregeneration** | Kontinuierliche Punkte/Sekunde (läuft immer, auch im Kampf), Limit 10/s |
 | **Reflektor** | Prozentsatz erlittenen Schadens, der an den Angreifer zurückgeht |
 | **Hüllenregeneration** | HP/Punkte pro Sekunde für die Hülle |
 
@@ -83,7 +83,7 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 
 - **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups)
 - **Zinsen:** Nicht ausgegebene Credits verzinsen sich bei jedem Shop-Betritt um 5 %
-- **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte
+- **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte, pro Runde +10 % des Startpreises
 - **Waffen-Angebote:** immer die höchste besessene Kopie einer Waffe (Merge zur nächsten Tier) und nur kaufbare Angebote; nicht mögliche Käufe werden am Button angezeigt
 - **Item-Limit:** Max. 5 Stacks pro Item-Typ; ausgereizte Items werden im Shop nicht mehr angeboten, keine Item-Doppelkarten pro Runde
 - **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
@@ -106,7 +106,7 @@ Muster, Projektil-Anzahl und Streuung sind Daten-Felder pro Gegnertyp und leicht
 ## 9. Skalierung
 
 Pro Welle steigen:
-- **Gegner-HP** (prozentual)
+- **Gegner-HP** (+20 % pro Welle)
 - **Spawn-Rate** (mehr Gegner gleichzeitig)
 
 Gegner-Schaden bleibt im Prototyp konstant. Basis-HP und Bewegungstempo der Gegner sind bewusst moderat getuned, damit der Einstieg freundlich ist; Feinjustierung erfolgt zentral in `EnemiesDB`.

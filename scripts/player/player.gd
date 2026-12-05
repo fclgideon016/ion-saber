@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	position.y = clampf(position.y, ARENA_MIN.y, ARENA_MAX.y)
 
 	var max_shield := RunState.get_stat(StatType.Type.SHIELD)
-	var shield_regen := RunState.get_stat(StatType.Type.SHIELD_REGEN)
+	var shield_regen := minf(RunState.get_stat(StatType.Type.SHIELD_REGEN), 10.0)
 	if shield < max_shield and shield_regen > 0.0:
 		shield = minf(shield + shield_regen * delta, max_shield)
 		_emit_hp()

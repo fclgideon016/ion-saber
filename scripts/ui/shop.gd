@@ -142,7 +142,7 @@ func _add_card(offer: Resource) -> void:
 
 
 func _add_item_card(item: ItemData) -> void:
-	var price := int(round(float(item.price + 3 * (_wave - 1)) * PRICE_FACTOR))
+	var price := int(round(float(item.price) * (1.0 + 0.1 * float(_wave - 1)) * PRICE_FACTOR))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(150, 270)
 	var margin := MarginContainer.new()
@@ -188,7 +188,7 @@ func _add_item_card(item: ItemData) -> void:
 
 
 func _add_weapon_card(weapon: WeaponData) -> void:
-	var price := int(round(float(weapon.price + 4 * (_wave - 1)) * PRICE_FACTOR))
+	var price := int(round(float(weapon.price) * (1.0 + 0.1 * float(_wave - 1)) * PRICE_FACTOR))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(150, 270)
 	var margin := MarginContainer.new()

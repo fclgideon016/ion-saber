@@ -27,7 +27,7 @@ static func roll_random(wave: int, blocked_ids: Array = []) -> ItemData:
 
 static func _build() -> void:
 	_items = [
-		_make(&"reinforced_hull", "Verstärkte Hülle", 12, 0, Color(0.55, 0.6, 0.7), [[StatType.Type.HULL, 1.5, 0.0]]),
+		_make(&"reinforced_hull", "Verstärkte Hülle", 12, 0, Color(0.55, 0.6, 0.7), [[StatType.Type.HULL, 2.0, 0.0]]),
 		_make(&"nano_repair", "Nanoreparatur", 12, 0, Color(0.4, 0.9, 0.55), [[StatType.Type.HULL_REGEN, 0.75, 0.0]]),
 		_make(&"shield_cell", "Schildzelle", 14, 0, Color(0.35, 0.6, 1.0), [[StatType.Type.SHIELD, 2.0, 0.0]]),
 		_make(&"shield_condenser", "Schildkondensator", 14, 1, Color(0.3, 0.85, 1.0), [[StatType.Type.SHIELD_REGEN, 0.75, 0.0]]),
@@ -44,7 +44,7 @@ static func _build() -> void:
 		_make(&"servo_drive", "Servoantrieb", 15, 0, Color(1.0, 0.75, 0.35), [[StatType.Type.ATTACK_SPEED, 0.0, 6.0]]),
 		_make(&"ion_amplifier", "Ionenverstärker", 14, 0, Color(0.4, 0.9, 0.95), [[StatType.Type.DAMAGE, 0.0, 4.0]]),
 		_make(&"prism_shield", "Prismaschild", 20, 1, Color(0.3, 0.65, 1.0), [[StatType.Type.SHIELD, 4.0, 0.0]]),
-		_make(&"aegis_plate", "Ägis-Platte", 22, 1, Color(0.45, 0.75, 1.0), [[StatType.Type.SHIELD, 2.5, 0.0], [StatType.Type.SHIELD_REGEN, 0.4, 0.0]]),
+		_make(&"aegis_plate", "Ägis-Platte", 22, 1, Color(0.45, 0.75, 1.0), [[StatType.Type.SHIELD, 3.0, 0.0], [StatType.Type.SHIELD_REGEN, 0.4, 0.0]]),
 		_make(&"reactor_cell", "Reaktorzelle", 22, 1, Color(1.0, 0.8, 0.4), [[StatType.Type.ATTACK_SPEED, 0.0, 10.0]]),
 		_make(&"regen_matrix", "Regenerationsmatrix", 20, 1, Color(0.45, 0.95, 0.6), [[StatType.Type.HULL_REGEN, 1.1, 0.0]]),
 		_make(&"hunter_array", "Jäger-Array", 20, 1, Color(1.0, 0.9, 0.45), [[StatType.Type.CRIT_CHANCE, 0.0, 6.0], [StatType.Type.CRIT_DAMAGE, 0.0, 10.0]]),

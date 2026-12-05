@@ -12,7 +12,10 @@ func _init(base_values: Dictionary = {}) -> void:
 
 
 func add_modifier(mod: StatModifier) -> void:
-	_flat[mod.stat] = float(_flat.get(mod.stat, 0.0)) + mod.flat
+	var flat := mod.flat
+	if mod.stat == StatType.Type.HULL or mod.stat == StatType.Type.SHIELD:
+		flat = ceilf(flat)
+	_flat[mod.stat] = float(_flat.get(mod.stat, 0.0)) + flat
 	_percent[mod.stat] = float(_percent.get(mod.stat, 0.0)) + mod.percent
 
 

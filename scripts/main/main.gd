@@ -128,7 +128,7 @@ func _end_wave() -> void:
 func _spawn_enemy() -> void:
 	var pool: Array = WAVE_ENEMY_POOLS.get(wave, ["drone"])
 	var enemy := ENEMY_SCENE.instantiate()
-	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.15 * float(wave - 1))
+	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.2 * float(wave - 1))
 	add_child(enemy)
 	enemy.global_position = Vector2(randf_range(ARENA.position.x + 48, ARENA.end.x - 48), -48)
 
