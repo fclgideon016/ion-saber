@@ -76,14 +76,19 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
   - Explosionen beim Gegnertod
   - Kettenreaktionen
 - Effekt-Items stapeln über ein Registry-System (Stacks) und koppeln sich über den Event-Bus
-- Erste Version: **29 Items** (Mix aus beiden Kategorien, jeder Stat mehrfach abgedeckt)
+- Erste Version: **31 Items** (Mix aus beiden Kategorien, jeder Stat mehrfach abgedeckt)
+- **Trade-off-Prinzip:** rund die Hälfte aller Items hat einen klaren Nachteil (Negative Modifier wie −5 % Angriffstempo oder −2 Hülle, bzw. implizite Kosten) — Nachteile erscheinen als normale Zeilen in Tooltip und Shop-Karte
+- **Credits-skalierte Items (dynamisch):** Bonus wächst mit dem aktuellen Credit-Stand, live während der Welle — Credits ausgeben schwächt den Effekt (eingebauter Trade-off), Stufen-Cap 8:
+  - Kreditlinie: +2 % Schaden pro volle 20 Credits (pro Stack)
+  - Kriegsanleihen: +3 % Angriffstempo pro volle 30 Credits (pro Stack)
 - **Build-Achsen über Spezial-Items:**
-  - Frost/Control: Frostkern (Treffer verlangsamen)
+  - Frost/Control: Frostkern (Treffer verlangsamen, −5 % Schaden)
   - Agressiv/Wut: Berserker-Platte (Schaden steigt mit fehlender Hülle)
   - Krit-Synergie: Krit-Kaskade (Krits geben kurz Angriffstempo)
-  - Schild-Offensiv: Schildklinge (Schaden solange Schild hält)
-  - Durchschlag: Panzerbrecher (+Durchschlag alle Waffen)
+  - Schild-Offensiv: Schildklinge (+15 % Schaden pro Stack, solange der Schild hält — binär)
+  - Durchschlag: Panzerbrecher (erster Stack +2 Durchschlag, weitere +1)
   - Multischuss: Multischuss-Kern (+Projektil alle Waffen, −15 % Schaden)
+  - Greed: Kreditlinie/Kriegsanleihen (Schaden bzw. Tempo pro gehaltenen Credits)
 - **Offensiv-Staffelung:** häufige Items moderate Werte, epische Items als Jackpots; Regeneration-Items ×1,5; alle Stat-Modifier final um 50 % abgeschwächt (Balancing-Anpassung)
 
 ## 7. Ökonomie & Shop
