@@ -233,6 +233,7 @@ func _show_end_screen(victory: bool) -> void:
 	if pause_overlay.visible:
 		pause_overlay.visible = false
 	get_tree().paused = true
+	_write_playtest_log(victory)
 
 	var layer := CanvasLayer.new()
 	layer.layer = 30
@@ -294,6 +295,41 @@ func _show_end_screen(victory: bool) -> void:
 	restart.text = "Neuer Run"
 	restart.pressed.connect(_restart)
 	box.add_child(restart)
+
+
+func _write_playtest_log(victory: bool) -> void:
+	var entry := {
+		"time": Time.get_datetime_string_from_system(),
+		"victory": victory,
+		"wave_reached": wave,
+		"run_time": snappedf(run_time, 0.1),
+		"kills": kills,
+		"credits": RunState.credits,
+		"last_modifier": String(wave_modifier.get("name", "")),
+		"stats": {},
+		"items": [],
+		"weapons": [],
+	}
+	for stat in StatType.ALL:
+		entry["stats"][String(StatType.Type.find_key(stat))] = snappedf(RunState.get_stat(stat), 0.1)
+	var item_counts: Dictionary = {}
+	for item in RunState.owned_items:
+		var key := String(item.id)
+		item_counts[key] = int(item_counts.get(key, 0)) + 1
+	for id in item_counts:
+		entry["items"].append({"id": id, "count": item_counts[id]})
+	for weapon in RunState.owned_weapons:
+		entry["weapons"].append({"id": String(weapon.id), "tier": weapon.tier})
+	var path := "user://playtest_log.jsonl"
+	var existing := ""
+	var reader := FileAccess.open(path, FileAccess.READ)
+	if reader:
+		existing = reader.get_as_text()
+		reader.close()
+	var writer := FileAccess.open(path, FileAccess.WRITE)
+	if writer:
+		writer.store_string(existing + JSON.stringify(entry) + "\n")
+		writer.close()
 
 
 func _format_stat_value(stat: int) -> String:

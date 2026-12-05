@@ -7,7 +7,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 
 - **Wellen + Shop (Brotato-Loop):**
   1. Kampfphase mit Timer (Gegner kommen von oben)
-  2. Shop: 4 Artikel kaufen oder weiter
+  2. Shop: 6 Artikel kaufen oder weiter
   3. Nächste Welle — Schwierigkeit steigt
 - **Run-Ende:** nach Welle 15 (Sieg, sobald der Boss tot ist) oder Tod (Game Over), danach Neustart mit frischem Run
 - **Wellen-Länge:** 15 Wellen à ca. 25 Sekunden (Boss-Welle ohne Timer, bis der Overlord fällt) → Run ~10–12 Minuten inkl. Shops
@@ -16,6 +16,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 - **Elite-Gegner ab Welle 5:** ~12 % Chance pro Spawn — goldener Ring, ×1,25 Größe, 3× HP, +50 % Credits
 - **Boss (Welle 15):** Overlord — 150 Basis-HP (× Wellen-Skalierung), Ring-Salven mit 12 Projektilen, 150–200 Credits, ohne Zeitlimit; Sieg erst mit seinem Tod
 - **Endscreen:** Spielzeit, Abschüsse, Credits, alle 9 Stats und die komplette Item-Liste
+- **Playtest-Logging:** Am Run-Ende wird eine JSON-Zeile (Zeit, Sieg, Endwelle, Spielzeit, Kills, Credits, letzter Modifikator, Stats, Items, Waffen) an `user://playtest_log.jsonl` angehängt — unter Windows `%APPDATA%\Godot\app_userdata\Ion Saber\`
 - **Startbildschirm:** Spiel starten oder beenden, plus Steuerungs-Hinweis
 
 ## 2. Steuerung
