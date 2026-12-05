@@ -59,8 +59,14 @@ const DISPLAY_NAMES: Dictionary = {
 }
 
 
+static func format_number(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return "%+d" % roundi(value)
+	return "%+.1f" % value
+
+
 static func format_modifier(mod: StatModifier) -> String:
 	var stat_name: String = DISPLAY_NAMES.get(mod.stat, "???")
 	if IS_PERCENT.get(mod.stat, false):
-		return "%+d%% %s" % [roundi(mod.percent), stat_name]
-	return "%+d %s" % [roundi(mod.flat), stat_name]
+		return "%s%% %s" % [format_number(mod.percent), stat_name]
+	return "%s %s" % [format_number(mod.flat), stat_name]

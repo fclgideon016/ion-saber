@@ -38,8 +38,9 @@ func _ready() -> void:
 
 	var accent := Accent.new()
 	accent.kind = data.id
-	accent.color = data.color.lightened(0.25)
+	accent.color = data.color
 	accent.radius = data.size
+	accent.show_behind_parent = true
 	add_child(accent)
 
 
@@ -49,7 +50,10 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	if _hurt_flash > 0.0:
 		_hurt_flash -= delta
-		modulate = Color(6, 6, 6) if fmod(_hurt_flash, 0.12) < 0.06 else Color.WHITE
+		if _hurt_flash <= 0.0:
+			modulate = Color.WHITE
+		else:
+			modulate = Color(2.5, 2.5, 2.5) if fmod(_hurt_flash, 0.12) < 0.06 else Color.WHITE
 
 	position.y += data.speed * delta
 	position.x += sin(_time * data.sway_frequency + _phase) * data.sway_amplitude * delta
@@ -111,6 +115,7 @@ class Accent extends Node2D:
 
 
 	func _draw() -> void:
+		draw_circle(Vector2.ZERO, radius * 1.15, Color(color.r, color.g, color.b, 0.25))
 		match kind:
 			&"drone":
 				draw_line(Vector2(-radius * 0.9, -radius * 0.3), Vector2(-radius * 1.35, radius * 0.6), color, 2.0)

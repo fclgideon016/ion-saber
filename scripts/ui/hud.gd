@@ -213,6 +213,7 @@ func _make_item_tile(item: ItemData, count: int) -> Panel:
 
 	var icon := TextureRect.new()
 	icon.texture = load("res://assets/icons/items/%s.svg" % item.id)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
