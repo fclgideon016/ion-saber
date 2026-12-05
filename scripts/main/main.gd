@@ -2,7 +2,7 @@ extends Node2D
 
 enum State { WAVE, SHOP, GAME_OVER, VICTORY }
 
-const MAX_WAVES := 3
+const MAX_WAVES := 10
 const WAVE_DURATION := 20.0
 const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 
@@ -10,6 +10,13 @@ const WAVE_ENEMY_POOLS: Dictionary = {
 	1: ["drone"],
 	2: ["drone", "drone", "shooter"],
 	3: ["drone", "shooter", "shooter", "cruiser"],
+	4: ["drone", "drone", "shooter", "cruiser"],
+	5: ["drone", "shooter", "shooter", "cruiser"],
+	6: ["drone", "drone", "shooter", "shooter", "cruiser"],
+	7: ["drone", "shooter", "shooter", "cruiser", "cruiser"],
+	8: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser"],
+	9: ["drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
+	10: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
 }
 
 var state: State = State.WAVE
@@ -55,7 +62,7 @@ func _start_wave(index: int) -> void:
 	wave = index
 	state = State.WAVE
 	wave_time_left = WAVE_DURATION
-	spawn_interval = maxf(0.35, 1.1 - 0.2 * float(index))
+	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index))
 	spawn_timer = 0.5
 	shop.visible = false
 	Events.wave_started.emit(wave)
@@ -79,7 +86,7 @@ func _spawn_enemy() -> void:
 	var enemy := ENEMY_SCENE.instantiate()
 	add_child(enemy)
 	enemy.global_position = Vector2(randf_range(ARENA.position.x + 48, ARENA.end.x - 48), -48)
-	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.35 * float(wave - 1))
+	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.15 * float(wave - 1))
 
 
 func _on_enemy_killed(position: Vector2, credits: int) -> void:
@@ -152,6 +159,6 @@ func _restart() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0.03, 0.04, 0.09))
-	draw_rect(ARENA, Color(0.05, 0.07, 0.14))
-	draw_rect(ARENA, Color(0.2, 0.3, 0.45), false, 2.0)
+	draw_rect(Rect2(0, 0, 1280, 720), Color(0.0, 0.0, 0.0))
+	draw_rect(ARENA, Color(0.03, 0.04, 0.07))
+	draw_rect(ARENA, Color(0.25, 0.35, 0.5), false, 2.0)

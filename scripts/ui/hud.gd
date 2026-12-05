@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
 
-const MAX_WAVES := 3
+const MAX_WAVES := 10
 const ARENA_LEFT := 160.0
 
 var _hull_bar: ProgressBar
@@ -54,37 +54,37 @@ func _build_left_panel() -> void:
 
 	_hull_bar = ProgressBar.new()
 	_hull_bar.position = Vector2(12, 14)
-	_hull_bar.size = Vector2(136, 16)
+	_hull_bar.size = Vector2(136, 18)
 	_hull_bar.show_percentage = false
 	_hull_bar.modulate = Color(0.45, 1.0, 0.55)
 	add_child(_hull_bar)
 
 	_shield_bar = ProgressBar.new()
-	_shield_bar.position = Vector2(12, 34)
-	_shield_bar.size = Vector2(136, 9)
+	_shield_bar.position = Vector2(12, 36)
+	_shield_bar.size = Vector2(136, 12)
 	_shield_bar.show_percentage = false
 	_shield_bar.modulate = Color(0.35, 0.8, 1.0)
 	add_child(_shield_bar)
 
 	_hp_label = Label.new()
-	_hp_label.position = Vector2(12, 46)
-	_hp_label.add_theme_font_size_override("font_size", 10)
+	_hp_label.position = Vector2(12, 52)
+	_hp_label.add_theme_font_size_override("font_size", 12)
 	add_child(_hp_label)
 
 	var stats_title := Label.new()
 	stats_title.text = "STATS"
-	stats_title.position = Vector2(12, 80)
-	stats_title.add_theme_font_size_override("font_size", 13)
+	stats_title.position = Vector2(12, 88)
+	stats_title.add_theme_font_size_override("font_size", 15)
 	add_child(stats_title)
 
 	var stats_box := VBoxContainer.new()
-	stats_box.position = Vector2(12, 102)
-	stats_box.add_theme_constant_override("separation", 3)
+	stats_box.position = Vector2(12, 110)
+	stats_box.add_theme_constant_override("separation", 4)
 	add_child(stats_box)
 
 	for stat in StatType.ALL:
 		var row_label := Label.new()
-		row_label.add_theme_font_size_override("font_size", 11)
+		row_label.add_theme_font_size_override("font_size", 13)
 		stats_box.add_child(row_label)
 		_stat_labels[stat] = row_label
 
@@ -100,41 +100,41 @@ func _build_right_panel() -> void:
 
 	_credits_label = Label.new()
 	_credits_label.position = Vector2(1128, 12)
-	_credits_label.add_theme_font_size_override("font_size", 15)
+	_credits_label.add_theme_font_size_override("font_size", 18)
 	add_child(_credits_label)
 
 	_wave_label = Label.new()
-	_wave_label.position = Vector2(1128, 38)
-	_wave_label.add_theme_font_size_override("font_size", 13)
+	_wave_label.position = Vector2(1128, 44)
+	_wave_label.add_theme_font_size_override("font_size", 15)
 	add_child(_wave_label)
 
 	_timer_label = Label.new()
-	_timer_label.position = Vector2(1128, 58)
-	_timer_label.add_theme_font_size_override("font_size", 13)
+	_timer_label.position = Vector2(1128, 66)
+	_timer_label.add_theme_font_size_override("font_size", 15)
 	add_child(_timer_label)
 
 	var items_title := Label.new()
 	items_title.text = "ITEMS"
-	items_title.position = Vector2(1128, 86)
-	items_title.add_theme_font_size_override("font_size", 13)
+	items_title.position = Vector2(1128, 96)
+	items_title.add_theme_font_size_override("font_size", 15)
 	add_child(items_title)
 
 	_items_grid = GridContainer.new()
 	_items_grid.columns = 2
-	_items_grid.position = Vector2(1128, 106)
-	_items_grid.add_theme_constant_override("h_separation", 5)
-	_items_grid.add_theme_constant_override("v_separation", 5)
+	_items_grid.position = Vector2(1128, 118)
+	_items_grid.add_theme_constant_override("h_separation", 6)
+	_items_grid.add_theme_constant_override("v_separation", 6)
 	add_child(_items_grid)
 
 	var weapons_title := Label.new()
 	weapons_title.text = "WAFFEN"
-	weapons_title.position = Vector2(1128, 590)
-	weapons_title.add_theme_font_size_override("font_size", 13)
+	weapons_title.position = Vector2(1128, 584)
+	weapons_title.add_theme_font_size_override("font_size", 15)
 	add_child(weapons_title)
 
 	_weapons_box = VBoxContainer.new()
-	_weapons_box.position = Vector2(1128, 610)
-	_weapons_box.add_theme_constant_override("separation", 4)
+	_weapons_box.position = Vector2(1128, 604)
+	_weapons_box.add_theme_constant_override("separation", 5)
 	add_child(_weapons_box)
 
 
@@ -210,7 +210,7 @@ func _refresh_weapons() -> void:
 
 func _make_swatch(color: Color, text: String, tooltip: String) -> PanelContainer:
 	var swatch := PanelContainer.new()
-	swatch.custom_minimum_size = Vector2(26, 26)
+	swatch.custom_minimum_size = Vector2(30, 30)
 	swatch.tooltip_text = tooltip
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
@@ -221,7 +221,7 @@ func _make_swatch(color: Color, text: String, tooltip: String) -> PanelContainer
 	swatch.add_theme_stylebox_override("panel", style)
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_font_size_override("font_size", 15)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	swatch.add_child(label)

@@ -4,7 +4,8 @@ extends CanvasLayer
 signal continue_pressed
 
 const BASE_REROLL_COST := 4
-const CARD_COUNT := 4
+const CARD_COUNT := 6
+const PRICE_FACTOR := 0.6
 
 var _wave := 1
 var _reroll_count := 0
@@ -44,7 +45,7 @@ func _build() -> void:
 
 	var title := Label.new()
 	title.text = "— SHOP —"
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
@@ -104,9 +105,9 @@ func _add_card(offer: Resource) -> void:
 
 
 func _add_item_card(item: ItemData) -> void:
-	var price := item.price + 3 * (_wave - 1)
+	var price := int(round(float(item.price + 3 * (_wave - 1)) * PRICE_FACTOR))
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(126, 240)
+	panel.custom_minimum_size = Vector2(150, 270)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 8)
 	margin.add_theme_constant_override("margin_right", 8)
@@ -119,14 +120,14 @@ func _add_item_card(item: ItemData) -> void:
 
 	var title := Label.new()
 	title.text = item.display_name
-	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_font_size_override("font_size", 15)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(title)
 
 	for mod in item.modifiers:
 		var mod_label := Label.new()
 		mod_label.text = StatType.format_modifier(mod)
-		mod_label.add_theme_font_size_override("font_size", 11)
+		mod_label.add_theme_font_size_override("font_size", 13)
 		mod_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		mod_label.modulate = Color(0.7, 1.0, 0.7) if (mod.flat > 0.0 or mod.percent > 0.0) else Color(1.0, 0.55, 0.55)
 		box.add_child(mod_label)
@@ -134,7 +135,7 @@ func _add_item_card(item: ItemData) -> void:
 	if item.effect_description != "":
 		var effect_label := Label.new()
 		effect_label.text = item.effect_description
-		effect_label.add_theme_font_size_override("font_size", 11)
+		effect_label.add_theme_font_size_override("font_size", 13)
 		effect_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		effect_label.modulate = Color(0.75, 0.85, 1.0)
 		box.add_child(effect_label)
@@ -148,9 +149,9 @@ func _add_item_card(item: ItemData) -> void:
 
 
 func _add_weapon_card(weapon: WeaponData) -> void:
-	var price := weapon.price + 4 * (_wave - 1)
+	var price := int(round(float(weapon.price + 4 * (_wave - 1)) * PRICE_FACTOR))
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(126, 240)
+	panel.custom_minimum_size = Vector2(150, 270)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 8)
 	margin.add_theme_constant_override("margin_right", 8)
@@ -163,7 +164,7 @@ func _add_weapon_card(weapon: WeaponData) -> void:
 
 	var title := Label.new()
 	title.text = "%s [T%d]" % [weapon.display_name, weapon.tier]
-	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_font_size_override("font_size", 15)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.modulate = weapon.color
 	box.add_child(title)
@@ -180,13 +181,13 @@ func _add_weapon_card(weapon: WeaponData) -> void:
 	for row_text in rows:
 		var row_label := Label.new()
 		row_label.text = row_text
-		row_label.add_theme_font_size_override("font_size", 11)
+		row_label.add_theme_font_size_override("font_size", 13)
 		box.add_child(row_label)
 
 	if RunState.merges_with_owned(weapon):
 		var merge_label := Label.new()
 		merge_label.text = "Verschmilzt zu Tier %d!" % (weapon.tier + 1)
-		merge_label.add_theme_font_size_override("font_size", 11)
+		merge_label.add_theme_font_size_override("font_size", 13)
 		merge_label.modulate = Color(1.0, 0.9, 0.4)
 		box.add_child(merge_label)
 

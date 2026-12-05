@@ -10,7 +10,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
   2. Shop: 4 Artikel kaufen oder weiter
   3. Nächste Welle — Schwierigkeit steigt
 - **Run-Ende:** nach Welle 3 (Sieg) oder Tod (Game Over), danach Neustart mit frischem Run
-- **Wellen-Länge:** 3 Wellen à ca. 20 Sekunden → Run ~5–8 Minuten inkl. Shop
+- **Wellen-Länge:** 10 Wellen à ca. 20 Sekunden → Run ~5–7 Minuten inkl. Shops
 - **Startbildschirm:** Spiel starten oder beenden, plus Steuerungs-Hinweis
 
 ## 2. Steuerung
@@ -21,7 +21,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 
 ## 3. Arena & Layout (16:9)
 
-- **Fenster:** 1280×720 px (16:9)
+- **Fenster:** 2560×1440 px (16:9) — intern logisch 1280×720 mit 2× Canvas-Stretch, dadurch bleibt das HUD proportional groß und scharf gerendert
 - **Spielausschnitt:** zentrierte 4:3-Arena `960×720` px (x = 160…1120), heller hinterlegt
 - **Linke Seitenleiste (0–160):** Hüllen-/Schild-Balken + alle aktuellen Stats
 - **Rechte Seitenleiste (1120–1280):** Credits, Welle, Timer, Items, Waffen-Slots
@@ -80,7 +80,7 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 ## 7. Ökonomie & Shop
 
 - **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups)
-- **Shop:** 4 zufällige Karten (Items + Waffen)
+- **Shop:** 6 zufällige Karten (Items + Waffen), Preise ~40 % reduziert
 - **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
 - **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
 - Kein Locken im ersten Prototyp

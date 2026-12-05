@@ -7,7 +7,7 @@ func _ready() -> void:
 
 func _build() -> void:
 	var background := ColorRect.new()
-	background.color = Color(0.04, 0.06, 0.12)
+	background.color = Color(0.0, 0.0, 0.0)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
