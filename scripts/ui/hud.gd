@@ -130,7 +130,7 @@ func _build_tooltip() -> void:
 
 func _process(_delta: float) -> void:
 	var source: Control = null
-	var node := get_viewport().gui_get_hovered_control()
+	var node: Node = get_viewport().gui_get_hovered_control()
 	while node is Control:
 		if node.has_meta("tooltip_text"):
 			source = node
