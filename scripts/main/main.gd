@@ -230,7 +230,7 @@ func _on_enemy_killed(position: Vector2, credits: int) -> void:
 	kills += 1
 	var income := credits
 	if wave > 4:
-		income = maxi(1, roundi(float(income) / (1.0 + 0.15 * float(wave - 4))))
+		income = maxi(1, roundi(float(income) / (1.0 + 0.30 * float(wave - 4))))
 	income = maxi(1, roundi(float(income) * credit_factor * (1.0 + RunState.get_effect_total(&"credit_mult"))))
 	RunState.add_credits(income)
 	var stacks := RunState.get_effect_total(&"explosion_on_kill")

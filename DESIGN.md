@@ -115,12 +115,12 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 
 ## 7. Ökonomie & Shop
 
-- **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups), keine Zinsen; ab Welle 5 gedämpftes Einkommen (Divisor 1 + 0,15 pro zusätzlicher Welle, Minimum 1 Credit), damit späte Wellen nicht ausufern
-- **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte, pro Runde +10 % des Startpreises
+- **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups), keine Zinsen; ab Welle 5 gedämpftes Einkommen (Divisor 1 + 0,30 pro zusätzlicher Welle, Minimum 1 Credit), damit späte Wellen nicht ausufern
+- **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte, pro Runde +20 % des Startpreises; jeder Kauf im selben Shop verteuert die restlichen Karten um +15 % (Kauf-Inflation) — mehrere Käufe pro Shop werden zur Priorisierungs-Entscheidung
 - **Waffen-Angebote:** immer die höchste besessene Kopie einer Waffe (Merge zur nächsten Tier) und nur kaufbare Angebote; nicht mögliche Käufe werden am Button angezeigt
 - **Item-Limit:** Max. 5 Stacks pro Item-Typ; ausgereizte Items werden im Shop nicht mehr angeboten, keine Item-Doppelkarten pro Runde
 - **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
-- **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
+- **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung und mit der Wellenzahl: (4 + 2·n) × (1 + 0,25 × Welle)
 - Kein Locken im ersten Prototyp
 - Artikel-Rarität skaliert mit der Wellenzahl (kein Glück-Stat im Start-Set)
 

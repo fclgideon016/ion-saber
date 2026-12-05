@@ -6,9 +6,13 @@ signal continue_pressed
 const BASE_REROLL_COST := 4
 const CARD_COUNT := 6
 const PRICE_FACTOR := 0.36
+const WAVE_PRICE_GROWTH := 0.2
+const PURCHASE_INFLATION := 0.15
+const REROLL_WAVE_GROWTH := 0.25
 
 var _wave := 1
 var _reroll_count := 0
+var _purchases := 0
 var _cards_box: HBoxContainer
 var _credits_label: Label
 var _reroll_button: Button
@@ -26,6 +30,7 @@ func _ready() -> void:
 func open(wave: int) -> void:
 	_wave = wave
 	_reroll_count = 0
+	_purchases = 0
 	visible = true
 	_reroll(true)
 
@@ -73,10 +78,17 @@ func _build() -> void:
 	buttons.add_child(continue_button)
 
 
+func _reroll_cost() -> int:
+	return int(round(float(BASE_REROLL_COST + 2 * _reroll_count) * (1.0 + REROLL_WAVE_GROWTH * float(_wave))))
+
+
+func _card_price(base_price: int) -> int:
+	return int(round(float(base_price) * (1.0 + WAVE_PRICE_GROWTH * float(_wave - 1)) * PRICE_FACTOR * pow(1.0 + PURCHASE_INFLATION, float(_purchases))))
+
+
 func _reroll(free: bool) -> void:
 	if not free:
-		var cost := BASE_REROLL_COST + 2 * _reroll_count
-		if not RunState.try_spend(cost):
+		if not RunState.try_spend(_reroll_cost()):
 			return
 		_reroll_count += 1
 	for child in _cards_box.get_children():
@@ -125,8 +137,8 @@ func _roll_weapon() -> WeaponData:
 
 func _refresh_credits() -> void:
 	_credits_label.text = "Credits: %d" % RunState.credits
-	_reroll_button.text = "Neu würfeln (%d)" % (BASE_REROLL_COST + 2 * _reroll_count)
-	_reroll_button.disabled = RunState.credits < BASE_REROLL_COST + 2 * _reroll_count
+	_reroll_button.text = "Neu würfeln (%d)" % _reroll_cost()
+	_reroll_button.disabled = RunState.credits < _reroll_cost()
 	for entry in _card_buttons:
 		var button: Button = entry.button
 		if button.has_meta("purchased"):
@@ -142,7 +154,6 @@ func _add_card(offer: Resource) -> void:
 
 
 func _add_item_card(item: ItemData) -> void:
-	var price := int(round(float(item.price) * (1.0 + 0.1 * float(_wave - 1)) * PRICE_FACTOR))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(150, 270)
 	var margin := MarginContainer.new()
@@ -177,7 +188,7 @@ func _add_item_card(item: ItemData) -> void:
 		effect_label.modulate = Color(0.75, 0.85, 1.0)
 		box.add_child(effect_label)
 
-	_finish_card(panel, box, price, func() -> bool:
+	_finish_card(panel, box, item.price, func(price: int) -> bool:
 		if RunState.item_stacks(item.id) >= RunState.MAX_ITEM_STACKS:
 			return false
 		if not RunState.try_spend(price):
@@ -188,7 +199,6 @@ func _add_item_card(item: ItemData) -> void:
 
 
 func _add_weapon_card(weapon: WeaponData) -> void:
-	var price := int(round(float(weapon.price) * (1.0 + 0.1 * float(_wave - 1)) * PRICE_FACTOR))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(150, 270)
 	var margin := MarginContainer.new()
@@ -230,7 +240,7 @@ func _add_weapon_card(weapon: WeaponData) -> void:
 		merge_label.modulate = Color(1.0, 0.9, 0.4)
 		box.add_child(merge_label)
 
-	_finish_card(panel, box, price, func() -> bool:
+	_finish_card(panel, box, weapon.price, func(price: int) -> bool:
 		if not RunState.can_buy_weapon(weapon):
 			return false
 		if not RunState.try_spend(price):
@@ -240,23 +250,40 @@ func _add_weapon_card(weapon: WeaponData) -> void:
 	)
 
 
-func _finish_card(panel: PanelContainer, box: VBoxContainer, price: int, buy_action: Callable) -> void:
+func _finish_card(panel: PanelContainer, box: VBoxContainer, base_price: int, buy_action: Callable) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 
 	var buy_button := Button.new()
+	var price := _card_price(base_price)
 	buy_button.text = "%d CR" % price
+	buy_button.set_meta("base_price", base_price)
 	box.add_child(buy_button)
 
 	buy_button.pressed.connect(func():
-		if buy_action.call():
+		var current := _card_price(int(buy_button.get_meta("base_price")))
+		if buy_action.call(current):
+			_purchases += 1
 			buy_button.disabled = true
 			buy_button.text = "Gekauft"
 			buy_button.set_meta("purchased", true)
+			_refresh_prices()
 		else:
 			buy_button.disabled = true
 			buy_button.text = "Nicht möglich"
 	)
 	_card_buttons.append({"button": buy_button, "price": price})
 	_cards_box.add_child(panel)
+
+
+func _refresh_prices() -> void:
+	for entry in _card_buttons:
+		var button: Button = entry.button
+		if button.has_meta("purchased"):
+			continue
+		var price := _card_price(int(button.get_meta("base_price")))
+		entry.price = price
+		button.text = "%d CR" % price
+		button.disabled = RunState.credits < price
+	_refresh_credits()
