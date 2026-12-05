@@ -5,7 +5,7 @@ signal continue_pressed
 
 const BASE_REROLL_COST := 4
 const CARD_COUNT := 6
-const PRICE_FACTOR := 0.6
+const PRICE_FACTOR := 0.36
 
 var _wave := 1
 var _reroll_count := 0
@@ -86,7 +86,7 @@ func _reroll(free: bool) -> void:
 
 
 func _roll_offer() -> Resource:
-	if randf() < 0.4:
+	if randf() < 0.3:
 		return WeaponsDB.get_all().pick_random()
 	return ItemsDB.roll_random(_wave)
 

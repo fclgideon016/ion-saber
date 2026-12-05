@@ -39,6 +39,15 @@ static func _build() -> void:
 		_make(&"emergency_coolant", "Notkühlung", 22, 1, Color(0.6, 0.95, 1.0), [], &"shield_break_invuln", 2.0, "Bei Schild-Bruch: kurze Unverwundbarkeit"),
 		_make(&"titan_hull", "Titanrumpf", 24, 1, Color(0.7, 0.75, 0.85), [[StatType.Type.HULL, 6.0, 0.0], [StatType.Type.HULL_REGEN, 1.0, 0.0]]),
 		_make(&"tandem_capacitor", "Tandem-Kondensator", 26, 1, Color(0.75, 0.55, 1.0), [[StatType.Type.DAMAGE, 0.0, 8.0], [StatType.Type.ATTACK_SPEED, 0.0, 10.0]]),
+		_make(&"servo_drive", "Servoantrieb", 15, 0, Color(1.0, 0.75, 0.35), [[StatType.Type.ATTACK_SPEED, 0.0, 15.0]]),
+		_make(&"ion_amplifier", "Ionenverstärker", 14, 0, Color(0.4, 0.9, 0.95), [[StatType.Type.DAMAGE, 0.0, 10.0]]),
+		_make(&"prism_shield", "Prismaschild", 20, 1, Color(0.3, 0.65, 1.0), [[StatType.Type.SHIELD, 8.0, 0.0]]),
+		_make(&"aegis_plate", "Ägis-Platte", 22, 1, Color(0.45, 0.75, 1.0), [[StatType.Type.SHIELD, 5.0, 0.0], [StatType.Type.SHIELD_REGEN, 0.5, 0.0]]),
+		_make(&"reactor_cell", "Reaktorzelle", 22, 1, Color(1.0, 0.8, 0.4), [[StatType.Type.ATTACK_SPEED, 0.0, 25.0]]),
+		_make(&"regen_matrix", "Regenerationsmatrix", 20, 1, Color(0.45, 0.95, 0.6), [[StatType.Type.HULL_REGEN, 1.5, 0.0]]),
+		_make(&"hunter_array", "Jäger-Array", 20, 1, Color(1.0, 0.9, 0.45), [[StatType.Type.CRIT_CHANCE, 0.0, 12.0], [StatType.Type.CRIT_DAMAGE, 0.0, 20.0]]),
+		_make(&"railgun_coil", "Railgun-Spule", 34, 2, Color(1.0, 0.4, 0.35), [[StatType.Type.DAMAGE, 0.0, 30.0]]),
+		_make(&"phase_barrier", "Phasenbarriere", 36, 2, Color(0.55, 0.9, 1.0), [[StatType.Type.SHIELD, 10.0, 0.0], [StatType.Type.SHIELD_REGEN, 1.0, 0.0]]),
 	]
 
 

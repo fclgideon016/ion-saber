@@ -30,12 +30,12 @@ static func _build() -> void:
 	shooter.size = 17.0
 	shooter.color = Color(0.69, 0.42, 1.0)
 	shooter.sway_amplitude = 15.0
-	shooter.shoot_cooldown = 2.6
+	shooter.shoot_cooldown = 3.6
 	shooter.shoot_pattern = WeaponData.Pattern.ARC
-	shooter.bullet_count = 3
-	shooter.arc_spread_degrees = 55.0
+	shooter.bullet_count = 2
+	shooter.arc_spread_degrees = 40.0
 	shooter.bullet_damage = 4.0
-	shooter.bullet_speed = 220.0
+	shooter.bullet_speed = 200.0
 	_enemies[&"shooter"] = shooter
 
 	var cruiser := _base(&"cruiser", "Kreuzer", "cruiser")
@@ -47,11 +47,11 @@ static func _build() -> void:
 	cruiser.size = 26.0
 	cruiser.color = Color(1.0, 0.42, 0.37)
 	cruiser.sway_amplitude = 10.0
-	cruiser.shoot_cooldown = 3.2
+	cruiser.shoot_cooldown = 4.5
 	cruiser.shoot_pattern = WeaponData.Pattern.RING
-	cruiser.bullet_count = 8
+	cruiser.bullet_count = 5
 	cruiser.bullet_damage = 5.0
-	cruiser.bullet_speed = 170.0
+	cruiser.bullet_speed = 150.0
 	_enemies[&"cruiser"] = cruiser
 
 

@@ -75,12 +75,12 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
   - Explosionen beim Gegnertod
   - Kettenreaktionen
 - Effekt-Items stapeln über ein Registry-System (Stacks) und koppeln sich über den Event-Bus
-- Erste Version: **14 Items** (Mix aus beiden Kategorien)
+- Erste Version: **23 Items** (Mix aus beiden Kategorien, jeder Stat mehrfach abgedeckt)
 
 ## 7. Ökonomie & Shop
 
 - **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups)
-- **Shop:** 6 zufällige Karten (Items + Waffen), Preise ~40 % reduziert
+- **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte
 - **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
 - **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
 - Kein Locken im ersten Prototyp
