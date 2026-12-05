@@ -84,6 +84,11 @@ func _make_card(artifact: ArtifactData) -> PanelContainer:
 
 	var button := Button.new()
 	button.text = "Nehmen"
-	button.pressed.connect(func(): artifact_chosen.emit(artifact))
+	button.pressed.connect(func(): _choose(artifact))
 	box.add_child(button)
 	return card
+
+
+func _choose(artifact: ArtifactData) -> void:
+	visible = false
+	artifact_chosen.emit(artifact)
