@@ -1,65 +1,84 @@
 class_name AutoPilot
 extends Node
 
-const POLICIES: Array[StringName] = [&"schaden", &"ueberleben", &"oekonomie", &"ausgewogen"]
-const POLICY_LABELS := {&"schaden": "SCHADEN", &"ueberleben": "UEBERLEBEN", &"oekonomie": "OEKONOMIE", &"ausgewogen": "AUSGEWOGEN"}
+const POLICIES: Array[StringName] = [&"tempo_krit", &"glas_kanone", &"projektile", &"explosion", &"frost", &"schild_tank", &"oekonomie"]
+const POLICY_LABELS := {&"tempo_krit": "TEMPO-KRIT", &"glas_kanone": "GLAS-KANONE", &"projektile": "PROJEKTIL-FLUT", &"explosion": "EXPLOSION", &"frost": "FROST-KONTROLLE", &"schild_tank": "SCHILD-TANK", &"oekonomie": "OEKONOMIE"}
+const RUNS_PER_POLICY := 5
 const MAX_BUYS_PER_SHOP := 8
 const TIME_SCALE := 4.0
 
 const STAT_WEIGHTS := {
-	&"schaden": {
-		StatType.Type.DAMAGE: 1.0,
-		StatType.Type.CRIT_CHANCE: 0.8,
-		StatType.Type.CRIT_DAMAGE: 0.5,
-		StatType.Type.ATTACK_SPEED: 0.8,
-		StatType.Type.HULL: -0.1,
-		StatType.Type.SHIELD: -0.1,
-		StatType.Type.HULL_REGEN: 0.1,
-		StatType.Type.SHIELD_REGEN: 0.0,
-		StatType.Type.REFLECTOR: 0.0,
+	&"tempo_krit": {
+		StatType.Type.ATTACK_SPEED: 1.0,
+		StatType.Type.CRIT_CHANCE: 1.0,
+		StatType.Type.CRIT_DAMAGE: 0.6,
+		StatType.Type.DAMAGE: 0.3,
 	},
-	&"ueberleben": {
-		StatType.Type.HULL: 1.2,
+	&"glas_kanone": {
+		StatType.Type.DAMAGE: 1.0,
+		StatType.Type.CRIT_DAMAGE: 0.4,
+		StatType.Type.ATTACK_SPEED: 0.3,
+		StatType.Type.HULL: 0.2,
+		StatType.Type.HULL_REGEN: 0.2,
+	},
+	&"projektile": {
+		StatType.Type.ATTACK_SPEED: 0.5,
+		StatType.Type.DAMAGE: 0.5,
+		StatType.Type.CRIT_CHANCE: 0.3,
+	},
+	&"explosion": {
+		StatType.Type.ATTACK_SPEED: 0.4,
+		StatType.Type.DAMAGE: 0.4,
+		StatType.Type.HULL_REGEN: 0.2,
+	},
+	&"frost": {
+		StatType.Type.ATTACK_SPEED: 0.3,
+		StatType.Type.DAMAGE: 0.3,
+		StatType.Type.SHIELD: 0.3,
+	},
+	&"schild_tank": {
 		StatType.Type.SHIELD: 1.0,
 		StatType.Type.SHIELD_REGEN: 1.0,
-		StatType.Type.HULL_REGEN: 1.0,
-		StatType.Type.REFLECTOR: 0.6,
-		StatType.Type.DAMAGE: 0.1,
-		StatType.Type.CRIT_CHANCE: 0.0,
-		StatType.Type.CRIT_DAMAGE: 0.0,
-		StatType.Type.ATTACK_SPEED: 0.1,
+		StatType.Type.REFLECTOR: 0.8,
+		StatType.Type.HULL: 0.5,
+		StatType.Type.HULL_REGEN: 0.4,
+		StatType.Type.DAMAGE: 0.2,
 	},
 	&"oekonomie": {},
-	&"ausgewogen": {
-		StatType.Type.DAMAGE: 0.55,
-		StatType.Type.CRIT_CHANCE: 0.4,
-		StatType.Type.CRIT_DAMAGE: 0.25,
-		StatType.Type.ATTACK_SPEED: 0.45,
-		StatType.Type.HULL: 0.55,
-		StatType.Type.SHIELD: 0.45,
-		StatType.Type.SHIELD_REGEN: 0.5,
-		StatType.Type.HULL_REGEN: 0.5,
-		StatType.Type.REFLECTOR: 0.3,
-	},
 }
 
 const EFFECT_WEIGHTS := {
-	&"schaden": {&"bonus_projectiles": 6.0, &"double_shot": 8.0, &"explosion_on_kill": 4.0, &"crit_speed": 3.0, &"rage_on_low_hull": 4.0, &"shield_damage": 2.0, &"bonus_pierce": 3.0, &"explosion_radius": 2.0, &"wave_time_up": -2.0},
-	&"ueberleben": {&"heal_on_kill": 6.0, &"shield_break_invuln": 4.0, &"wave_start_invuln": 3.0, &"slow_on_hit": 2.0, &"no_hull_regen": -10.0, &"enemy_speed_up": -6.0, &"enemy_hp_up": -8.0, &"wave_time_up": -2.0},
-	&"oekonomie": {&"credits_damage": 10.0, &"credits_speed": 10.0, &"credit_mult": 8.0},
-	&"ausgewogen": {&"bonus_projectiles": 3.0, &"explosion_on_kill": 2.0, &"heal_on_kill": 3.0, &"shield_break_invuln": 2.0, &"crit_speed": 1.5, &"slow_on_hit": 1.0, &"credits_damage": 2.0, &"credits_speed": 2.0, &"wave_time_up": -1.0},
+	&"tempo_krit": {&"crit_speed": 10.0, &"bonus_projectiles": 4.0, &"double_shot": 6.0, &"bonus_pierce": 2.0},
+	&"glas_kanone": {&"rage_on_low_hull": 10.0, &"crit_speed": 4.0, &"bonus_pierce": 4.0, &"explosion_on_kill": 3.0},
+	&"projektile": {&"bonus_projectiles": 12.0, &"double_shot": 10.0, &"bonus_pierce": 6.0, &"explosion_on_kill": 4.0},
+	&"explosion": {&"explosion_on_kill": 12.0, &"explosion_radius": 8.0, &"bonus_projectiles": 3.0},
+	&"frost": {&"slow_on_hit": 12.0, &"shield_break_invuln": 4.0, &"wave_start_invuln": 3.0},
+	&"schild_tank": {&"shield_damage": 8.0, &"shield_break_invuln": 8.0, &"heal_on_kill": 6.0, &"wave_start_invuln": 3.0},
+	&"oekonomie": {&"credits_damage": 12.0, &"credits_speed": 12.0, &"credit_mult": 10.0},
+}
+
+const WEAPON_PREFS := {
+	&"tempo_krit": {&"ion_saber": 6.0, &"plasma_lance": 2.0},
+	&"glas_kanone": {&"plasma_lance": 6.0, &"ion_saber": 2.0},
+	&"projektile": {&"ring_core": 6.0, &"arc_emitter": 5.0},
+	&"explosion": {&"ring_core": 6.0, &"arc_emitter": 3.0},
+	&"frost": {&"arc_emitter": 5.0, &"ring_core": 5.0},
+	&"schild_tank": {&"ion_saber": 3.0, &"plasma_lance": 2.0, &"arc_emitter": 1.0, &"ring_core": 1.0},
 }
 
 const ARTIFACT_PREFS := {
-	&"schaden": [&"blutpakt", &"zwillingsspulen", &"praezisionsmatrix", &"kettenreaktor", &"overdrive_kern"],
-	&"ueberleben": [&"leviathan_rumpf", &"spiegelschild", &"vampir_syphon", &"phantom_protokoll"],
+	&"tempo_krit": [&"praezisionsmatrix", &"overdrive_kern", &"zwillingsspulen"],
+	&"glas_kanone": [&"blutpakt", &"overdrive_kern", &"zwillingsspulen"],
+	&"projektile": [&"zwillingsspulen", &"kettenreaktor", &"blutpakt"],
+	&"explosion": [&"kettenreaktor", &"zeitsplitter"],
+	&"frost": [&"kryo_ampulle", &"leviathan_rumpf", &"zeitsplitter"],
+	&"schild_tank": [&"spiegelschild", &"vampir_syphon", &"leviathan_rumpf", &"phantom_protokoll"],
 	&"oekonomie": [&"goldrausch"],
-	&"ausgewogen": [],
 }
 
 static var active := false
 static var run_counter := 0
-static var policy: StringName = &"schaden"
+static var policy: StringName = &"tempo_krit"
 
 
 static func is_active() -> bool:
@@ -67,12 +86,12 @@ static func is_active() -> bool:
 
 
 static func policy_name() -> String:
-	return String(POLICY_LABELS.get(policy, "SCHADEN"))
+	return String(POLICY_LABELS.get(policy, policy))
 
 
 static func advance_policy() -> void:
 	run_counter += 1
-	policy = POLICIES[run_counter % POLICIES.size()]
+	policy = POLICIES[int(run_counter / float(RUNS_PER_POLICY)) % POLICIES.size()]
 
 
 var shop: Shop
@@ -278,15 +297,10 @@ func _finish_shop() -> void:
 func _score_offer(offer: Resource) -> float:
 	if offer is WeaponData:
 		var weapon := offer as WeaponData
-		match policy:
-			&"schaden":
-				return 4.0 + weapon.base_damage * 0.3
-			&"ueberleben":
-				return 1.5
-			&"oekonomie":
-				return 1.0 if weapon.price <= 15 else 0.0
-			_:
-				return 2.5
+		if policy == &"oekonomie":
+			return 1.0 if weapon.price <= 15 else 0.0
+		var weapon_prefs: Dictionary = WEAPON_PREFS.get(policy, {})
+		return float(weapon_prefs.get(weapon.id, 0.0))
 	if offer is ItemData:
 		var item := offer as ItemData
 		var weights: Dictionary = STAT_WEIGHTS.get(policy, {})
@@ -298,7 +312,5 @@ func _score_offer(offer: Resource) -> float:
 			score += amount * weight
 		if item.effect_id != &"":
 			score += float(effect_weights.get(item.effect_id, 0.0))
-		if policy == &"oekonomie" and score <= 0.0 and item.price <= 12:
-			score = 1.0
 		return score
 	return 0.0
