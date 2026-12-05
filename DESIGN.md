@@ -16,6 +16,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 ## 2. Steuerung
 
 - Nur Tastatur: WASD + Pfeiltasten
+- **Leertaste: Pause** während der Kampfphase (dimmt das Bild, zentriertes „PAUSE"-Label)
 - Alles feuert automatisch — der Spieler steuert nur die Position
 - Keine Maus, kein Gamepad im ersten Prototyp
 

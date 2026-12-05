@@ -31,6 +31,8 @@ const ARENA := Rect2(160, 0, 960, 720)
 @onready var shop: Shop = $Shop
 @onready var player: Player = $Player
 
+var pause_overlay: PauseOverlay
+
 
 func _enter_tree() -> void:
 	RunState.reset_run()
@@ -41,6 +43,8 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_died.connect(_on_player_died)
 	shop.continue_pressed.connect(_on_shop_continue)
+	pause_overlay = PauseOverlay.new()
+	add_child(pause_overlay)
 	_start_wave(1)
 
 
@@ -65,11 +69,15 @@ func _start_wave(index: int) -> void:
 	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index))
 	spawn_timer = 0.5
 	shop.visible = false
+	pause_overlay.combat_active = true
 	Events.wave_started.emit(wave)
 
 
 func _end_wave() -> void:
 	state = State.SHOP
+	pause_overlay.combat_active = false
+	if get_tree().paused:
+		get_tree().paused = false
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
 	Events.wave_ended.emit(wave)
@@ -119,6 +127,9 @@ func _on_player_died() -> void:
 
 func _show_end_screen(victory: bool) -> void:
 	state = State.VICTORY if victory else State.GAME_OVER
+	pause_overlay.combat_active = false
+	if pause_overlay.visible:
+		pause_overlay.visible = false
 	get_tree().paused = true
 
 	var layer := CanvasLayer.new()
