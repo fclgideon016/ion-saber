@@ -5,7 +5,6 @@ enum WeaponResult { ADDED, MERGED, FULL }
 const WEAPON_SLOTS := 3
 const STARTING_CREDITS := 10
 const MAX_ITEM_STACKS := 5
-const INTEREST_RATE := 0.05
 
 var player_base_stats: Dictionary = {
 	StatType.Type.DAMAGE: 10.0,
@@ -20,6 +19,7 @@ var player_base_stats: Dictionary = {
 }
 
 var credits: int = 0
+var crit_buff_time: float = 0.0
 var wave: int = 0
 var run_active: bool = false
 var stats: Stats

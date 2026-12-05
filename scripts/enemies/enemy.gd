@@ -10,6 +10,7 @@ var _shoot_timer: float = 0.0
 var _time: float = 0.0
 var _phase: float = 0.0
 var _hurt_flash: float = 0.0
+var _slow_timer: float = 0.0
 
 
 func setup(enemy_data: EnemyData, hp_scale: float) -> void:
@@ -55,7 +56,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			modulate = Color(2.5, 2.5, 2.5) if fmod(_hurt_flash, 0.12) < 0.06 else Color.WHITE
 
-	position.y += data.speed * delta
+	var speed := data.speed
+	if _slow_timer > 0.0:
+		speed *= 0.6
+		_slow_timer -= delta
+	position.y += speed * delta
 	position.x += sin(_time * data.sway_frequency + _phase) * data.sway_amplitude * delta
 
 	if data.shoot_cooldown > 0.0:
@@ -73,6 +78,8 @@ func take_damage(amount: float, _source: Node2D = null) -> void:
 		return
 	hp -= amount
 	_hurt_flash = 0.2
+	if RunState.get_effect_total(&"slow_on_hit") > 0.0:
+		_slow_timer = 1.5
 	if hp <= 0.0:
 		_die()
 

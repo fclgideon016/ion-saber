@@ -22,12 +22,23 @@ func _physics_process(delta: float) -> void:
 
 
 func _current_cooldown() -> float:
-	var attack_speed := RunState.get_stat(StatType.Type.ATTACK_SPEED) / 100.0
-	return data.cooldown / maxf(1.0 + attack_speed, 0.2)
+	var bonus := RunState.get_stat(StatType.Type.ATTACK_SPEED)
+	if RunState.crit_buff_time > 0.0:
+		bonus += 15.0 * RunState.get_effect_total(&"crit_speed")
+	return data.cooldown / maxf(1.0 + bonus / 100.0, 0.2)
 
 
 func _fire() -> void:
 	var damage := data.base_damage * (1.0 + RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
+	var player: Node = get_tree().get_first_node_in_group("player")
+	var rage := RunState.get_effect_total(&"rage_on_low_hull")
+	if rage > 0.0 and player is Player:
+		var max_hull := maxf(RunState.get_stat(StatType.Type.HULL), 1.0)
+		var missing: float = clampf(1.0 - player.hull / max_hull, 0.0, 1.0)
+		damage *= 1.0 + 0.3 * rage * missing
+	var shield_blade := RunState.get_effect_total(&"shield_damage")
+	if shield_blade > 0.0 and player is Player and player.shield > 0.0:
+		damage *= 1.0 + 0.15 * shield_blade
 	match data.pattern:
 		WeaponData.Pattern.STRAIGHT:
 			_spawn(Vector2.UP, damage)
@@ -38,7 +49,7 @@ func _fire() -> void:
 
 
 func _fire_arc(damage: float) -> void:
-	var count := maxi(data.projectile_count, 1)
+	var count := maxi(data.projectile_count + int(RunState.get_effect_total(&"bonus_projectiles")), 1)
 	for i in count:
 		var t := 0.5 if count == 1 else float(i) / float(count - 1)
 		var angle_deg := -90.0 + lerpf(-data.spread_degrees / 2.0, data.spread_degrees / 2.0, t)
@@ -46,7 +57,7 @@ func _fire_arc(damage: float) -> void:
 
 
 func _fire_ring(damage: float) -> void:
-	var count := maxi(data.projectile_count, 1)
+	var count := maxi(data.projectile_count + int(RunState.get_effect_total(&"bonus_projectiles")), 1)
 	for i in count:
 		_spawn(Vector2.from_angle(TAU * float(i) / float(count)), damage)
 
@@ -57,7 +68,9 @@ func _spawn(direction: Vector2, base_damage: float) -> void:
 	var damage := base_damage
 	if crit:
 		damage *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0
+		RunState.crit_buff_time = 2.0
+	var pierce := data.pierce + int(RunState.get_effect_total(&"bonus_pierce"))
 	var bullet := BULLET_SCENE.instantiate()
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = global_position
-	bullet.setup(direction, data.projectile_speed, damage, true, data.pierce, data.color, 5.0, crit)
+	bullet.setup(direction, data.projectile_speed, damage, true, pierce, data.color, 5.0, crit)

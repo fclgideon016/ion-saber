@@ -54,6 +54,7 @@ func _process(delta: float) -> void:
 	if state != State.WAVE:
 		return
 	wave_time_left -= delta
+	RunState.crit_buff_time = maxf(0.0, RunState.crit_buff_time - delta)
 	Events.wave_time_changed.emit(wave_time_left)
 	if wave_time_left <= 0.0:
 		_end_wave()
@@ -119,9 +120,6 @@ func _end_wave() -> void:
 		return
 	get_tree().paused = true
 	player.heal_full()
-	var interest := int(floor(float(RunState.credits) * RunState.INTEREST_RATE))
-	if interest > 0:
-		RunState.add_credits(interest)
 	shop.open(wave)
 
 

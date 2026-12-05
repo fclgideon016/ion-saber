@@ -76,13 +76,19 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
   - Explosionen beim Gegnertod
   - Kettenreaktionen
 - Effekt-Items stapeln über ein Registry-System (Stacks) und koppeln sich über den Event-Bus
-- Erste Version: **23 Items** (Mix aus beiden Kategorien, jeder Stat mehrfach abgedeckt)
+- Erste Version: **29 Items** (Mix aus beiden Kategorien, jeder Stat mehrfach abgedeckt)
+- **Build-Achsen über Spezial-Items:**
+  - Frost/Control: Frostkern (Treffer verlangsamen)
+  - Agressiv/Wut: Berserker-Platte (Schaden steigt mit fehlender Hülle)
+  - Krit-Synergie: Krit-Kaskade (Krits geben kurz Angriffstempo)
+  - Schild-Offensiv: Schildklinge (Schaden solange Schild hält)
+  - Durchschlag: Panzerbrecher (+Durchschlag alle Waffen)
+  - Multischuss: Multischuss-Kern (+Projektil alle Waffen, −15 % Schaden)
 - **Offensiv-Staffelung:** häufige Items moderate Werte, epische Items als Jackpots; Regeneration-Items ×1,5; alle Stat-Modifier final um 50 % abgeschwächt (Balancing-Anpassung)
 
 ## 7. Ökonomie & Shop
 
-- **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups)
-- **Zinsen:** Nicht ausgegebene Credits verzinsen sich bei jedem Shop-Betritt um 5 %
+- **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups), keine Zinsen
 - **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte, pro Runde +10 % des Startpreises
 - **Waffen-Angebote:** immer die höchste besessene Kopie einer Waffe (Merge zur nächsten Tier) und nur kaufbare Angebote; nicht mögliche Käufe werden am Button angezeigt
 - **Item-Limit:** Max. 5 Stacks pro Item-Typ; ausgereizte Items werden im Shop nicht mehr angeboten, keine Item-Doppelkarten pro Runde
