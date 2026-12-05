@@ -19,7 +19,7 @@ func add_modifier(mod: StatModifier) -> void:
 func get_value(stat: int) -> float:
 	var flat: float = float(_flat.get(stat, 0.0))
 	var percent: float = float(_percent.get(stat, 0.0))
-	return (float(base[stat]) + flat) * (1.0 + percent / 100.0)
+	return float(base[stat]) + flat + percent
 
 
 func get_int(stat: int) -> int:

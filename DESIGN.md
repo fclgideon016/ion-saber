@@ -31,14 +31,14 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 
 ## 4. Stats (Start-Set, 9 Werte)
 
-Alle Werte sind im Stat-System als `Basiswert + Flat-Modifier`, dann `× (1 + Prozent-Modifier)` berechnet und jederzeit erweiterbar.
+Alle Werte sind im Stat-System **additiv** berechnet: `Basiswert + Flat-Modifier + Prozentpunkte` — Prozent-Items wirken also immer exakt so viel, wie auf der Karte steht, und jeder Wert ist direkt in der HUD-Stats-Leiste ablesbar.
 
 | Stat | Wirkung |
 |---|---|
-| **Schaden** | Prozentualer Bonus auf Waffenschaden |
-| **Krit-Chance** | Wahrscheinlichkeit eines kritischen Treffers |
-| **Krit-Schaden** | Bonus-Multiplikator bei Krit |
-| **Angriffsgeschwindigkeit** | Verkürzt Feuer-Cooldowns |
+| **Schaden** | Prozentpunkte Bonus auf Waffenschaden (Basis 10) |
+| **Krit-Chance** | Trefferchance in %, **gewürfelt pro Projektil** (Basis 5) |
+| **Krit-Schaden** | Bonus-Multiplikator bei Krit in % (Basis 50) |
+| **Angriffsgeschwindigkeit** | Verkürzt Feuer-Cooldowns: `Cooldown ÷ (1 + Wert/100)`, ohne Obergrenze |
 | **Hülle** | Max-HP des Spielers |
 | **Schild** | Zusätzliche Trefferpunkte, werden **vor** der Hülle abgezogen — Startwert 20 |
 | **Schildregeneration** | Kontinuierliche Punkte/Sekunde (läuft immer, auch im Kampf) |

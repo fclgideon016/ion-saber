@@ -8,7 +8,7 @@ const MAX_ITEM_STACKS := 5
 const INTEREST_RATE := 0.05
 
 var player_base_stats: Dictionary = {
-	StatType.Type.DAMAGE: 20.0,
+	StatType.Type.DAMAGE: 10.0,
 	StatType.Type.CRIT_CHANCE: 5.0,
 	StatType.Type.CRIT_DAMAGE: 50.0,
 	StatType.Type.ATTACK_SPEED: 0.0,

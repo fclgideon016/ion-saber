@@ -28,33 +28,34 @@ func _current_cooldown() -> float:
 
 func _fire() -> void:
 	var damage := data.base_damage * (1.0 + RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
-	var crit := randf() * 100.0 < RunState.get_stat(StatType.Type.CRIT_CHANCE)
-	if crit:
-		damage *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0
 	match data.pattern:
 		WeaponData.Pattern.STRAIGHT:
-			_spawn(Vector2.UP, damage, crit)
+			_spawn(Vector2.UP, damage)
 		WeaponData.Pattern.ARC:
-			_fire_arc(damage, crit)
+			_fire_arc(damage)
 		WeaponData.Pattern.RING:
-			_fire_ring(damage, crit)
+			_fire_ring(damage)
 
 
-func _fire_arc(damage: float, crit: bool) -> void:
+func _fire_arc(damage: float) -> void:
 	var count := maxi(data.projectile_count, 1)
 	for i in count:
 		var t := 0.5 if count == 1 else float(i) / float(count - 1)
 		var angle_deg := -90.0 + lerpf(-data.spread_degrees / 2.0, data.spread_degrees / 2.0, t)
-		_spawn(Vector2.from_angle(deg_to_rad(angle_deg)), damage, crit)
+		_spawn(Vector2.from_angle(deg_to_rad(angle_deg)), damage)
 
 
-func _fire_ring(damage: float, crit: bool) -> void:
+func _fire_ring(damage: float) -> void:
 	var count := maxi(data.projectile_count, 1)
 	for i in count:
-		_spawn(Vector2.from_angle(TAU * float(i) / float(count)), damage, crit)
+		_spawn(Vector2.from_angle(TAU * float(i) / float(count)), damage)
 
 
-func _spawn(direction: Vector2, damage: float, crit: bool) -> void:
+func _spawn(direction: Vector2, base_damage: float) -> void:
+	var crit := randf() * 100.0 < RunState.get_stat(StatType.Type.CRIT_CHANCE)
+	var damage := base_damage
+	if crit:
+		damage *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0
 	var bullet := BULLET_SCENE.instantiate()
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = global_position
