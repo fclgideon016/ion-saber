@@ -16,7 +16,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 - **Elite-Gegner ab Welle 4:** ~12 % Chance pro Spawn — goldener Ring, ×1,25 Größe, 3× HP, +50 % Credits
 - **Boss (Welle 15):** Overlord — 150 Basis-HP (× Wellen-Skalierung), Ring-Salven mit 12 Projektilen, 150–200 Credits, ohne Zeitlimit; Sieg erst mit seinem Tod
 - **Endscreen:** Spielzeit, Abschüsse, Credits, alle 9 Stats und die komplette Item-Liste
-- **Playtest-Logging:** Am Run-Ende wird eine JSON-Zeile (Zeit, Sieg, Endwelle, Spielzeit, Kills, Credits, letzter Modifikator, Stats, Items, Waffen) an `user://playtest_log.jsonl` angehängt — unter Windows `%APPDATA%\Godot\app_userdata\Ion Saber\`
+- **Playtest-Logging:** Am Run-Ende wird eine JSON-Zeile an `user://playtest_log.jsonl` angehängt (unter Windows `%APPDATA%\Godot\app_userdata\Ion Saber\`) mit: Zeit, Sieg, Endwelle, Spielzeit, Kills, Credits, Modifikator, finale Stats, Items, Artefakte, Waffen (mit Schaden/Cooldown/Projektilen/Durchschlag) und **Wellen-Snapshots** — pro Welle: alle 9 Stats (inkl. dynamischer Boni), Kills, Einkommen, erlittener Schaden, Spawn-Zusammensetzung, Elite-Anzahl, Gegner-HP-Skalierung, Rest-Hülle/Schild, Credits, Item-Bestände und Waffen-Tiers — Differenzen zwischen zwei Wellen zeigen die Käufe der dazwischenliegenden Shop-Phase
 - **Startbildschirm:** Spiel starten oder beenden, plus Steuerungs-Hinweis
 
 ## 2. Steuerung

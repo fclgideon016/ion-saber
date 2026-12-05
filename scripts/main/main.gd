@@ -44,6 +44,12 @@ var credit_factor := 1.0
 var wave_modifier: Dictionary = {}
 var boss: Enemy = null
 var _special_wave := false
+var _wave_kills := 0
+var _wave_income := 0
+var _wave_damage_taken := 0.0
+var _wave_spawns: Dictionary = {}
+var _wave_elites := 0
+var _wave_snapshots: Array = []
 var artifact_picker: ArtifactPicker
 var _wave_banner: Label
 var _wave_mod_label: Label
@@ -68,6 +74,7 @@ func _ready() -> void:
 	randomize()
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_died.connect(_on_player_died)
+	Events.player_damaged.connect(_on_player_damaged)
 	shop.continue_pressed.connect(_on_shop_continue)
 	artifact_picker = ArtifactPicker.new()
 	artifact_picker.visible = false
@@ -114,6 +121,11 @@ func _start_wave(index: int) -> void:
 		spawn_interval *= 0.85
 	spawn_timer = 0.5
 	boss = null
+	_wave_kills = 0
+	_wave_income = 0
+	_wave_damage_taken = 0.0
+	_wave_spawns = {}
+	_wave_elites = 0
 	shop.visible = false
 	pause_overlay.combat_active = true
 	for projectile in get_tree().get_nodes_in_group("projectiles"):
@@ -183,6 +195,7 @@ func _end_wave() -> void:
 	pause_overlay.combat_active = false
 	if get_tree().paused:
 		get_tree().paused = false
+	_record_wave_snapshot(false)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
 	Events.wave_ended.emit(wave)
@@ -200,6 +213,7 @@ func _on_artifact_chosen(artifact: ArtifactData) -> void:
 
 
 func _victory() -> void:
+	_record_wave_snapshot(false)
 	_show_end_screen(true)
 
 
@@ -223,15 +237,20 @@ func _spawn_enemy(forced_id: StringName = &"") -> Enemy:
 	enemy.setup(EnemiesDB.get_by_id(id), hp_scale, speed_scale, is_elite)
 	add_child(enemy)
 	enemy.global_position = Vector2(randf_range(ARENA.position.x + 48, ARENA.end.x - 48), -48)
+	_wave_spawns[id] = int(_wave_spawns.get(id, 0)) + 1
+	if is_elite:
+		_wave_elites += 1
 	return enemy
 
 
 func _on_enemy_killed(position: Vector2, credits: int) -> void:
 	kills += 1
+	_wave_kills += 1
 	var income := credits
 	if wave > 4:
 		income = maxi(1, roundi(float(income) / (1.0 + 0.30 * float(wave - 4))))
 	income = maxi(1, roundi(float(income) * credit_factor * (1.0 + RunState.get_effect_total(&"credit_mult"))))
+	_wave_income += income
 	RunState.add_credits(income)
 	var stacks := RunState.get_effect_total(&"explosion_on_kill")
 	if stacks > 0.0:
@@ -251,8 +270,14 @@ func _on_shop_continue() -> void:
 	_start_wave(wave + 1)
 
 
+func _on_player_damaged(amount: float) -> void:
+	if state == State.WAVE:
+		_wave_damage_taken += amount
+
+
 func _on_player_died() -> void:
 	RunState.run_active = false
+	_record_wave_snapshot(true)
 	_show_end_screen(false)
 
 
@@ -337,6 +362,38 @@ func _show_end_screen(victory: bool) -> void:
 	box.add_child(restart)
 
 
+func _record_wave_snapshot(died: bool) -> void:
+	var stats := {}
+	for stat in StatType.ALL:
+		stats[String(StatType.Type.find_key(stat))] = snappedf(RunState.get_stat(stat), 0.1)
+	var item_counts: Dictionary = {}
+	for item in RunState.owned_items:
+		var key := String(item.id)
+		item_counts[key] = int(item_counts.get(key, 0)) + 1
+	var weapons: Array = []
+	for weapon in RunState.owned_weapons:
+		weapons.append({"id": String(weapon.id), "tier": weapon.tier})
+	_wave_snapshots.append({
+		"wave": wave,
+		"run_time": snappedf(run_time, 0.1),
+		"special": _special_wave,
+		"modifier": String(wave_modifier.get("name", "")),
+		"enemy_hp_scale": snappedf(1.0 + 0.2 * float(wave - 1), 0.1),
+		"kills": _wave_kills,
+		"income": _wave_income,
+		"damage_taken": snappedf(_wave_damage_taken, 0.1),
+		"spawns": _wave_spawns.duplicate(),
+		"elites": _wave_elites,
+		"hull": snappedf(player.hull, 0.1),
+		"shield": snappedf(player.shield, 0.1),
+		"credits": RunState.credits,
+		"stats": stats,
+		"items": item_counts,
+		"weapons": weapons,
+		"died": died,
+	})
+
+
 func _write_playtest_log(victory: bool) -> void:
 	var entry := {
 		"time": Time.get_datetime_string_from_system(),
@@ -350,6 +407,7 @@ func _write_playtest_log(victory: bool) -> void:
 		"items": [],
 		"artifacts": [],
 		"weapons": [],
+		"waves": _wave_snapshots,
 	}
 	for stat in StatType.ALL:
 		entry["stats"][String(StatType.Type.find_key(stat))] = snappedf(RunState.get_stat(stat), 0.1)
@@ -362,7 +420,14 @@ func _write_playtest_log(victory: bool) -> void:
 	for artifact in RunState.owned_artifacts:
 		entry["artifacts"].append(String(artifact.id))
 	for weapon in RunState.owned_weapons:
-		entry["weapons"].append({"id": String(weapon.id), "tier": weapon.tier})
+		entry["weapons"].append({
+			"id": String(weapon.id),
+			"tier": weapon.tier,
+			"damage": snappedf(weapon.base_damage, 0.1),
+			"cooldown": snappedf(weapon.cooldown, 0.01),
+			"projectiles": weapon.projectile_count,
+			"pierce": weapon.pierce,
+		})
 	var path := "user://playtest_log.jsonl"
 	var existing := ""
 	var reader := FileAccess.open(path, FileAccess.READ)
