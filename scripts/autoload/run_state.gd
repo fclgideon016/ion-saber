@@ -6,7 +6,7 @@ const WEAPON_SLOTS := 3
 const STARTING_CREDITS := 10
 
 var player_base_stats: Dictionary = {
-	StatType.Type.DAMAGE: 0.0,
+	StatType.Type.DAMAGE: 20.0,
 	StatType.Type.CRIT_CHANCE: 5.0,
 	StatType.Type.CRIT_DAMAGE: 50.0,
 	StatType.Type.ATTACK_SPEED: 0.0,

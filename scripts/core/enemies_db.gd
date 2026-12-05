@@ -14,8 +14,8 @@ static func _build() -> void:
 	drone.max_hp = 5.0
 	drone.speed = 105.0
 	drone.contact_damage = 3.0
-	drone.credits_min = 1
-	drone.credits_max = 2
+	drone.credits_min = 2
+	drone.credits_max = 3
 	drone.size = 15.0
 	drone.color = Color(0.35, 0.87, 0.5)
 	drone.sway_amplitude = 40.0
@@ -25,8 +25,8 @@ static func _build() -> void:
 	shooter.max_hp = 11.0
 	shooter.speed = 62.0
 	shooter.contact_damage = 4.0
-	shooter.credits_min = 2
-	shooter.credits_max = 4
+	shooter.credits_min = 3
+	shooter.credits_max = 5
 	shooter.size = 17.0
 	shooter.color = Color(0.69, 0.42, 1.0)
 	shooter.sway_amplitude = 15.0
@@ -42,8 +42,8 @@ static func _build() -> void:
 	cruiser.max_hp = 36.0
 	cruiser.speed = 42.0
 	cruiser.contact_damage = 8.0
-	cruiser.credits_min = 5
-	cruiser.credits_max = 9
+	cruiser.credits_min = 7
+	cruiser.credits_max = 12
 	cruiser.size = 26.0
 	cruiser.color = Color(1.0, 0.42, 0.37)
 	cruiser.sway_amplitude = 10.0
