@@ -1,0 +1,110 @@
+extends Node
+
+enum WeaponResult { ADDED, MERGED, FULL }
+
+const WEAPON_SLOTS := 3
+const STARTING_GOLD := 10
+
+var player_base_stats: Dictionary = {
+	StatType.Type.DAMAGE: 0.0,
+	StatType.Type.CRIT_CHANCE: 5.0,
+	StatType.Type.CRIT_DAMAGE: 50.0,
+	StatType.Type.ATTACK_SPEED: 0.0,
+	StatType.Type.HULL: 20.0,
+	StatType.Type.SHIELD: 0.0,
+	StatType.Type.SHIELD_REGEN: 0.0,
+	StatType.Type.REFLECTOR: 0.0,
+	StatType.Type.HULL_REGEN: 0.5,
+}
+
+var gold: int = 0
+var wave: int = 0
+var run_active: bool = false
+var stats: Stats
+var owned_items: Array[ItemData] = []
+var owned_weapons: Array[WeaponData] = []
+var effect_stacks: Dictionary = {}
+
+
+func reset_run() -> void:
+	gold = STARTING_GOLD
+	wave = 0
+	run_active = true
+	owned_items.clear()
+	owned_weapons.clear()
+	owned_weapons.append(WeaponsDB.get_starting())
+	rebuild()
+	Events.gold_changed.emit(gold)
+
+
+func rebuild() -> void:
+	stats = Stats.new(player_base_stats)
+	effect_stacks.clear()
+	for item in owned_items:
+		for mod in item.modifiers:
+			stats.add_modifier(mod)
+		if item.effect_id != &"":
+			effect_stacks[item.effect_id] = float(effect_stacks.get(item.effect_id, 0.0)) + item.effect_value
+	Events.stats_changed.emit()
+
+
+func add_item(item: ItemData) -> void:
+	owned_items.append(item)
+	rebuild()
+	Events.item_purchased.emit()
+
+
+func merges_with_owned(data: WeaponData) -> bool:
+	for weapon in owned_weapons:
+		if weapon.id == data.id and weapon.tier == data.tier and weapon.tier < 4:
+			return true
+	return false
+
+
+func can_buy_weapon(data: WeaponData) -> bool:
+	if owned_weapons.size() < WEAPON_SLOTS:
+		return true
+	return merges_with_owned(data)
+
+
+func add_weapon(data: WeaponData) -> int:
+	for index in owned_weapons.size():
+		var weapon := owned_weapons[index]
+		if weapon.id == data.id and weapon.tier == data.tier and weapon.tier < 4:
+			owned_weapons[index] = WeaponsDB.upgrade(weapon)
+			Events.item_purchased.emit()
+			return WeaponResult.MERGED
+	if owned_weapons.size() >= WEAPON_SLOTS:
+		return WeaponResult.FULL
+	owned_weapons.append(data)
+	Events.item_purchased.emit()
+	return WeaponResult.ADDED
+
+
+func get_stat(stat: int) -> float:
+	if stats == null:
+		return 0.0
+	return stats.get_value(stat)
+
+
+func get_stat_int(stat: int) -> int:
+	if stats == null:
+		return 0
+	return stats.get_int(stat)
+
+
+func get_effect_total(effect_id: StringName) -> float:
+	return float(effect_stacks.get(effect_id, 0.0))
+
+
+func add_gold(amount: int) -> void:
+	gold += amount
+	Events.gold_changed.emit(gold)
+
+
+func try_spend(amount: int) -> bool:
+	if gold < amount:
+		return false
+	gold -= amount
+	Events.gold_changed.emit(gold)
+	return true

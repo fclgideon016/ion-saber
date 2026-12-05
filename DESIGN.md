@@ -1,0 +1,123 @@
+# Ion Saber — Design-Dokument
+
+Sci-Fi-Roguelike-Shoot'em'up in Godot 4 (Ziel-Engine: 4.7.2).
+Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-artig) statt präzisem Bullet-Hell-Ausweichen.
+
+## 1. Kern-Spielablauf
+
+- **Wellen + Shop (Brotato-Loop):**
+  1. Kampfphase mit Timer (Gegner kommen von oben)
+  2. Shop: 4 Artikel kaufen oder weiter
+  3. Nächste Welle — Schwierigkeit steigt
+- **Run-Ende:** nach Welle 3 (Sieg) oder Tod (Game Over), danach Neustart mit frischem Run
+- **Wellen-Länge:** 3 Wellen à ca. 20 Sekunden → Run ~5–8 Minuten inkl. Shop
+
+## 2. Steuerung
+
+- Nur Tastatur: WASD + Pfeiltasten
+- Alles feuert automatisch — der Spieler steuert nur die Position
+- Keine Maus, kein Gamepad im ersten Prototyp
+
+## 3. Arena
+
+- Quadratisch, 720×720 px
+- Gegner spawnen oben, Spieler startet unten
+- Bewegung frei in der Arena, Ränder begrenzen
+
+## 4. Stats (Start-Set, 9 Werte)
+
+Alle Werte sind im Stat-System als `Basiswert + Flat-Modifier`, dann `× (1 + Prozent-Modifier)` berechnet und jederzeit erweiterbar.
+
+| Stat | Wirkung |
+|---|---|
+| **Schaden** | Prozentualer Bonus auf Waffenschaden |
+| **Krit-Chance** | Wahrscheinlichkeit eines kritischen Treffers |
+| **Krit-Schaden** | Bonus-Multiplikator bei Krit |
+| **Angriffsgeschwindigkeit** | Verkürzt Feuer-Cooldowns |
+| **Hülle** | Max-HP des Spielers |
+| **Schild** | Zusätzliche Trefferpunkte, werden **vor** der Hülle abgezogen |
+| **Schildregeneration** | Kontinuierliche Punkte/Sekunde (läuft immer, auch im Kampf) |
+| **Reflektor** | Prozentsatz erlittenen Schadens, der an den Angreifer zurückgeht |
+| **Hüllenregeneration** | HP/Punkte pro Sekunde für die Hülle |
+
+Bewegungstempo ist ein fester Basiswert (kein Stat).
+
+### Schadens-Fluss
+
+1. Treffer trifft zuerst den **Schild** (Rest wandert in die Hülle)
+2. **Reflektor:** Prozentsatz des erlittenen Schadens geht an den Angreifer
+   - Kontakt-Gegner schädigen sich direkt selbst
+   - Geschossene Schüsse werden als **echte Projektile** zum Schützen zurückgeworfen und können jeden Gegner treffen (Synergie-Potenzial)
+3. Hüllenregeneration läuft parallel kontinuierlich
+
+## 5. Waffen
+
+- **3 Waffen-Slots**
+- **Auto-Feuer** mit Richtungs-Muster pro Waffentyp:
+  - **Gerade** — feuert nach oben (Standard-Shmup)
+  - **Bogen** — fächert in einem kleinen Bogen vor dem Spieler
+  - **Kreis** — feuert ringförmig um den Spieler
+- **Progression: Kaufen + Verschmelzen (Tier I–IV)**
+  - Waffen sind Shop-Artikel
+  - Zwei identische Waffen derselben Stufe verschmelzen zur nächsten Stufe (mehr Schaden, ggf. mehr Projektile)
+- Start-Ausrüstung: 1× Basis-Waffe „Ion Saber Tier I" (Muster: gerade)
+- Erste Version: 3–4 Waffen, alle drei Feuer-Muster vertreten
+
+## 6. Items
+
+- **Mehrheit Stat-Items** (ändern die 9 Stats)
+- **Plus Spezial-Effekt-Items** mit einzigartigen Mechaniken, z. B.:
+  - Heilung/effekte pro Abschuss
+  - Explosionen beim Gegnertod
+  - Kettenreaktionen
+- Effekt-Items stapeln über ein Registry-System (Stacks) und koppeln sich über den Event-Bus
+- Erste Version: **14 Items** (Mix aus beiden Kategorien)
+
+## 7. Ökonomie & Shop
+
+- **Gold: Direktgutschrift** pro Abschuss (keine Pickups)
+- **Shop:** 4 zufällige Karten (Items + Waffen)
+- **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
+- Kein Locken im ersten Prototyp
+- Artikel-Rarität skaliert mit der Wellenzahl (kein Glück-Stat im Start-Set)
+
+## 8. Gegner (3 Basistypen)
+
+| Typ | Verhalten |
+|---|---|
+| **Drohne** | Rastt auf den Spieler zu, moderater Kontaktschaden, schnell |
+| **Schütze** | Bleibt weiter oben, schießt langsame Projektile |
+| **Kreuzer** | Langsam, viel HP, hoher Kontaktschaden |
+
+## 9. Skalierung
+
+Pro Welle steigen:
+- **Gegner-HP** (prozentual)
+- **Spawn-Rate** (mehr Gegner gleichzeitig)
+
+Gegner-Schaden und -Tempo bleiben im Prototyp konstant.
+
+## 10. Präsentation
+
+- Einfache Sprites (minimalistische Sci-Fi-Platzhalter als SVG — Godot importiert SVG nativ)
+- Klar unterscheidbar durch Silhouette + Farbe
+- Austauschbar gegen eigene Assets, ohne Gameplay-Code anzufassen
+- Farbwelt: kaltes Cyan-Weiß (Plasma) auf Tiefblau-Schwarz (Vakuum)
+
+## 11. Technische Grundgerüst-Prinzipien (Godot 4, GDScript)
+
+- **Stat-System:** Enum + Basiswerte + Flat/Percent-Modifier — neue Stats sind minimal invasiv
+- **Datengetrieben:** Items, Waffen und Gegner als Daten-Resourcen in DB-Klassen — neuer Inhalt ohne Gameplay-Code
+- **Event-Bus (Autoload):** Systeme koppeln sich über Signale, nicht hart — neue Mechaniken abonnieren bestehende Events
+- **Item-Effekte:** Stack-Registry + Event-Abos als Erweiterungsmuster
+- **Run-State (Autoload):** hält Gold, Wellen-Index, besessene Items, berechnete Stats
+- Alles ist bewusst klein gehalten: spielbarer Prototyp mit klaren Anknüpfungspunkten
+
+## 12. Bewusst für später aufgespart
+
+- Boss-Gegner, Elite-Varianten, Splitter-Verhalten
+- Item-Tags / Set-Boni
+- Gamepad, Maus-Zielen
+- Charakter-Auswahl / Start-Builds
+- Meta-Progression zwischen Runs
+- Sound/Musik

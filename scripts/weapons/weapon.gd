@@ -1,0 +1,61 @@
+class_name Weapon
+extends Node2D
+
+const BULLET_SCENE := preload("res://scenes/projectiles/player_bullet.tscn")
+
+var data: WeaponData
+var _cooldown_left: float = 0.0
+
+
+func setup(weapon_data: WeaponData) -> void:
+	data = weapon_data
+	_cooldown_left = 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if data == null or not RunState.run_active:
+		return
+	_cooldown_left -= delta
+	if _cooldown_left <= 0.0:
+		_cooldown_left = _current_cooldown()
+		_fire()
+
+
+func _current_cooldown() -> float:
+	var attack_speed := RunState.get_stat(StatType.Type.ATTACK_SPEED) / 100.0
+	return data.cooldown / maxf(1.0 + attack_speed, 0.2)
+
+
+func _fire() -> void:
+	var damage := data.base_damage * (1.0 + RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
+	var crit := randf() * 100.0 < RunState.get_stat(StatType.Type.CRIT_CHANCE)
+	if crit:
+		damage *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0
+	match data.pattern:
+		WeaponData.Pattern.STRAIGHT:
+			_spawn(Vector2.UP, damage, crit)
+		WeaponData.Pattern.ARC:
+			_fire_arc(damage, crit)
+		WeaponData.Pattern.RING:
+			_fire_ring(damage, crit)
+
+
+func _fire_arc(damage: float, crit: bool) -> void:
+	var count := maxi(data.projectile_count, 1)
+	for i in count:
+		var t := 0.5 if count == 1 else float(i) / float(count - 1)
+		var angle_deg := -90.0 + lerpf(-data.spread_degrees / 2.0, data.spread_degrees / 2.0, t)
+		_spawn(Vector2.from_angle(deg_to_rad(angle_deg)), damage, crit)
+
+
+func _fire_ring(damage: float, crit: bool) -> void:
+	var count := maxi(data.projectile_count, 1)
+	for i in count:
+		_spawn(Vector2.from_angle(TAU * float(i) / float(count)), damage, crit)
+
+
+func _spawn(direction: Vector2, damage: float, crit: bool) -> void:
+	var bullet := BULLET_SCENE.instantiate()
+	get_tree().current_scene.add_child(bullet)
+	bullet.global_position = global_position
+	bullet.setup(direction, data.projectile_speed, damage, true, data.pierce, data.color, 5.0, crit)

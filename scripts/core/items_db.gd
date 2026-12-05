@@ -1,0 +1,67 @@
+class_name ItemsDB
+
+static var _items: Array[ItemData] = []
+
+
+static func get_all() -> Array[ItemData]:
+	if _items.is_empty():
+		_build()
+	return _items
+
+
+static func roll_random(wave: int) -> ItemData:
+	var all := get_all()
+	var roll := randf() * 100.0 + float(wave) * 2.0
+	var rarity := 0
+	if roll >= 88.0:
+		rarity = 2
+	elif roll >= 60.0:
+		rarity = 1
+	var pool := all.filter(func(item): return item.rarity == rarity)
+	if pool.is_empty():
+		pool = all
+	return pool.pick_random()
+
+
+static func _build() -> void:
+	_items = [
+		_make(&"reinforced_hull", "Verstärkte Hülle", 12, 0, Color(0.55, 0.6, 0.7), [[StatType.Type.HULL, 3.0, 0.0]]),
+		_make(&"nano_repair", "Nanoreparatur", 12, 0, Color(0.4, 0.9, 0.55), [[StatType.Type.HULL_REGEN, 1.0, 0.0]]),
+		_make(&"shield_cell", "Schildzelle", 14, 0, Color(0.35, 0.6, 1.0), [[StatType.Type.SHIELD, 4.0, 0.0]]),
+		_make(&"shield_condenser", "Schildkondensator", 14, 1, Color(0.3, 0.85, 1.0), [[StatType.Type.SHIELD_REGEN, 1.0, 0.0]]),
+		_make(&"laser_focus", "Laserfokus", 15, 0, Color(1.0, 0.45, 0.4), [[StatType.Type.DAMAGE, 0.0, 15.0]]),
+		_make(&"overclocker", "Overclocker", 16, 0, Color(1.0, 0.7, 0.3), [[StatType.Type.ATTACK_SPEED, 0.0, 20.0], [StatType.Type.HULL, -2.0, 0.0]]),
+		_make(&"targeting_cpu", "Zielrechner", 14, 0, Color(1.0, 0.9, 0.4), [[StatType.Type.CRIT_CHANCE, 0.0, 8.0]]),
+		_make(&"sharp_chip", "Scharfstell-Chip", 13, 0, Color(0.95, 0.8, 0.3), [[StatType.Type.CRIT_DAMAGE, 0.0, 30.0]]),
+		_make(&"mirror_plating", "Spiegelpanzerung", 18, 1, Color(0.85, 0.9, 0.95), [[StatType.Type.REFLECTOR, 0.0, 20.0]]),
+		_make(&"vampiric_core", "Vampirkern", 28, 1, Color(0.8, 0.25, 0.4), [], &"heal_on_kill", 1.0, "+1 Hülle pro Abschuss"),
+		_make(&"fusion_warhead", "Fusionssprengkopf", 32, 2, Color(1.0, 0.55, 0.2), [], &"explosion_on_kill", 1.0, "Gegner explodieren beim Tod und verletzen Gegner in der Nähe"),
+		_make(&"emergency_coolant", "Notkühlung", 22, 1, Color(0.6, 0.95, 1.0), [], &"shield_break_invuln", 2.0, "Bei Schild-Bruch: kurze Unverwundbarkeit"),
+		_make(&"titan_hull", "Titanrumpf", 24, 1, Color(0.7, 0.75, 0.85), [[StatType.Type.HULL, 6.0, 0.0], [StatType.Type.HULL_REGEN, 1.0, 0.0]]),
+		_make(&"tandem_capacitor", "Tandem-Kondensator", 26, 1, Color(0.75, 0.55, 1.0), [[StatType.Type.DAMAGE, 0.0, 8.0], [StatType.Type.ATTACK_SPEED, 0.0, 10.0]]),
+	]
+
+
+static func _make(id: StringName, display_name: String, price: int, rarity: int, icon_color: Color, modifier_rows: Array, effect_id: StringName = &"", effect_value: float = 0.0, effect_description: String = "") -> ItemData:
+	var item := ItemData.new()
+	item.id = id
+	item.display_name = display_name
+	item.price = price
+	item.rarity = rarity
+	item.icon_color = icon_color
+	item.modifiers = _mods(modifier_rows)
+	item.effect_id = effect_id
+	item.effect_value = effect_value
+	item.effect_description = effect_description
+	return item
+
+
+static func _mods(rows: Array) -> Array[StatModifier]:
+	var result: Array[StatModifier] = []
+	for row in rows:
+		var modifier := StatModifier.new()
+		modifier.stat = row[0]
+		modifier.flat = row[1]
+		modifier.percent = row[2]
+		result.append(modifier)
+	return result
