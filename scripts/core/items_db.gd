@@ -9,7 +9,7 @@ static func get_all() -> Array[ItemData]:
 	return _items
 
 
-static func roll_random(wave: int) -> ItemData:
+static func roll_random(wave: int, blocked_ids: Array = []) -> ItemData:
 	var all := get_all()
 	var roll := randf() * 100.0 + float(wave) * 2.0
 	var rarity := 0
@@ -17,9 +17,11 @@ static func roll_random(wave: int) -> ItemData:
 		rarity = 2
 	elif roll >= 60.0:
 		rarity = 1
-	var pool := all.filter(func(item): return item.rarity == rarity)
+	var pool := all.filter(func(item): return item.rarity == rarity and not blocked_ids.has(item.id))
 	if pool.is_empty():
-		pool = all
+		pool = all.filter(func(item): return not blocked_ids.has(item.id))
+	if pool.is_empty():
+		return null
 	return pool.pick_random()
 
 

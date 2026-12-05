@@ -10,7 +10,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
   2. Shop: 4 Artikel kaufen oder weiter
   3. Nächste Welle — Schwierigkeit steigt
 - **Run-Ende:** nach Welle 3 (Sieg) oder Tod (Game Over), danach Neustart mit frischem Run
-- **Wellen-Länge:** 10 Wellen à ca. 20 Sekunden → Run ~5–7 Minuten inkl. Shops
+- **Wellen-Länge:** 10 Wellen à ca. 25 Sekunden → Run ~6–8 Minuten inkl. Shops
 - **Startbildschirm:** Spiel starten oder beenden, plus Steuerungs-Hinweis
 
 ## 2. Steuerung
@@ -39,7 +39,7 @@ Alle Werte sind im Stat-System als `Basiswert + Flat-Modifier`, dann `× (1 + Pr
 | **Krit-Schaden** | Bonus-Multiplikator bei Krit |
 | **Angriffsgeschwindigkeit** | Verkürzt Feuer-Cooldowns |
 | **Hülle** | Max-HP des Spielers |
-| **Schild** | Zusätzliche Trefferpunkte, werden **vor** der Hülle abgezogen |
+| **Schild** | Zusätzliche Trefferpunkte, werden **vor** der Hülle abgezogen — Startwert 20 |
 | **Schildregeneration** | Kontinuierliche Punkte/Sekunde (läuft immer, auch im Kampf) |
 | **Reflektor** | Prozentsatz erlittenen Schadens, der an den Angreifer zurückgeht |
 | **Hüllenregeneration** | HP/Punkte pro Sekunde für die Hülle |
@@ -80,7 +80,9 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 ## 7. Ökonomie & Shop
 
 - **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups)
+- **Zinsen:** Nicht ausgegebene Credits verzinsen sich bei jedem Shop-Betritt um 5 %
 - **Shop:** 6 zufällige Karten (Items + Waffen, ~30 % Waffen-Chance), Preise auf ~36 % der Ursprungswerte
+- **Item-Limit:** Max. 5 Stacks pro Item-Typ; ausgereizte Items werden im Shop nicht mehr angeboten, keine Item-Doppelkarten pro Runde
 - **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
 - **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
 - Kein Locken im ersten Prototyp

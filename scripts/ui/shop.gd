@@ -80,15 +80,26 @@ func _reroll(free: bool) -> void:
 		_reroll_count += 1
 	for child in _cards_box.get_children():
 		child.queue_free()
+	var offered: Array = []
 	for i in CARD_COUNT:
-		_add_card(_roll_offer())
+		var offer := _roll_offer(offered)
+		if offer is ItemData:
+			offered.append(offer.id)
+		_add_card(offer)
 	_refresh_credits()
 
 
-func _roll_offer() -> Resource:
+func _roll_offer(already_offered: Array) -> Resource:
+	var blocked: Array = already_offered.duplicate()
+	for item in RunState.owned_items:
+		if RunState.item_stacks(item.id) >= RunState.MAX_ITEM_STACKS and not blocked.has(item.id):
+			blocked.append(item.id)
 	if randf() < 0.3:
 		return WeaponsDB.get_all().pick_random()
-	return ItemsDB.roll_random(_wave)
+	var item := ItemsDB.roll_random(_wave, blocked)
+	if item == null:
+		return WeaponsDB.get_all().pick_random()
+	return item
 
 
 func _refresh_credits() -> void:
@@ -141,6 +152,8 @@ func _add_item_card(item: ItemData) -> void:
 		box.add_child(effect_label)
 
 	_finish_card(panel, box, price, func() -> bool:
+		if RunState.item_stacks(item.id) >= RunState.MAX_ITEM_STACKS:
+			return false
 		if not RunState.try_spend(price):
 			return false
 		RunState.add_item(item)

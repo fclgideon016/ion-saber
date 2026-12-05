@@ -3,7 +3,7 @@ extends Node2D
 enum State { WAVE, SHOP, GAME_OVER, VICTORY }
 
 const MAX_WAVES := 10
-const WAVE_DURATION := 20.0
+const WAVE_DURATION := 25.0
 const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
 
 const WAVE_ENEMY_POOLS: Dictionary = {
@@ -78,6 +78,9 @@ func _end_wave() -> void:
 		return
 	get_tree().paused = true
 	player.heal_full()
+	var interest := int(floor(float(RunState.credits) * RunState.INTEREST_RATE))
+	if interest > 0:
+		RunState.add_credits(interest)
 	shop.open(wave)
 
 

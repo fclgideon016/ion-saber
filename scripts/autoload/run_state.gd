@@ -4,6 +4,8 @@ enum WeaponResult { ADDED, MERGED, FULL }
 
 const WEAPON_SLOTS := 3
 const STARTING_CREDITS := 10
+const MAX_ITEM_STACKS := 5
+const INTEREST_RATE := 0.05
 
 var player_base_stats: Dictionary = {
 	StatType.Type.DAMAGE: 20.0,
@@ -11,7 +13,7 @@ var player_base_stats: Dictionary = {
 	StatType.Type.CRIT_DAMAGE: 50.0,
 	StatType.Type.ATTACK_SPEED: 0.0,
 	StatType.Type.HULL: 20.0,
-	StatType.Type.SHIELD: 0.0,
+	StatType.Type.SHIELD: 20.0,
 	StatType.Type.SHIELD_REGEN: 0.0,
 	StatType.Type.REFLECTOR: 0.0,
 	StatType.Type.HULL_REGEN: 0.5,
@@ -52,6 +54,14 @@ func add_item(item: ItemData) -> void:
 	owned_items.append(item)
 	rebuild()
 	Events.item_purchased.emit()
+
+
+func item_stacks(id: StringName) -> int:
+	var count := 0
+	for item in owned_items:
+		if item.id == id:
+			count += 1
+	return count
 
 
 func merges_with_owned(data: WeaponData) -> bool:
