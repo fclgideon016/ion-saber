@@ -24,7 +24,7 @@ func _physics_process(delta: float) -> void:
 func _current_cooldown() -> float:
 	var bonus := RunState.get_stat(StatType.Type.ATTACK_SPEED)
 	if RunState.crit_buff_time > 0.0:
-		bonus += 15.0 * RunState.get_effect_total(&"crit_speed")
+		bonus += 10.0 * RunState.get_effect_total(&"crit_speed")
 	return data.cooldown / maxf(1.0 + bonus / 100.0, 0.2)
 
 
@@ -34,8 +34,8 @@ func _fire() -> void:
 	var rage := RunState.get_effect_total(&"rage_on_low_hull")
 	if rage > 0.0 and player is Player:
 		var max_hull := maxf(RunState.get_stat(StatType.Type.HULL), 1.0)
-		var missing: float = clampf(1.0 - player.hull / max_hull, 0.0, 1.0)
-		damage *= 1.0 + 0.3 * rage * missing
+		if player.hull < max_hull * 0.5:
+			damage *= 1.0 + 0.3 * rage
 	var shield_blade := RunState.get_effect_total(&"shield_damage")
 	if shield_blade > 0.0 and player is Player and player.shield > 0.0:
 		damage *= 1.0 + 0.15 * shield_blade
@@ -68,7 +68,7 @@ func _spawn(direction: Vector2, base_damage: float) -> void:
 	var damage := base_damage
 	if crit:
 		damage *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0
-		RunState.crit_buff_time = 2.0
+		RunState.crit_buff_time = 2.0 + 0.5 * RunState.get_effect_total(&"crit_speed")
 	var pierce := data.pierce + int(RunState.get_effect_total(&"bonus_pierce"))
 	var bullet := BULLET_SCENE.instantiate()
 	get_tree().current_scene.add_child(bullet)

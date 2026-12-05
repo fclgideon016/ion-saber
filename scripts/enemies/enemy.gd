@@ -79,7 +79,7 @@ func take_damage(amount: float, _source: Node2D = null) -> void:
 	hp -= amount
 	_hurt_flash = 0.2
 	if RunState.get_effect_total(&"slow_on_hit") > 0.0:
-		_slow_timer = 1.5
+		_slow_timer = 1.5 + 0.5 * RunState.get_effect_total(&"slow_on_hit")
 	if hp <= 0.0:
 		_die()
 
