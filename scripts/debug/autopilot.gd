@@ -119,6 +119,9 @@ var _timer: Timer
 var _pending: StringName = &""
 var _failed: Array = []
 var _buy_count := 0
+var _current_wave := 0
+var _decision_log: Array = []
+var _session_logged := false
 
 
 func setup(shop_node: Shop, picker: ArtifactPicker) -> void:
@@ -238,9 +241,11 @@ func _release_all() -> void:
 		Input.action_release(action)
 
 
-func _on_wave_started(_wave: int) -> void:
+func _on_wave_started(wave: int) -> void:
+	_current_wave = wave
 	_failed.clear()
 	_buy_count = 0
+	_session_logged = false
 
 
 func _on_wave_ended(_wave: int) -> void:
@@ -270,7 +275,16 @@ func _handle_wave_end() -> void:
 	if not active:
 		return
 	if artifact_picker != null and artifact_picker.visible:
-		artifact_picker.bot_choose(ARTIFACT_PREFS.get(policy, []))
+		var artifact_offers := artifact_picker.get_offer_ids()
+		var chosen: StringName = artifact_picker.bot_choose(ARTIFACT_PREFS.get(policy, []))
+		_decision_log.append({
+			"wave": _current_wave,
+			"kind": "artifact",
+			"policy": policy_name(),
+			"filler": filler_active(),
+			"offers": artifact_offers,
+			"chosen": String(chosen),
+		})
 		_later(&"buy", 0.3)
 	elif shop != null and shop.visible:
 		_buy_sequence()
@@ -284,6 +298,7 @@ func _continue_buying() -> void:
 func _buy_sequence() -> void:
 	if not active or shop == null or not shop.visible:
 		return
+	_log_session_offers()
 	if _buy_count >= MAX_BUYS_PER_SHOP:
 		_later(&"finish", 0.4)
 		return
@@ -305,7 +320,42 @@ func _buy_sequence() -> void:
 	buy_button.pressed.emit()
 	if not buy_button.has_meta("purchased"):
 		_failed.append(buy_button)
+	if not _decision_log.is_empty():
+		(_decision_log.back() as Dictionary)["buys"].append({
+			"id": String((best["offer"] as Resource).id),
+			"price": int(best["price"]),
+			"ok": buy_button.has_meta("purchased"),
+		})
 	_later(&"buy", 0.2)
+
+
+func _log_session_offers() -> void:
+	if _session_logged or shop == null:
+		return
+	_session_logged = true
+	var offers: Array = []
+	for entry in shop.get_offers():
+		var offer: Resource = entry["offer"]
+		offers.append({
+			"id": String(offer.id),
+			"kind": "weapon" if offer is WeaponData else "item",
+			"price": int(entry["price"]),
+			"score": snappedf(_score_offer(offer), 0.1),
+		})
+	_decision_log.append({
+		"wave": _current_wave,
+		"kind": "shop",
+		"policy": policy_name(),
+		"filler": filler_active(),
+		"offers": offers,
+		"buys": [],
+	})
+
+
+func drain_decisions() -> Array:
+	var drained := _decision_log
+	_decision_log = []
+	return drained
 
 
 func _finish_shop() -> void:

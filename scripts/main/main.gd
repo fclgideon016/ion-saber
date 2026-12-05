@@ -61,6 +61,10 @@ const ARENA := Rect2(160, 0, 960, 720)
 @onready var player: Player = $Player
 
 var pause_overlay: PauseOverlay
+var autopilot: AutoPilot
+var _fps_min := 99999.0
+var _fps_sum := 0.0
+var _fps_count := 0
 
 
 func _enter_tree() -> void:
@@ -84,7 +88,7 @@ func _ready() -> void:
 	add_child(artifact_picker)
 	pause_overlay = PauseOverlay.new()
 	add_child(pause_overlay)
-	var autopilot := AutoPilot.new()
+	autopilot = AutoPilot.new()
 	autopilot.setup(shop, artifact_picker)
 	add_child(autopilot)
 	_build_wave_banner()
@@ -95,6 +99,11 @@ func _process(delta: float) -> void:
 	if state != State.WAVE:
 		return
 	run_time += delta
+	var fps := Engine.get_frames_per_second()
+	if fps > 1.0:
+		_fps_min = minf(_fps_min, fps)
+		_fps_sum += fps
+		_fps_count += 1
 	RunState.crit_buff_time = maxf(0.0, RunState.crit_buff_time - delta)
 	if wave < MAX_WAVES:
 		wave_time_left -= delta
@@ -131,6 +140,9 @@ func _start_wave(index: int) -> void:
 	_wave_damage_taken = 0.0
 	_wave_spawns = {}
 	_wave_elites = 0
+	_fps_min = 99999.0
+	_fps_sum = 0.0
+	_fps_count = 0
 	shop.visible = false
 	pause_overlay.combat_active = true
 	for projectile in get_tree().get_nodes_in_group("projectiles"):
@@ -404,6 +416,9 @@ func _record_wave_snapshot(died: bool) -> void:
 		"items": item_counts,
 		"weapons": weapons,
 		"died": died,
+		"fps_min": roundi(_fps_min) if _fps_count > 0 else 0,
+		"fps_avg": roundi(_fps_sum / maxf(_fps_count, 1.0)),
+		"purchases": autopilot.drain_decisions(),
 	})
 
 

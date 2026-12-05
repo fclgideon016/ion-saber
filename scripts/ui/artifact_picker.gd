@@ -96,9 +96,16 @@ func _make_card(artifact: ArtifactData) -> PanelContainer:
 	return card
 
 
-func bot_choose(preferred: Array) -> void:
+func get_offer_ids() -> Array:
+	var ids: Array = []
+	for entry in _cards:
+		ids.append((entry["artifact"] as ArtifactData).id)
+	return ids
+
+
+func bot_choose(preferred: Array) -> StringName:
 	if _cards.is_empty():
-		return
+		return &""
 	var candidates: Array = []
 	for entry in _cards:
 		if preferred.has((entry["artifact"] as ArtifactData).id):
@@ -107,6 +114,7 @@ func bot_choose(preferred: Array) -> void:
 		candidates = _cards
 	var picked: Dictionary = candidates.pick_random()
 	(picked["button"] as Button).pressed.emit()
+	return (picked["artifact"] as ArtifactData).id
 
 
 func _choose(artifact: ArtifactData) -> void:
