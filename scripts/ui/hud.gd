@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 
 const MAX_WAVES := 3
+const ARENA_LEFT := 160.0
 
 var _hull_bar: ProgressBar
 var _shield_bar: ProgressBar
@@ -9,8 +10,9 @@ var _hp_label: Label
 var _gold_label: Label
 var _wave_label: Label
 var _timer_label: Label
-var _items_box: HBoxContainer
-var _weapons_box: HBoxContainer
+var _items_grid: GridContainer
+var _weapons_box: VBoxContainer
+var _stat_labels: Dictionary = {}
 
 
 func _ready() -> void:
@@ -21,6 +23,7 @@ func _ready() -> void:
 	Events.wave_started.connect(_on_wave_started)
 	Events.wave_time_changed.connect(_on_wave_time)
 	Events.item_purchased.connect(_refresh_rows)
+	Events.stats_changed.connect(_refresh_stats)
 
 	var player: Node = get_tree().get_first_node_in_group("player")
 	if player is Player:
@@ -32,51 +35,106 @@ func _ready() -> void:
 		)
 	_refresh_gold()
 	_refresh_rows()
+	_refresh_stats()
 
 
 func _build() -> void:
+	_build_left_panel()
+	_build_right_panel()
+
+
+func _build_left_panel() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(0, 0)
+	panel.size = Vector2(ARENA_LEFT, 720)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.13)
+	panel.add_theme_stylebox_override("panel", style)
+	add_child(panel)
+
 	_hull_bar = ProgressBar.new()
-	_hull_bar.position = Vector2(16, 16)
-	_hull_bar.size = Vector2(220, 18)
+	_hull_bar.position = Vector2(12, 14)
+	_hull_bar.size = Vector2(136, 16)
 	_hull_bar.show_percentage = false
 	_hull_bar.modulate = Color(0.45, 1.0, 0.55)
 	add_child(_hull_bar)
 
 	_shield_bar = ProgressBar.new()
-	_shield_bar.position = Vector2(16, 38)
-	_shield_bar.size = Vector2(220, 10)
+	_shield_bar.position = Vector2(12, 34)
+	_shield_bar.size = Vector2(136, 9)
 	_shield_bar.show_percentage = false
 	_shield_bar.modulate = Color(0.35, 0.8, 1.0)
 	add_child(_shield_bar)
 
 	_hp_label = Label.new()
-	_hp_label.position = Vector2(16, 52)
-	_hp_label.add_theme_font_size_override("font_size", 11)
+	_hp_label.position = Vector2(12, 46)
+	_hp_label.add_theme_font_size_override("font_size", 10)
 	add_child(_hp_label)
 
+	var stats_title := Label.new()
+	stats_title.text = "STATS"
+	stats_title.position = Vector2(12, 80)
+	stats_title.add_theme_font_size_override("font_size", 13)
+	add_child(stats_title)
+
+	var stats_box := VBoxContainer.new()
+	stats_box.position = Vector2(12, 102)
+	stats_box.add_theme_constant_override("separation", 3)
+	add_child(stats_box)
+
+	for stat in StatType.ALL:
+		var row_label := Label.new()
+		row_label.add_theme_font_size_override("font_size", 11)
+		stats_box.add_child(row_label)
+		_stat_labels[stat] = row_label
+
+
+func _build_right_panel() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(1120, 0)
+	panel.size = Vector2(160, 720)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.13)
+	panel.add_theme_stylebox_override("panel", style)
+	add_child(panel)
+
+	_gold_label = Label.new()
+	_gold_label.position = Vector2(1128, 12)
+	_gold_label.add_theme_font_size_override("font_size", 15)
+	add_child(_gold_label)
+
 	_wave_label = Label.new()
-	_wave_label.position = Vector2(310, 14)
-	_wave_label.add_theme_font_size_override("font_size", 18)
+	_wave_label.position = Vector2(1128, 38)
+	_wave_label.add_theme_font_size_override("font_size", 13)
 	add_child(_wave_label)
 
 	_timer_label = Label.new()
-	_timer_label.position = Vector2(322, 40)
-	_timer_label.add_theme_font_size_override("font_size", 14)
+	_timer_label.position = Vector2(1128, 58)
+	_timer_label.add_theme_font_size_override("font_size", 13)
 	add_child(_timer_label)
 
-	_gold_label = Label.new()
-	_gold_label.position = Vector2(600, 14)
-	_gold_label.add_theme_font_size_override("font_size", 16)
-	add_child(_gold_label)
+	var items_title := Label.new()
+	items_title.text = "ITEMS"
+	items_title.position = Vector2(1128, 86)
+	items_title.add_theme_font_size_override("font_size", 13)
+	add_child(items_title)
 
-	_items_box = HBoxContainer.new()
-	_items_box.position = Vector2(16, 672)
-	_items_box.add_theme_constant_override("separation", 6)
-	add_child(_items_box)
+	_items_grid = GridContainer.new()
+	_items_grid.columns = 2
+	_items_grid.position = Vector2(1128, 106)
+	_items_grid.add_theme_constant_override("h_separation", 5)
+	_items_grid.add_theme_constant_override("v_separation", 5)
+	add_child(_items_grid)
 
-	_weapons_box = HBoxContainer.new()
-	_weapons_box.position = Vector2(560, 666)
-	_weapons_box.add_theme_constant_override("separation", 6)
+	var weapons_title := Label.new()
+	weapons_title.text = "WAFFEN"
+	weapons_title.position = Vector2(1128, 590)
+	weapons_title.add_theme_font_size_override("font_size", 13)
+	add_child(weapons_title)
+
+	_weapons_box = VBoxContainer.new()
+	_weapons_box.position = Vector2(1128, 610)
+	_weapons_box.add_theme_constant_override("separation", 4)
 	add_child(_weapons_box)
 
 
@@ -86,7 +144,7 @@ func _on_player_hp(hull: float, max_hull: float, shield: float, max_shield: floa
 	_shield_bar.max_value = maxf(max_shield, 1.0)
 	_shield_bar.value = shield
 	_shield_bar.visible = max_shield > 0.0
-	_hp_label.text = "Hülle %d/%d  |  Schild %d/%d" % [ceili(hull), roundi(max_hull), ceili(shield), roundi(max_shield)]
+	_hp_label.text = "H\u00fclle %d/%d\nSchild %d/%d" % [ceili(hull), roundi(max_hull), ceili(shield), roundi(max_shield)]
 
 
 func _on_wave_started(wave: int) -> void:
@@ -101,51 +159,70 @@ func _refresh_gold() -> void:
 	_gold_label.text = "%d G" % RunState.gold
 
 
+func _refresh_stats() -> void:
+	for stat in StatType.ALL:
+		var label: Label = _stat_labels[stat]
+		label.text = _format_stat(stat)
+
+
+func _format_stat(stat: int) -> String:
+	var stat_name: String = StatType.DISPLAY_NAMES.get(stat, "???")
+	if StatType.IS_PERCENT.get(stat, false):
+		return "%s: %+d%%" % [stat_name, RunState.get_stat_int(stat)]
+	match stat:
+		StatType.Type.CRIT_CHANCE, StatType.Type.CRIT_DAMAGE:
+			return "%s: %d%%" % [stat_name, RunState.get_stat_int(stat)]
+		StatType.Type.HULL_REGEN, StatType.Type.SHIELD_REGEN:
+			return "%s: %.1f/s" % [stat_name, RunState.get_stat(stat)]
+		_:
+			return "%s: %d" % [stat_name, RunState.get_stat_int(stat)]
+
+
 func _refresh_rows() -> void:
 	_refresh_items()
 	_refresh_weapons()
 
 
 func _refresh_items() -> void:
-	for child in _items_box.get_children():
+	for child in _items_grid.get_children():
 		child.queue_free()
 	var counts: Dictionary = {}
 	for item in RunState.owned_items:
 		counts[item] = int(counts.get(item, 0)) + 1
 	for item in counts:
-		var swatch := PanelContainer.new()
-		swatch.custom_minimum_size = Vector2(26, 26)
-		swatch.tooltip_text = item.display_name
-		var style := StyleBoxFlat.new()
-		style.bg_color = item.icon_color
-		style.set_corner_radius_all(5)
-		swatch.add_theme_stylebox_override("panel", style)
-		var count_label := Label.new()
-		count_label.text = str(counts[item])
-		swatch.add_child(count_label)
-		_items_box.add_child(swatch)
+		_items_grid.add_child(_make_swatch(item.icon_color, str(counts[item]), item.display_name))
 
 
 func _refresh_weapons() -> void:
 	for child in _weapons_box.get_children():
 		child.queue_free()
 	for slot in RunState.WEAPON_SLOTS:
-		var slot_panel := PanelContainer.new()
-		slot_panel.custom_minimum_size = Vector2(30, 30)
-		var style := StyleBoxFlat.new()
-		style.set_corner_radius_all(5)
+		var slot_text := ""
+		var slot_color := Color(0.15, 0.17, 0.22)
+		var slot_tooltip := "Leerer Slot"
 		if slot < RunState.owned_weapons.size():
 			var weapon: WeaponData = RunState.owned_weapons[slot]
-			style.bg_color = weapon.color
-			style.border_color = Color(0.9, 0.95, 1.0)
-			style.set_border_width_all(1)
-			slot_panel.tooltip_text = "%s (Tier %d)" % [weapon.display_name, weapon.tier]
-			slot_panel.add_theme_stylebox_override("panel", style)
-			var tier_label := Label.new()
-			tier_label.text = str(weapon.tier)
-			tier_label.add_theme_font_size_override("font_size", 13)
-			slot_panel.add_child(tier_label)
-		else:
-			style.bg_color = Color(0.15, 0.17, 0.22)
-			slot_panel.add_theme_stylebox_override("panel", style)
-		_weapons_box.add_child(slot_panel)
+			slot_text = str(weapon.tier)
+			slot_color = weapon.color
+			slot_tooltip = "%s (Tier %d)" % [weapon.display_name, weapon.tier]
+		_weapons_box.add_child(_make_swatch(slot_color, slot_text, slot_tooltip))
+
+
+func _make_swatch(color: Color, text: String, tooltip: String) -> PanelContainer:
+	var swatch := PanelContainer.new()
+	swatch.custom_minimum_size = Vector2(26, 26)
+	swatch.tooltip_text = tooltip
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(5)
+	if text != "":
+		style.border_color = Color(0.9, 0.95, 1.0)
+		style.set_border_width_all(1)
+	swatch.add_theme_stylebox_override("panel", style)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 13)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	swatch.add_child(label)
+	return swatch

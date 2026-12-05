@@ -68,14 +68,34 @@ func take_damage(amount: float, _source: Node2D = null) -> void:
 
 
 func _shoot() -> void:
-	var players := get_tree().get_nodes_in_group("player")
-	if players.is_empty():
-		return
-	var player: Node2D = players[0]
+	match data.shoot_pattern:
+		WeaponData.Pattern.STRAIGHT:
+			_fire(Vector2.DOWN)
+		WeaponData.Pattern.ARC:
+			_fire_arc()
+		WeaponData.Pattern.RING:
+			_fire_ring()
+
+
+func _fire_arc() -> void:
+	var count := maxi(data.bullet_count, 1)
+	for i in count:
+		var t := 0.5 if count == 1 else float(i) / float(count - 1)
+		var angle_deg := 90.0 + lerpf(-data.arc_spread_degrees / 2.0, data.arc_spread_degrees / 2.0, t)
+		_fire(Vector2.from_angle(deg_to_rad(angle_deg)))
+
+
+func _fire_ring() -> void:
+	var count := maxi(data.bullet_count, 1)
+	for i in count:
+		_fire(Vector2.from_angle(TAU * float(i) / float(count)))
+
+
+func _fire(direction: Vector2) -> void:
 	var bullet := ENEMY_BULLET_SCENE.instantiate()
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = global_position
-	bullet.setup(player.global_position - global_position, data.bullet_speed, data.bullet_damage, false)
+	bullet.setup(direction, data.bullet_speed, data.bullet_damage, false)
 
 
 func _die() -> void:

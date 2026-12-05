@@ -18,11 +18,14 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 - Alles feuert automatisch — der Spieler steuert nur die Position
 - Keine Maus, kein Gamepad im ersten Prototyp
 
-## 3. Arena
+## 3. Arena & Layout (16:9)
 
-- Quadratisch, 720×720 px
-- Gegner spawnen oben, Spieler startet unten
-- Bewegung frei in der Arena, Ränder begrenzen
+- **Fenster:** 1280×720 px (16:9)
+- **Spielausschnitt:** zentrierte 4:3-Arena `960×720` px (x = 160…1120), heller hinterlegt
+- **Linke Seitenleiste (0–160):** Hüllen-/Schild-Balken + alle aktuellen Stats
+- **Rechte Seitenleiste (1120–1280):** Gold, Welle, Timer, Items, Waffen-Slots
+- Gegner spawnen oben in der Arena, Spieler startet unten
+- Bewegung frei in der Arena, Ränder begrenzen (beide Seitenleisten sind spielfrei)
 
 ## 4. Stats (Start-Set, 9 Werte)
 
@@ -77,17 +80,22 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 
 - **Gold: Direktgutschrift** pro Abschuss (keine Pickups)
 - **Shop:** 4 zufällige Karten (Items + Waffen)
+- **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
 - **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
 - Kein Locken im ersten Prototyp
 - Artikel-Rarität skaliert mit der Wellenzahl (kein Glück-Stat im Start-Set)
 
 ## 8. Gegner (3 Basistypen)
 
-| Typ | Verhalten |
-|---|---|
-| **Drohne** | Rastt auf den Spieler zu, moderater Kontaktschaden, schnell |
-| **Schütze** | Bleibt weiter oben, schießt langsame Projektile |
-| **Kreuzer** | Langsam, viel HP, hoher Kontaktschaden |
+Alle Gegner feuern — wie der Spieler — nur in **festen Mustern** (geradeaus, Bogen/Fächer, Ring). Es wird **nie auf den Spieler gezielt**.
+
+| Typ | Verhalten | Feuermuster |
+|---|---|---|
+| **Drohne** | Rast auf den Spieler zu, moderater Kontaktschaden, schnell | schießt nicht |
+| **Schütze** | Bleibt weiter oben, langsame Projektile | Bogen/Fächer nach unten (3 Schüsse) |
+| **Kreuzer** | Langsam, viel HP, hoher Kontaktschaden | Ring um sich selbst (8 Schüsse) |
+
+Muster, Projektil-Anzahl und Streuung sind Daten-Felder pro Gegnertyp und leicht erweiterbar.
 
 ## 9. Skalierung
 

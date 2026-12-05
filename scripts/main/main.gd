@@ -19,7 +19,10 @@ var spawn_interval := 1.0
 var spawn_timer := 0.0
 var kills := 0
 
+const ARENA := Rect2(160, 0, 960, 720)
+
 @onready var shop: Shop = $Shop
+@onready var player: Player = $Player
 
 
 func _enter_tree() -> void:
@@ -67,6 +70,7 @@ func _end_wave() -> void:
 		_show_end_screen(true)
 		return
 	get_tree().paused = true
+	player.heal_full()
 	shop.open(wave)
 
 
@@ -74,7 +78,7 @@ func _spawn_enemy() -> void:
 	var pool: Array = WAVE_ENEMY_POOLS.get(wave, ["drone"])
 	var enemy := ENEMY_SCENE.instantiate()
 	add_child(enemy)
-	enemy.global_position = Vector2(randf_range(48, 672), -48)
+	enemy.global_position = Vector2(randf_range(ARENA.position.x + 48, ARENA.end.x - 48), -48)
 	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.35 * float(wave - 1))
 
 
@@ -148,5 +152,6 @@ func _restart() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 720, 720), Color(0.05, 0.07, 0.14))
-	draw_rect(Rect2(0, 0, 720, 720), Color(0.2, 0.3, 0.45), false, 2.0)
+	draw_rect(Rect2(0, 0, 1280, 720), Color(0.03, 0.04, 0.09))
+	draw_rect(ARENA, Color(0.05, 0.07, 0.14))
+	draw_rect(ARENA, Color(0.2, 0.3, 0.45), false, 2.0)

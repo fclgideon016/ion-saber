@@ -32,6 +32,9 @@ func _physics_process(delta: float) -> void:
 	lifetime -= delta
 	if lifetime <= 0.0:
 		queue_free()
+		return
+	if position.x < -40.0 or position.x > 1320.0 or position.y < -40.0 or position.y > 760.0:
+		queue_free()
 
 
 func _draw() -> void:

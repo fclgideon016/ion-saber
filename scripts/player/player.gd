@@ -2,9 +2,9 @@ class_name Player
 extends Area2D
 
 const BULLET_SCENE := preload("res://scenes/projectiles/player_bullet.tscn")
-const START_POSITION := Vector2(360, 600)
-const ARENA_MIN := Vector2(16, 16)
-const ARENA_MAX := Vector2(704, 704)
+const START_POSITION := Vector2(640, 600)
+const ARENA_MIN := Vector2(176, 16)
+const ARENA_MAX := Vector2(1104, 704)
 const BASE_SPEED := 320.0
 const INVULN_TIME := 0.6
 
@@ -109,6 +109,13 @@ func _on_enemy_killed(_position: Vector2, _gold: int) -> void:
 func _on_stats_changed() -> void:
 	hull = minf(hull, RunState.get_stat(StatType.Type.HULL))
 	shield = minf(shield, RunState.get_stat(StatType.Type.SHIELD))
+	_emit_hp()
+
+
+func heal_full() -> void:
+	if _dead:
+		return
+	hull = RunState.get_stat(StatType.Type.HULL)
 	_emit_hp()
 
 
