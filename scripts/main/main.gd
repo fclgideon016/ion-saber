@@ -107,7 +107,7 @@ func _start_wave(index: int) -> void:
 	if index >= 5:
 		wave_modifier = WAVE_MODIFIERS.pick_random()
 		credit_factor = float(wave_modifier.get("credits", 1.0))
-	_special_wave = index >= 4 and not _last_wave_special and randf() < 0.18
+	_special_wave = index >= 4 and index < MAX_WAVES and not _last_wave_special and randf() < 0.18
 	_last_wave_special = _special_wave
 	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index)) * float(wave_modifier.get("spawn", 1.0))
 	if _special_wave:
