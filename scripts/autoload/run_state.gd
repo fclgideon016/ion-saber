@@ -3,7 +3,7 @@ extends Node
 enum WeaponResult { ADDED, MERGED, FULL }
 
 const WEAPON_SLOTS := 3
-const STARTING_GOLD := 10
+const STARTING_CREDITS := 10
 
 var player_base_stats: Dictionary = {
 	StatType.Type.DAMAGE: 0.0,
@@ -17,7 +17,7 @@ var player_base_stats: Dictionary = {
 	StatType.Type.HULL_REGEN: 0.5,
 }
 
-var gold: int = 0
+var credits: int = 0
 var wave: int = 0
 var run_active: bool = false
 var stats: Stats
@@ -27,14 +27,14 @@ var effect_stacks: Dictionary = {}
 
 
 func reset_run() -> void:
-	gold = STARTING_GOLD
+	credits = STARTING_CREDITS
 	wave = 0
 	run_active = true
 	owned_items.clear()
 	owned_weapons.clear()
 	owned_weapons.append(WeaponsDB.get_starting())
 	rebuild()
-	Events.gold_changed.emit(gold)
+	Events.credits_changed.emit(credits)
 
 
 func rebuild() -> void:
@@ -97,14 +97,14 @@ func get_effect_total(effect_id: StringName) -> float:
 	return float(effect_stacks.get(effect_id, 0.0))
 
 
-func add_gold(amount: int) -> void:
-	gold += amount
-	Events.gold_changed.emit(gold)
+func add_credits(amount: int) -> void:
+	credits += amount
+	Events.credits_changed.emit(credits)
 
 
 func try_spend(amount: int) -> bool:
-	if gold < amount:
+	if credits < amount:
 		return false
-	gold -= amount
-	Events.gold_changed.emit(gold)
+	credits -= amount
+	Events.credits_changed.emit(credits)
 	return true

@@ -11,6 +11,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
   3. Nächste Welle — Schwierigkeit steigt
 - **Run-Ende:** nach Welle 3 (Sieg) oder Tod (Game Over), danach Neustart mit frischem Run
 - **Wellen-Länge:** 3 Wellen à ca. 20 Sekunden → Run ~5–8 Minuten inkl. Shop
+- **Startbildschirm:** Spiel starten oder beenden, plus Steuerungs-Hinweis
 
 ## 2. Steuerung
 
@@ -23,7 +24,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 - **Fenster:** 1280×720 px (16:9)
 - **Spielausschnitt:** zentrierte 4:3-Arena `960×720` px (x = 160…1120), heller hinterlegt
 - **Linke Seitenleiste (0–160):** Hüllen-/Schild-Balken + alle aktuellen Stats
-- **Rechte Seitenleiste (1120–1280):** Gold, Welle, Timer, Items, Waffen-Slots
+- **Rechte Seitenleiste (1120–1280):** Credits, Welle, Timer, Items, Waffen-Slots
 - Gegner spawnen oben in der Arena, Spieler startet unten
 - Bewegung frei in der Arena, Ränder begrenzen (beide Seitenleisten sind spielfrei)
 
@@ -78,7 +79,7 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 
 ## 7. Ökonomie & Shop
 
-- **Gold: Direktgutschrift** pro Abschuss (keine Pickups)
+- **Währung: Credits** — Direktgutschrift pro Abschuss (keine Pickups)
 - **Shop:** 4 zufällige Karten (Items + Waffen)
 - **Vollheilung:** Jeder Shop-Betritt heilt Hülle und Schild vollständig auf das Maximum
 - **Reroll:** kostenpflichtig, Kosten steigen pro Nutzung
@@ -103,7 +104,7 @@ Pro Welle steigen:
 - **Gegner-HP** (prozentual)
 - **Spawn-Rate** (mehr Gegner gleichzeitig)
 
-Gegner-Schaden und -Tempo bleiben im Prototyp konstant.
+Gegner-Schaden bleibt im Prototyp konstant. Basis-HP und Bewegungstempo der Gegner sind bewusst moderat getuned, damit der Einstieg freundlich ist; Feinjustierung erfolgt zentral in `EnemiesDB`.
 
 ## 10. Präsentation
 
@@ -118,7 +119,7 @@ Gegner-Schaden und -Tempo bleiben im Prototyp konstant.
 - **Datengetrieben:** Items, Waffen und Gegner als Daten-Resourcen in DB-Klassen — neuer Inhalt ohne Gameplay-Code
 - **Event-Bus (Autoload):** Systeme koppeln sich über Signale, nicht hart — neue Mechaniken abonnieren bestehende Events
 - **Item-Effekte:** Stack-Registry + Event-Abos als Erweiterungsmuster
-- **Run-State (Autoload):** hält Gold, Wellen-Index, besessene Items, berechnete Stats
+- **Run-State (Autoload):** hält Credits, Wellen-Index, besessene Items, berechnete Stats
 - Alles ist bewusst klein gehalten: spielbarer Prototyp mit klaren Anknüpfungspunkten
 
 ## 12. Bewusst für später aufgespart

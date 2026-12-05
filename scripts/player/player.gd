@@ -99,7 +99,7 @@ func _on_area_entered(area: Area2D) -> void:
 		take_damage(area.data.contact_damage, area)
 
 
-func _on_enemy_killed(_position: Vector2, _gold: int) -> void:
+func _on_enemy_killed(_position: Vector2, _credits: int) -> void:
 	var heal := RunState.get_effect_total(&"heal_on_kill")
 	if heal > 0.0 and not _dead:
 		hull = minf(hull + heal, RunState.get_stat(StatType.Type.HULL))

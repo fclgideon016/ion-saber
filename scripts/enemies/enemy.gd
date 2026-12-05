@@ -36,6 +36,12 @@ func _ready() -> void:
 	collision.shape = circle
 	add_child(collision)
 
+	var accent := Accent.new()
+	accent.kind = data.id
+	accent.color = data.color.lightened(0.25)
+	accent.radius = data.size
+	add_child(accent)
+
 
 func _physics_process(delta: float) -> void:
 	if _dead:
@@ -98,8 +104,33 @@ func _fire(direction: Vector2) -> void:
 	bullet.setup(direction, data.bullet_speed, data.bullet_damage, false)
 
 
+class Accent extends Node2D:
+	var kind: StringName
+	var color: Color
+	var radius: float = 10.0
+
+
+	func _draw() -> void:
+		match kind:
+			&"drone":
+				draw_line(Vector2(-radius * 0.9, -radius * 0.3), Vector2(-radius * 1.35, radius * 0.6), color, 2.0)
+				draw_line(Vector2(radius * 0.9, -radius * 0.3), Vector2(radius * 1.35, radius * 0.6), color, 2.0)
+				draw_circle(Vector2(0, -radius * 0.95), 2.5, color)
+			&"shooter":
+				draw_line(Vector2(-radius * 0.4, radius * 0.4), Vector2(-radius * 0.4, radius * 1.2), color, 2.5)
+				draw_line(Vector2(radius * 0.4, radius * 0.4), Vector2(radius * 0.4, radius * 1.2), color, 2.5)
+				draw_circle(Vector2(0, -radius * 0.8), 3.0, color)
+			&"cruiser":
+				var points: Array[Vector2] = []
+				for i in 6:
+					points.append(Vector2.from_angle(TAU * float(i) / 6.0 + PI / 6.0) * (radius * 1.3))
+				for i in 6:
+					draw_line(points[i], points[(i + 1) % 6], color, 2.0)
+				draw_arc(Vector2.ZERO, radius * 0.7, 0.0, TAU, 24, Color(color, 0.6), 1.5)
+
+
 func _die() -> void:
 	_dead = true
-	var gold := randi_range(data.gold_min, data.gold_max)
-	Events.enemy_killed.emit(global_position, gold)
+	var credits := randi_range(data.credits_min, data.credits_max)
+	Events.enemy_killed.emit(global_position, credits)
 	queue_free()

@@ -7,7 +7,7 @@ const ARENA_LEFT := 160.0
 var _hull_bar: ProgressBar
 var _shield_bar: ProgressBar
 var _hp_label: Label
-var _gold_label: Label
+var _credits_label: Label
 var _wave_label: Label
 var _timer_label: Label
 var _items_grid: GridContainer
@@ -18,7 +18,7 @@ var _stat_labels: Dictionary = {}
 func _ready() -> void:
 	layer = 10
 	_build()
-	Events.gold_changed.connect(func(_gold): _refresh_gold())
+	Events.credits_changed.connect(func(_credits): _refresh_credits())
 	Events.player_hp_changed.connect(_on_player_hp)
 	Events.wave_started.connect(_on_wave_started)
 	Events.wave_time_changed.connect(_on_wave_time)
@@ -33,7 +33,7 @@ func _ready() -> void:
 			player.shield,
 			RunState.get_stat(StatType.Type.SHIELD)
 		)
-	_refresh_gold()
+	_refresh_credits()
 	_refresh_rows()
 	_refresh_stats()
 
@@ -98,10 +98,10 @@ func _build_right_panel() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 
-	_gold_label = Label.new()
-	_gold_label.position = Vector2(1128, 12)
-	_gold_label.add_theme_font_size_override("font_size", 15)
-	add_child(_gold_label)
+	_credits_label = Label.new()
+	_credits_label.position = Vector2(1128, 12)
+	_credits_label.add_theme_font_size_override("font_size", 15)
+	add_child(_credits_label)
 
 	_wave_label = Label.new()
 	_wave_label.position = Vector2(1128, 38)
@@ -155,8 +155,8 @@ func _on_wave_time(time_left: float) -> void:
 	_timer_label.text = "%.1f s" % maxf(time_left, 0.0)
 
 
-func _refresh_gold() -> void:
-	_gold_label.text = "%d G" % RunState.gold
+func _refresh_credits() -> void:
+	_credits_label.text = "%d CR" % RunState.credits
 
 
 func _refresh_stats() -> void:

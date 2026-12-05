@@ -7,8 +7,8 @@ extends Resource
 @export var max_hp: float = 5.0
 @export var speed: float = 100.0
 @export var contact_damage: float = 3.0
-@export var gold_min: int = 1
-@export var gold_max: int = 2
+@export var credits_min: int = 1
+@export var credits_max: int = 2
 @export var size: float = 15.0
 @export var color: Color = Color(0.5, 0.8, 0.5)
 @export var sway_amplitude: float = 20.0

@@ -82,9 +82,9 @@ func _spawn_enemy() -> void:
 	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.35 * float(wave - 1))
 
 
-func _on_enemy_killed(position: Vector2, gold: int) -> void:
+func _on_enemy_killed(position: Vector2, credits: int) -> void:
 	kills += 1
-	RunState.add_gold(gold)
+	RunState.add_credits(credits)
 	var stacks := RunState.get_effect_total(&"explosion_on_kill")
 	if stacks > 0.0:
 		_explode(position, 90.0, 4.0 * stacks)
@@ -136,7 +136,7 @@ func _show_end_screen(victory: bool) -> void:
 	box.add_child(title)
 
 	var summary := Label.new()
-	summary.text = "Abschüsse: %d\nGold: %d" % [kills, RunState.gold]
+	summary.text = "Abschüsse: %d\nCredits: %d" % [kills, RunState.credits]
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(summary)
 

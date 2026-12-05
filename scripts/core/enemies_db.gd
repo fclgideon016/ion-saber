@@ -11,22 +11,22 @@ static func get_by_id(id: StringName) -> EnemyData:
 
 static func _build() -> void:
 	var drone := _base(&"drone", "Drohne", "drone")
-	drone.max_hp = 6.0
-	drone.speed = 130.0
+	drone.max_hp = 5.0
+	drone.speed = 105.0
 	drone.contact_damage = 3.0
-	drone.gold_min = 1
-	drone.gold_max = 2
+	drone.credits_min = 1
+	drone.credits_max = 2
 	drone.size = 15.0
 	drone.color = Color(0.35, 0.87, 0.5)
 	drone.sway_amplitude = 40.0
 	_enemies[&"drone"] = drone
 
 	var shooter := _base(&"shooter", "Schütze", "shooter")
-	shooter.max_hp = 14.0
-	shooter.speed = 80.0
+	shooter.max_hp = 11.0
+	shooter.speed = 62.0
 	shooter.contact_damage = 4.0
-	shooter.gold_min = 2
-	shooter.gold_max = 4
+	shooter.credits_min = 2
+	shooter.credits_max = 4
 	shooter.size = 17.0
 	shooter.color = Color(0.69, 0.42, 1.0)
 	shooter.sway_amplitude = 15.0
@@ -39,11 +39,11 @@ static func _build() -> void:
 	_enemies[&"shooter"] = shooter
 
 	var cruiser := _base(&"cruiser", "Kreuzer", "cruiser")
-	cruiser.max_hp = 45.0
-	cruiser.speed = 55.0
+	cruiser.max_hp = 36.0
+	cruiser.speed = 42.0
 	cruiser.contact_damage = 8.0
-	cruiser.gold_min = 5
-	cruiser.gold_max = 9
+	cruiser.credits_min = 5
+	cruiser.credits_max = 9
 	cruiser.size = 26.0
 	cruiser.color = Color(1.0, 0.42, 0.37)
 	cruiser.sway_amplitude = 10.0

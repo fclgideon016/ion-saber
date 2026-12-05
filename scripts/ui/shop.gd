@@ -9,7 +9,7 @@ const CARD_COUNT := 4
 var _wave := 1
 var _reroll_count := 0
 var _cards_box: HBoxContainer
-var _gold_label: Label
+var _credits_label: Label
 var _reroll_button: Button
 
 
@@ -18,6 +18,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_build()
+	Events.credits_changed.connect(func(_credits): _refresh_credits())
 
 
 func open(wave: int) -> void:
@@ -47,9 +48,9 @@ func _build() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
-	_gold_label = Label.new()
-	_gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_gold_label)
+	_credits_label = Label.new()
+	_credits_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_credits_label)
 
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override("separation", 8)
@@ -80,7 +81,7 @@ func _reroll(free: bool) -> void:
 		child.queue_free()
 	for i in CARD_COUNT:
 		_add_card(_roll_offer())
-	_refresh_gold()
+	_refresh_credits()
 
 
 func _roll_offer() -> Resource:
@@ -89,10 +90,10 @@ func _roll_offer() -> Resource:
 	return ItemsDB.roll_random(_wave)
 
 
-func _refresh_gold() -> void:
-	_gold_label.text = "Gold: %d" % RunState.gold
+func _refresh_credits() -> void:
+	_credits_label.text = "Credits: %d" % RunState.credits
 	_reroll_button.text = "Neu würfeln (%d)" % (BASE_REROLL_COST + 2 * _reroll_count)
-	_reroll_button.disabled = RunState.gold < BASE_REROLL_COST + 2 * _reroll_count
+	_reroll_button.disabled = RunState.credits < BASE_REROLL_COST + 2 * _reroll_count
 
 
 func _add_card(offer: Resource) -> void:
@@ -205,7 +206,7 @@ func _finish_card(panel: PanelContainer, box: VBoxContainer, price: int, buy_act
 	box.add_child(spacer)
 
 	var buy_button := Button.new()
-	buy_button.text = "%d G" % price
+	buy_button.text = "%d CR" % price
 	box.add_child(buy_button)
 
 	buy_button.pressed.connect(func():
