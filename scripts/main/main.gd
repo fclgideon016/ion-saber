@@ -68,6 +68,8 @@ func _enter_tree() -> void:
 	var starter := ItemsDB.roll_random(1)
 	if starter:
 		RunState.add_item(starter)
+	if AutoPilot.is_active():
+		AutoPilot.advance_policy()
 
 
 func _ready() -> void:
@@ -82,6 +84,9 @@ func _ready() -> void:
 	add_child(artifact_picker)
 	pause_overlay = PauseOverlay.new()
 	add_child(pause_overlay)
+	var autopilot := AutoPilot.new()
+	autopilot.setup(shop, artifact_picker)
+	add_child(autopilot)
 	_build_wave_banner()
 	_start_wave(1)
 
@@ -361,6 +366,14 @@ func _show_end_screen(victory: bool) -> void:
 	restart.pressed.connect(_restart)
 	box.add_child(restart)
 
+	if AutoPilot.is_active():
+		var bot_timer := get_tree().create_timer(1.2, true, false, true)
+		bot_timer.timeout.connect(func():
+			if AutoPilot.is_active():
+				get_tree().paused = false
+				get_tree().reload_current_scene()
+		)
+
 
 func _record_wave_snapshot(died: bool) -> void:
 	var stats := {}
@@ -408,6 +421,9 @@ func _write_playtest_log(victory: bool) -> void:
 		"artifacts": [],
 		"weapons": [],
 		"waves": _wave_snapshots,
+		"bot": AutoPilot.is_active(),
+		"policy": AutoPilot.policy_name(),
+		"time_scale": Engine.time_scale,
 	}
 	for stat in StatType.ALL:
 		entry["stats"][String(StatType.Type.find_key(stat))] = snappedf(RunState.get_stat(stat), 0.1)

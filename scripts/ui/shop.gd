@@ -188,7 +188,7 @@ func _add_item_card(item: ItemData) -> void:
 		effect_label.modulate = Color(0.75, 0.85, 1.0)
 		box.add_child(effect_label)
 
-	_finish_card(panel, box, item.price, func(price: int) -> bool:
+	_finish_card(panel, box, item.price, item, func(price: int) -> bool:
 		if RunState.item_stacks(item.id) >= RunState.MAX_ITEM_STACKS:
 			return false
 		if not RunState.try_spend(price):
@@ -240,7 +240,7 @@ func _add_weapon_card(weapon: WeaponData) -> void:
 		merge_label.modulate = Color(1.0, 0.9, 0.4)
 		box.add_child(merge_label)
 
-	_finish_card(panel, box, weapon.price, func(price: int) -> bool:
+	_finish_card(panel, box, weapon.price, weapon, func(price: int) -> bool:
 		if not RunState.can_buy_weapon(weapon):
 			return false
 		if not RunState.try_spend(price):
@@ -250,7 +250,7 @@ func _add_weapon_card(weapon: WeaponData) -> void:
 	)
 
 
-func _finish_card(panel: PanelContainer, box: VBoxContainer, base_price: int, buy_action: Callable) -> void:
+func _finish_card(panel: PanelContainer, box: VBoxContainer, base_price: int, offer: Resource, buy_action: Callable) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -273,8 +273,21 @@ func _finish_card(panel: PanelContainer, box: VBoxContainer, base_price: int, bu
 			buy_button.disabled = true
 			buy_button.text = "Nicht möglich"
 	)
-	_card_buttons.append({"button": buy_button, "price": price})
+	_card_buttons.append({"button": buy_button, "price": price, "offer": offer})
 	_cards_box.add_child(panel)
+
+
+func get_offers() -> Array:
+	var offers: Array = []
+	for entry in _card_buttons:
+		var button: Button = entry["button"]
+		if not button.has_meta("purchased"):
+			offers.append(entry)
+	return offers
+
+
+func bot_continue() -> void:
+	continue_pressed.emit()
 
 
 func _refresh_prices() -> void:

@@ -5,6 +5,8 @@ signal artifact_chosen(artifact: ArtifactData)
 
 const CARD_COLOR := Color(1.0, 0.36, 0.62)
 
+var _cards: Array = []
+
 
 func open(wave: int) -> void:
 	layer = 22
@@ -16,6 +18,7 @@ func open(wave: int) -> void:
 func _build(wave: int) -> void:
 	for child in get_children():
 		child.queue_free()
+	_cards.clear()
 
 	var dim := ColorRect.new()
 	dim.color = Color(0.0, 0.0, 0.02, 0.82)
@@ -89,7 +92,21 @@ func _make_card(artifact: ArtifactData) -> PanelContainer:
 	button.text = "Nehmen"
 	button.pressed.connect(func(): _choose(artifact))
 	box.add_child(button)
+	_cards.append({"button": button, "artifact": artifact})
 	return card
+
+
+func bot_choose(preferred: Array) -> void:
+	if _cards.is_empty():
+		return
+	var candidates: Array = []
+	for entry in _cards:
+		if preferred.has((entry["artifact"] as ArtifactData).id):
+			candidates.append(entry)
+	if candidates.is_empty():
+		candidates = _cards
+	var picked: Dictionary = candidates.pick_random()
+	(picked["button"] as Button).pressed.emit()
 
 
 func _choose(artifact: ArtifactData) -> void:
