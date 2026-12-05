@@ -423,6 +423,7 @@ func _write_playtest_log(victory: bool) -> void:
 		"waves": _wave_snapshots,
 		"bot": AutoPilot.is_active(),
 		"policy": AutoPilot.policy_name(),
+		"filler": AutoPilot.filler_active(),
 		"time_scale": Engine.time_scale,
 	}
 	for stat in StatType.ALL:

@@ -76,6 +76,20 @@ const ARTIFACT_PREFS := {
 	&"oekonomie": [&"goldrausch"],
 }
 
+const FILLER_STAT_WEIGHTS := {
+	StatType.Type.DAMAGE: 0.55,
+	StatType.Type.CRIT_CHANCE: 0.4,
+	StatType.Type.CRIT_DAMAGE: 0.25,
+	StatType.Type.ATTACK_SPEED: 0.45,
+	StatType.Type.HULL: 0.55,
+	StatType.Type.SHIELD: 0.45,
+	StatType.Type.SHIELD_REGEN: 0.5,
+	StatType.Type.HULL_REGEN: 0.5,
+	StatType.Type.REFLECTOR: 0.3,
+}
+
+const FILLER_EFFECT_WEIGHTS := {&"bonus_projectiles": 3.0, &"explosion_on_kill": 2.0, &"heal_on_kill": 3.0, &"shield_break_invuln": 2.0, &"crit_speed": 1.5, &"slow_on_hit": 1.0, &"credits_damage": 2.0, &"credits_speed": 2.0}
+
 static var active := false
 static var run_counter := 0
 static var policy: StringName = &"tempo_krit"
@@ -92,6 +106,11 @@ static func policy_name() -> String:
 static func advance_policy() -> void:
 	run_counter += 1
 	policy = POLICIES[int(run_counter / float(RUNS_PER_POLICY)) % POLICIES.size()]
+
+
+static func filler_active() -> bool:
+	var run_in_block := run_counter % RUNS_PER_POLICY
+	return run_in_block >= RUNS_PER_POLICY - 2
 
 
 var shop: Shop
@@ -295,6 +314,13 @@ func _finish_shop() -> void:
 
 
 func _score_offer(offer: Resource) -> float:
+	var score := _strategy_score(offer)
+	if filler_active():
+		score = maxf(score, _generic_score(offer) * 0.3)
+	return score
+
+
+func _strategy_score(offer: Resource) -> float:
 	if offer is WeaponData:
 		var weapon := offer as WeaponData
 		if policy == &"oekonomie":
@@ -312,5 +338,22 @@ func _score_offer(offer: Resource) -> float:
 			score += amount * weight
 		if item.effect_id != &"":
 			score += float(effect_weights.get(item.effect_id, 0.0))
+		return score
+	return 0.0
+
+
+func _generic_score(offer: Resource) -> float:
+	if offer is WeaponData:
+		var weapon := offer as WeaponData
+		return 1.5 + weapon.base_damage * 0.3
+	if offer is ItemData:
+		var item := offer as ItemData
+		var score := 0.0
+		for mod in item.modifiers:
+			var weight := float(FILLER_STAT_WEIGHTS.get(mod.stat, 0.0))
+			var amount := mod.percent if mod.percent != 0.0 else mod.flat * 8.0
+			score += amount * weight
+		if item.effect_id != &"":
+			score += float(FILLER_EFFECT_WEIGHTS.get(item.effect_id, 0.0))
 		return score
 	return 0.0
