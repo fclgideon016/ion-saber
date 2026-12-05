@@ -36,13 +36,15 @@ func _physics_process(delta: float) -> void:
 	position.y = clampf(position.y, ARENA_MIN.y, ARENA_MAX.y)
 
 	var max_shield := RunState.get_stat(StatType.Type.SHIELD)
-	var shield_regen := minf(RunState.get_stat(StatType.Type.SHIELD_REGEN), 10.0)
+	var shield_regen := clampf(RunState.get_stat(StatType.Type.SHIELD_REGEN), 0.0, 10.0)
 	if shield < max_shield and shield_regen > 0.0:
 		shield = minf(shield + shield_regen * delta, max_shield)
 		_emit_hp()
 
 	var max_hull := RunState.get_stat(StatType.Type.HULL)
 	var hull_regen := RunState.get_stat(StatType.Type.HULL_REGEN)
+	if RunState.get_effect_total(&"no_hull_regen") > 0.0:
+		hull_regen = 0.0
 	if hull < max_hull and hull_regen > 0.0:
 		hull = minf(hull + hull_regen * delta, max_hull)
 		_emit_hp()
@@ -52,6 +54,10 @@ func _physics_process(delta: float) -> void:
 		modulate.a = 0.5 if fmod(_invuln, 0.2) < 0.1 else 1.0
 		if _invuln <= 0.0:
 			modulate.a = 1.0
+
+
+func set_invuln(duration: float) -> void:
+	_invuln = maxf(_invuln, duration)
 
 
 func take_damage(amount: float, source: Node2D = null) -> void:

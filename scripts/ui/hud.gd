@@ -13,6 +13,7 @@ var _timer_label: Label
 var _items_grid: GridContainer
 var _weapons_box: VBoxContainer
 var _stat_labels: Dictionary = {}
+var _effects_box: VBoxContainer
 var _tooltip_panel: PanelContainer
 var _tooltip_label: Label
 
@@ -96,6 +97,17 @@ func _build_left_panel() -> void:
 		stats_box.add_child(row_label)
 		_stat_labels[stat] = row_label
 
+	var effects_title := Label.new()
+	effects_title.text = "SPEZIAL"
+	effects_title.position = Vector2(12, 316)
+	effects_title.add_theme_font_size_override("font_size", 15)
+	add_child(effects_title)
+
+	_effects_box = VBoxContainer.new()
+	_effects_box.position = Vector2(12, 338)
+	_effects_box.add_theme_constant_override("separation", 3)
+	add_child(_effects_box)
+
 
 func _build_tooltip() -> void:
 	_tooltip_panel = PanelContainer.new()
@@ -116,19 +128,43 @@ func _build_tooltip() -> void:
 	add_child(_tooltip_panel)
 
 
+func _process(_delta: float) -> void:
+	var source: Control = null
+	var node := get_viewport().gui_get_hovered_control()
+	while node is Control:
+		if node.has_meta("tooltip_text"):
+			source = node
+			break
+		node = node.get_parent()
+	if source:
+		_show_tooltip(String(source.get_meta("tooltip_text")), source)
+	else:
+		_hide_tooltip()
+	_update_stat_texts()
+
+
+func _update_stat_texts() -> void:
+	if _stat_labels.is_empty():
+		return
+	for stat in StatType.ALL:
+		var label: Label = _stat_labels[stat]
+		label.text = _format_stat(stat)
+
+
 func _show_tooltip(text: String, source: Control) -> void:
-	if not _tooltip_panel:
+	if not is_instance_valid(_tooltip_panel) or not is_instance_valid(_tooltip_label):
 		return
 	_tooltip_label.text = text
 	_tooltip_panel.visible = true
-	_tooltip_panel.reset_size()
 	var panel_size := _tooltip_panel.get_combined_minimum_size()
+	_tooltip_panel.size = panel_size
 	var pos := source.get_global_rect().position
-	_tooltip_panel.position = Vector2(pos.x - panel_size.x - 10.0, clampf(pos.y, 8.0, 720.0 - panel_size.y - 8.0))
+	var y := clampf(pos.y, 8.0, maxf(8.0, 720.0 - panel_size.y - 8.0))
+	_tooltip_panel.position = Vector2(pos.x - panel_size.x - 10.0, y)
 
 
 func _hide_tooltip() -> void:
-	if _tooltip_panel:
+	if is_instance_valid(_tooltip_panel):
 		_tooltip_panel.visible = false
 
 
@@ -206,9 +242,64 @@ func _refresh_credits() -> void:
 
 
 func _refresh_stats() -> void:
-	for stat in StatType.ALL:
-		var label: Label = _stat_labels[stat]
-		label.text = _format_stat(stat)
+	_update_stat_texts()
+	_refresh_effects()
+
+
+func _refresh_effects() -> void:
+	for child in _effects_box.get_children():
+		child.queue_free()
+	for effect_id in RunState.effect_stacks:
+		var total := float(RunState.effect_stacks[effect_id])
+		if total <= 0.0:
+			continue
+		var line := _effect_line(effect_id, total)
+		if line == "":
+			continue
+		var label := Label.new()
+		label.text = line
+		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_color_override("font_color", StatType.SPECIAL_COLOR)
+		_effects_box.add_child(label)
+
+
+func _effect_line(id: StringName, total: float) -> String:
+	match id:
+		&"heal_on_kill":
+			return "+%d Hülle/Abschuss" % int(total)
+		&"explosion_on_kill":
+			return "Explosionen bei Abschuss (×%d)" % int(total)
+		&"shield_break_invuln":
+			return "%.1fs unverwundbar bei Schildbruch" % total
+		&"slow_on_hit":
+			return "Treffer verlangsamen (×%d)" % int(total)
+		&"rage_on_low_hull":
+			return "+%d%% Schaden unter 50%% Hülle" % int(30.0 * total)
+		&"crit_speed":
+			return "+%d%% Tempo bei Krit" % int(10.0 * total)
+		&"shield_damage":
+			return "+%d%% Schaden bei intaktem Schild" % int(15.0 * total)
+		&"bonus_pierce":
+			return "+%d Durchschlag" % (int(total) + 1)
+		&"bonus_projectiles":
+			return "+%d Projektile" % int(total)
+		&"double_shot":
+			return "Zweitsalve für alle Waffen"
+		&"no_hull_regen":
+			return "Hüllenregen deaktiviert"
+		&"enemy_speed_up":
+			return "+%d%% Gegnertempo" % int(100.0 * total)
+		&"credit_mult":
+			return "+%d%% Credits" % int(100.0 * total)
+		&"wave_time_up":
+			return "+%d s Wellenzeit" % int(total)
+		&"explosion_radius":
+			return "+%d%% Explosionsradius" % int(100.0 * total)
+		&"slow_power":
+			return "Verlangsamung verstärkt (55 %)"
+		&"wave_start_invuln":
+			return "%.1fs Unverwundbarkeit bei Wellenstart" % total
+	return ""
 
 
 func _format_stat(stat: int) -> String:
@@ -248,8 +339,8 @@ func _make_item_tile(item: ItemData, count: int) -> Panel:
 		lines.append(StatType.format_modifier(mod))
 	if item.effect_description != "":
 		lines.append(item.effect_description)
-	tile.mouse_entered.connect(func(): _show_tooltip("\n".join(lines), tile))
-	tile.mouse_exited.connect(_hide_tooltip)
+	tile.mouse_filter = Control.MOUSE_FILTER_STOP
+	tile.set_meta("tooltip_text", "\n".join(lines))
 	var color := _item_color(item)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(color.r, color.g, color.b, 0.22)
@@ -309,8 +400,8 @@ func _refresh_weapons() -> void:
 func _make_swatch(color: Color, text: String, tooltip: String) -> PanelContainer:
 	var swatch := PanelContainer.new()
 	swatch.custom_minimum_size = Vector2(30, 30)
-	swatch.mouse_entered.connect(func(): _show_tooltip(tooltip, swatch))
-	swatch.mouse_exited.connect(_hide_tooltip)
+	swatch.mouse_filter = Control.MOUSE_FILTER_STOP
+	swatch.set_meta("tooltip_text", tooltip)
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.set_corner_radius_all(5)

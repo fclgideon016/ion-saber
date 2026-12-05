@@ -41,6 +41,9 @@ var run_time := 0.0
 var credit_factor := 1.0
 var wave_modifier: Dictionary = {}
 var boss: Enemy = null
+var _special_wave := false
+var _last_wave_special := false
+var artifact_picker: ArtifactPicker
 var _wave_banner: Label
 var _wave_mod_label: Label
 var _wave_banner_box: VBoxContainer
@@ -65,6 +68,10 @@ func _ready() -> void:
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_died.connect(_on_player_died)
 	shop.continue_pressed.connect(_on_shop_continue)
+	artifact_picker = ArtifactPicker.new()
+	artifact_picker.visible = false
+	artifact_picker.artifact_chosen.connect(_on_artifact_chosen)
+	add_child(artifact_picker)
 	pause_overlay = PauseOverlay.new()
 	add_child(pause_overlay)
 	_build_wave_banner()
@@ -94,19 +101,26 @@ func _process(delta: float) -> void:
 func _start_wave(index: int) -> void:
 	wave = index
 	state = State.WAVE
-	wave_time_left = WAVE_DURATION
+	wave_time_left = WAVE_DURATION + RunState.get_effect_total(&"wave_time_up")
 	wave_modifier = {}
 	credit_factor = 1.0
 	if index >= 5:
 		wave_modifier = WAVE_MODIFIERS.pick_random()
 		credit_factor = float(wave_modifier.get("credits", 1.0))
+	_special_wave = index >= 4 and not _last_wave_special and randf() < 0.18
+	_last_wave_special = _special_wave
 	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index)) * float(wave_modifier.get("spawn", 1.0))
+	if _special_wave:
+		spawn_interval *= 0.8
 	spawn_timer = 0.5
 	boss = null
 	shop.visible = false
 	pause_overlay.combat_active = true
 	for projectile in get_tree().get_nodes_in_group("projectiles"):
 		projectile.queue_free()
+	var start_invuln := RunState.get_effect_total(&"wave_start_invuln")
+	if start_invuln > 0.0:
+		player.set_invuln(start_invuln)
 	_show_wave_banner(index)
 	if index == MAX_WAVES:
 		Events.wave_time_changed.emit(-1.0)
@@ -149,6 +163,9 @@ func _show_wave_banner(index: int) -> void:
 	if index == MAX_WAVES:
 		_wave_banner.text = "BOSS-WELLE"
 		_wave_mod_label.text = "Besiege den Overlord!"
+	elif _special_wave:
+		_wave_banner.text = "ARTIFAKT-WELLE"
+		_wave_mod_label.text = "Schwer, aber am Ende winkt ein Artefakt!"
 	elif not wave_modifier.is_empty():
 		_wave_mod_label.text = "%s — %s" % [wave_modifier.get("name"), wave_modifier.get("desc")]
 	_wave_banner_box.visible = true
@@ -171,6 +188,14 @@ func _end_wave() -> void:
 	Events.wave_ended.emit(wave)
 	get_tree().paused = true
 	player.heal_full()
+	if _special_wave:
+		artifact_picker.open(wave)
+	else:
+		shop.open(wave)
+
+
+func _on_artifact_chosen(artifact: ArtifactData) -> void:
+	RunState.add_artifact(artifact)
 	shop.open(wave)
 
 
@@ -191,8 +216,13 @@ func _spawn_enemy(forced_id: StringName = &"") -> Enemy:
 	var hp_scale := 1.0 + 0.2 * float(wave - 1)
 	if not wave_modifier.is_empty():
 		hp_scale *= float(wave_modifier.get("hp", 1.0))
-	var is_elite := forced_id == &"" and wave >= 5 and randf() < 0.12
-	enemy.setup(EnemiesDB.get_by_id(id), hp_scale, float(wave_modifier.get("speed", 1.0)), is_elite)
+	hp_scale *= 1.0 + RunState.get_effect_total(&"enemy_hp_up")
+	if _special_wave:
+		hp_scale *= 1.5
+	var elite_chance := 0.3 if _special_wave else 0.12
+	var is_elite := forced_id == &"" and wave >= 4 and randf() < elite_chance
+	var speed_scale := float(wave_modifier.get("speed", 1.0)) * (1.0 + RunState.get_effect_total(&"enemy_speed_up"))
+	enemy.setup(EnemiesDB.get_by_id(id), hp_scale, speed_scale, is_elite)
 	add_child(enemy)
 	enemy.global_position = Vector2(randf_range(ARENA.position.x + 48, ARENA.end.x - 48), -48)
 	return enemy
@@ -203,7 +233,7 @@ func _on_enemy_killed(position: Vector2, credits: int) -> void:
 	var income := credits
 	if wave > 4:
 		income = maxi(1, roundi(float(income) / (1.0 + 0.15 * float(wave - 4))))
-	income = maxi(1, roundi(float(income) * credit_factor))
+	income = maxi(1, roundi(float(income) * credit_factor * (1.0 + RunState.get_effect_total(&"credit_mult"))))
 	RunState.add_credits(income)
 	var stacks := RunState.get_effect_total(&"explosion_on_kill")
 	if stacks > 0.0:
@@ -211,6 +241,7 @@ func _on_enemy_killed(position: Vector2, credits: int) -> void:
 
 
 func _explode(center: Vector2, radius: float, damage: float) -> void:
+	radius *= 1.0 + RunState.get_effect_total(&"explosion_radius")
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy is Enemy and not enemy._dead:
 			if enemy.global_position.distance_to(center) <= radius + enemy.data.size:
@@ -308,6 +339,7 @@ func _write_playtest_log(victory: bool) -> void:
 		"last_modifier": String(wave_modifier.get("name", "")),
 		"stats": {},
 		"items": [],
+		"artifacts": [],
 		"weapons": [],
 	}
 	for stat in StatType.ALL:
@@ -318,6 +350,8 @@ func _write_playtest_log(victory: bool) -> void:
 		item_counts[key] = int(item_counts.get(key, 0)) + 1
 	for id in item_counts:
 		entry["items"].append({"id": id, "count": item_counts[id]})
+	for artifact in RunState.owned_artifacts:
+		entry["artifacts"].append(String(artifact.id))
 	for weapon in RunState.owned_weapons:
 		entry["weapons"].append({"id": String(weapon.id), "tier": weapon.tier})
 	var path := "user://playtest_log.jsonl"

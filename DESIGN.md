@@ -88,6 +88,9 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
   - Kreditlinie: +2 % Schaden pro volle 20 Credits (pro Stack)
   - Kriegsanleihen: +3 % Angriffstempo pro volle 30 Credits (pro Stack)
 - **Zufalls-Start-Item:** Jeder Run beginnt mit 1 zufälligen Item aus dem Pool — unterschiedliche Ausgangslagen pro Durchlauf
+- **Artefakt-Wellen:** Ab Welle 4 ~18 % Chance pro Welle (nie zweimal hintereinander): +50 % Gegner-HP, dichterer Spawn, 30 % Elite-Chance; nach der Welle wählt man 1 von 3 zufälligen Artefakten aus einem Pool von 12 — starke Build-Definierer, teils mit Trade-off, teils kombinierbar (Zwillingsspulen+Multischuss, Kryo-Ampulle+Frostkern, Goldrausch+Kredit-Items, Kettenreaktor+Fusionssprengkopf, Präzisionsmatrix+Krit-Kaskade, Spiegelschild+Schildklinge)
+- **Dynamische Stats:** Alle konditionalen Boni (Kredit-Boni, Wut, Schildklinge, Krit-Tempo) fließen zentral in `RunState.get_stat()` — HUD, Endscreen und Waffen rechnen identisch und live
+- **SPEZIAL-Sektion im HUD:** Aktive Effekt-Boni (Projektile, Durchschlag, Heilung, Artefakt-Effekte …) werden links unter den Stats aufgelistet
 - **Build-Achsen über Spezial-Items:**
   - Frost/Control: Frostkern (Treffer verlangsamen, −5 % Schaden)
   - Agressiv/Wut: Berserker-Platte (Schaden steigt mit fehlender Hülle)
