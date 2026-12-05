@@ -133,7 +133,10 @@ func _spawn_enemy() -> void:
 
 func _on_enemy_killed(position: Vector2, credits: int) -> void:
 	kills += 1
-	RunState.add_credits(credits)
+	var income := credits
+	if wave > 4:
+		income = maxi(1, roundi(float(credits) / (1.0 + 0.15 * float(wave - 4))))
+	RunState.add_credits(income)
 	var stacks := RunState.get_effect_total(&"explosion_on_kill")
 	if stacks > 0.0:
 		_explode(position, 90.0, 4.0 * stacks)

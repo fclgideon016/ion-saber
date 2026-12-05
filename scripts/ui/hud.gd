@@ -13,13 +13,17 @@ var _timer_label: Label
 var _items_grid: GridContainer
 var _weapons_box: VBoxContainer
 var _stat_labels: Dictionary = {}
+var _tooltip_panel: PanelContainer
+var _tooltip_label: Label
 
 
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
-	Events.credits_changed.connect(func(_credits): _refresh_credits())
+	Events.credits_changed.connect(func(_credits):
+		_refresh_credits()
+		_refresh_stats())
 	Events.player_hp_changed.connect(_on_player_hp)
 	Events.wave_started.connect(_on_wave_started)
 	Events.wave_time_changed.connect(_on_wave_time)
@@ -42,6 +46,7 @@ func _ready() -> void:
 func _build() -> void:
 	_build_left_panel()
 	_build_right_panel()
+	_build_tooltip()
 
 
 func _build_left_panel() -> void:
@@ -88,6 +93,41 @@ func _build_left_panel() -> void:
 		row_label.add_theme_font_size_override("font_size", 13)
 		stats_box.add_child(row_label)
 		_stat_labels[stat] = row_label
+
+
+func _build_tooltip() -> void:
+	_tooltip_panel = PanelContainer.new()
+	_tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_panel.visible = false
+	_tooltip_panel.z_index = 20
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.05, 0.09, 0.96)
+	style.border_color = Color(0.4, 0.85, 1.0, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(8)
+	_tooltip_panel.add_theme_stylebox_override("panel", style)
+	_tooltip_label = Label.new()
+	_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_label.add_theme_font_size_override("font_size", 12)
+	_tooltip_panel.add_child(_tooltip_label)
+	add_child(_tooltip_panel)
+
+
+func _show_tooltip(text: String, source: Control) -> void:
+	if not _tooltip_panel:
+		return
+	_tooltip_label.text = text
+	_tooltip_panel.visible = true
+	_tooltip_panel.reset_size()
+	var panel_size := _tooltip_panel.get_combined_minimum_size()
+	var pos := source.get_global_rect().position
+	_tooltip_panel.position = Vector2(pos.x - panel_size.x - 10.0, clampf(pos.y, 8.0, 720.0 - panel_size.y - 8.0))
+
+
+func _hide_tooltip() -> void:
+	if _tooltip_panel:
+		_tooltip_panel.visible = false
 
 
 func _build_right_panel() -> void:
@@ -185,6 +225,7 @@ func _refresh_rows() -> void:
 
 
 func _refresh_items() -> void:
+	_hide_tooltip()
 	for child in _items_grid.get_children():
 		child.queue_free()
 	var counts: Dictionary = {}
@@ -202,7 +243,8 @@ func _make_item_tile(item: ItemData, count: int) -> Panel:
 		lines.append(StatType.format_modifier(mod))
 	if item.effect_description != "":
 		lines.append(item.effect_description)
-	tile.tooltip_text = "\n".join(lines)
+	tile.mouse_entered.connect(func(): _show_tooltip("\n".join(lines), tile))
+	tile.mouse_exited.connect(_hide_tooltip)
 	var color := _item_color(item)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(color.r, color.g, color.b, 0.22)
@@ -242,6 +284,7 @@ func _item_color(item: ItemData) -> Color:
 
 
 func _refresh_weapons() -> void:
+	_hide_tooltip()
 	for child in _weapons_box.get_children():
 		child.queue_free()
 	for slot in RunState.WEAPON_SLOTS:
@@ -261,7 +304,8 @@ func _refresh_weapons() -> void:
 func _make_swatch(color: Color, text: String, tooltip: String) -> PanelContainer:
 	var swatch := PanelContainer.new()
 	swatch.custom_minimum_size = Vector2(30, 30)
-	swatch.tooltip_text = tooltip
+	swatch.mouse_entered.connect(func(): _show_tooltip(tooltip, swatch))
+	swatch.mouse_exited.connect(_hide_tooltip)
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.set_corner_radius_all(5)

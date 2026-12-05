@@ -25,13 +25,11 @@ func _current_cooldown() -> float:
 	var bonus := RunState.get_stat(StatType.Type.ATTACK_SPEED)
 	if RunState.crit_buff_time > 0.0:
 		bonus += 10.0 * RunState.get_effect_total(&"crit_speed")
-	bonus += _credit_bonus(&"credits_speed", 30)
 	return data.cooldown / maxf(1.0 + bonus / 100.0, 0.2)
 
 
 func _fire() -> void:
 	var damage := data.base_damage * (1.0 + RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
-	damage *= 1.0 + _credit_bonus(&"credits_damage", 20) / 100.0
 	var player: Node = get_tree().get_first_node_in_group("player")
 	var rage := RunState.get_effect_total(&"rage_on_low_hull")
 	if rage > 0.0 and player is Player:
@@ -79,10 +77,3 @@ func _spawn(direction: Vector2, base_damage: float) -> void:
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = global_position
 	bullet.setup(direction, data.projectile_speed, damage, true, pierce, data.color, 5.0, crit)
-
-
-func _credit_bonus(effect_id: StringName, credits_per_step: int) -> float:
-	if RunState.credits <= 0:
-		return 0.0
-	var steps := floorf(float(RunState.credits) / float(credits_per_step))
-	return RunState.get_effect_total(effect_id) * minf(steps, 8.0)

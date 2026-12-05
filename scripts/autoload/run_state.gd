@@ -94,7 +94,20 @@ func add_weapon(data: WeaponData) -> int:
 func get_stat(stat: int) -> float:
 	if stats == null:
 		return 0.0
-	return stats.get_value(stat)
+	var value := stats.get_value(stat)
+	match stat:
+		StatType.Type.DAMAGE:
+			value += _credit_bonus(&"credits_damage", 20)
+		StatType.Type.ATTACK_SPEED:
+			value += _credit_bonus(&"credits_speed", 30)
+	return value
+
+
+func _credit_bonus(effect_id: StringName, credits_per_step: int) -> float:
+	if credits <= 0:
+		return 0.0
+	var steps := floorf(float(credits) / float(credits_per_step))
+	return get_effect_total(effect_id) * minf(steps, 8.0)
 
 
 func get_stat_int(stat: int) -> int:
