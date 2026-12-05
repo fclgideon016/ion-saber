@@ -13,6 +13,8 @@ var _phase: float = 0.0
 var _hurt_flash: float = 0.0
 var _slow_timer: float = 0.0
 var _speed_scale: float = 1.0
+var _hover_center_x: float = -1.0
+var _hover_time: float = 0.0
 
 
 func setup(enemy_data: EnemyData, hp_scale: float, speed_scale: float = 1.0, is_elite: bool = false) -> void:
@@ -68,8 +70,14 @@ func _physics_process(delta: float) -> void:
 		_slow_timer -= delta
 	position.y += speed * delta
 	position.x += sin(_time * data.sway_frequency + _phase) * data.sway_amplitude * delta
-	if data.id == &"boss" and position.y > 240.0:
-		position.y = 240.0
+	if data.id == &"boss":
+		if _hover_center_x < 0.0 and position.y >= 240.0:
+			_hover_center_x = clampf(position.x, 460.0, 820.0)
+		if _hover_center_x > 0.0:
+			_hover_time += delta
+			position.y = 240.0
+			var target_x := _hover_center_x + sin(_hover_time * 0.5) * 300.0
+			position.x = lerpf(position.x, target_x, 1.0 - exp(-2.0 * delta))
 
 	if data.shoot_cooldown > 0.0:
 		_shoot_timer -= delta

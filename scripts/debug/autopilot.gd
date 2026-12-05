@@ -115,6 +115,7 @@ static func filler_active() -> bool:
 
 var shop: Shop
 var artifact_picker: ArtifactPicker
+var _main: Node2D
 var _timer: Timer
 var _pending: StringName = &""
 var _failed: Array = []
@@ -131,6 +132,7 @@ func setup(shop_node: Shop, picker: ArtifactPicker) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_main = get_parent() as Node2D
 	_timer = Timer.new()
 	_timer.one_shot = true
 	_timer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -201,7 +203,14 @@ func _physics_process(_delta: float) -> void:
 		var dist := to_enemy.length()
 		if dist < 150.0:
 			danger += to_enemy / maxf(dist, 1.0) * (150.0 - dist) * 1.6
-	var desired := (Vector2(640, 560) - player.global_position) * 0.35 + danger * 1.2
+	var desired: Vector2
+	var boss: Enemy = null
+	if _main != null:
+		boss = _main.get("boss") as Enemy
+	if boss != null and is_instance_valid(boss) and not boss._dead:
+		desired = (Vector2(boss.global_position.x, 540.0) - player.global_position) * 0.8 + danger * 1.4
+	else:
+		desired = (Vector2(640, 560) - player.global_position) * 0.35 + danger * 1.2
 	if player.global_position.x < 260.0:
 		desired.x += (260.0 - player.global_position.x) * 2.0
 	elif player.global_position.x > 1020.0:
