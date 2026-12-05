@@ -120,7 +120,7 @@ func _build_right_panel() -> void:
 	add_child(items_title)
 
 	_items_grid = GridContainer.new()
-	_items_grid.columns = 2
+	_items_grid.columns = 3
 	_items_grid.position = Vector2(1128, 118)
 	_items_grid.add_theme_constant_override("h_separation", 6)
 	_items_grid.add_theme_constant_override("v_separation", 6)
@@ -128,12 +128,12 @@ func _build_right_panel() -> void:
 
 	var weapons_title := Label.new()
 	weapons_title.text = "WAFFEN"
-	weapons_title.position = Vector2(1128, 584)
+	weapons_title.position = Vector2(1128, 556)
 	weapons_title.add_theme_font_size_override("font_size", 15)
 	add_child(weapons_title)
 
 	_weapons_box = VBoxContainer.new()
-	_weapons_box.position = Vector2(1128, 604)
+	_weapons_box.position = Vector2(1128, 576)
 	_weapons_box.add_theme_constant_override("separation", 5)
 	add_child(_weapons_box)
 
@@ -190,7 +190,48 @@ func _refresh_items() -> void:
 	for item in RunState.owned_items:
 		counts[item] = int(counts.get(item, 0)) + 1
 	for item in counts:
-		_items_grid.add_child(_make_swatch(item.icon_color, str(counts[item]), item.display_name))
+		_items_grid.add_child(_make_item_tile(item, counts[item]))
+
+
+func _make_item_tile(item: ItemData, count: int) -> Panel:
+	var tile := Panel.new()
+	tile.custom_minimum_size = Vector2(40, 40)
+	tile.tooltip_text = "%s \u00d7%d" % [item.display_name, count]
+	var color := _item_color(item)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(color.r, color.g, color.b, 0.22)
+	style.set_corner_radius_all(6)
+	style.border_color = color
+	style.set_border_width_all(1)
+	tile.add_theme_stylebox_override("panel", style)
+
+	var icon := TextureRect.new()
+	icon.texture = load("res://assets/icons/items/%s.svg" % item.id)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon.offset_left = 4
+	icon.offset_top = 4
+	icon.offset_right = -4
+	icon.offset_bottom = -4
+	tile.add_child(icon)
+
+	var count_label := Label.new()
+	count_label.text = str(count)
+	count_label.add_theme_font_size_override("font_size", 11)
+	count_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+	count_label.add_theme_constant_override("outline_size", 4)
+	count_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	count_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	count_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tile.add_child(count_label)
+	return tile
+
+
+func _item_color(item: ItemData) -> Color:
+	if item.modifiers.is_empty():
+		return StatType.SPECIAL_COLOR
+	return StatType.COLORS.get(item.modifiers[0].stat, StatType.SPECIAL_COLOR)
 
 
 func _refresh_weapons() -> void:
@@ -205,7 +246,9 @@ func _refresh_weapons() -> void:
 			slot_text = str(weapon.tier)
 			slot_color = weapon.color
 			slot_tooltip = "%s (Tier %d)" % [weapon.display_name, weapon.tier]
-		_weapons_box.add_child(_make_swatch(slot_color, slot_text, slot_tooltip))
+		var swatch := _make_swatch(slot_color, slot_text, slot_tooltip)
+		swatch.custom_minimum_size = Vector2(40, 40)
+		_weapons_box.add_child(swatch)
 
 
 func _make_swatch(color: Color, text: String, tooltip: String) -> PanelContainer:

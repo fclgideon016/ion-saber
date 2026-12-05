@@ -32,6 +32,20 @@ const IS_PERCENT: Dictionary = {
 	Type.REFLECTOR: true,
 }
 
+const COLORS: Dictionary = {
+	Type.DAMAGE: Color(1.0, 0.48, 0.36),
+	Type.CRIT_CHANCE: Color(1.0, 0.85, 0.29),
+	Type.CRIT_DAMAGE: Color(1.0, 0.7, 0.28),
+	Type.ATTACK_SPEED: Color(1.0, 0.62, 0.24),
+	Type.HULL: Color(0.36, 0.85, 0.49),
+	Type.SHIELD: Color(0.29, 0.66, 1.0),
+	Type.SHIELD_REGEN: Color(0.48, 0.87, 1.0),
+	Type.REFLECTOR: Color(0.81, 0.85, 0.91),
+	Type.HULL_REGEN: Color(0.56, 0.91, 0.63),
+}
+
+const SPECIAL_COLOR := Color(1.0, 0.36, 0.62)
+
 const DISPLAY_NAMES: Dictionary = {
 	Type.DAMAGE: "Schaden",
 	Type.CRIT_CHANCE: "Krit-Chance",

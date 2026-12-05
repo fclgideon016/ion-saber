@@ -25,7 +25,7 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
 - **Fenster:** 2560×1440 px (16:9) — intern logisch 1280×720 mit 2× Canvas-Stretch, dadurch bleibt das HUD proportional groß und scharf gerendert
 - **Spielausschnitt:** zentrierte 4:3-Arena `960×720` px (x = 160…1120), heller hinterlegt
 - **Linke Seitenleiste (0–160):** Hüllen-/Schild-Balken + alle aktuellen Stats
-- **Rechte Seitenleiste (1120–1280):** Credits, Welle, Timer, Items, Waffen-Slots
+- **Rechte Seitenleiste (1120–1280):** Credits, Welle, Timer, Items (3-Spalten-Grid mit individuellen Icons, fester Farbe pro Stat-Typ, Stapelzahl in der Ecke), Waffen-Slots
 - Gegner spawnen oben in der Arena, Spieler startet unten
 - Bewegung frei in der Arena, Ränder begrenzen (beide Seitenleisten sind spielfrei)
 
