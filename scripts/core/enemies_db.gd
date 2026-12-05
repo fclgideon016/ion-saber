@@ -54,6 +54,22 @@ static func _build() -> void:
 	cruiser.bullet_speed = 150.0
 	_enemies[&"cruiser"] = cruiser
 
+	var boss := _base(&"boss", "Overlord", "boss")
+	boss.max_hp = 150.0
+	boss.speed = 30.0
+	boss.contact_damage = 12.0
+	boss.credits_min = 150
+	boss.credits_max = 200
+	boss.size = 42.0
+	boss.color = Color(1.0, 0.2, 0.5)
+	boss.sway_amplitude = 8.0
+	boss.shoot_cooldown = 2.2
+	boss.shoot_pattern = WeaponData.Pattern.RING
+	boss.bullet_count = 12
+	boss.bullet_damage = 6.0
+	boss.bullet_speed = 170.0
+	_enemies[&"boss"] = boss
+
 
 static func _base(id: StringName, display_name: String, sprite: String) -> EnemyData:
 	var enemy := EnemyData.new()

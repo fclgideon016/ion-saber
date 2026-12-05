@@ -2,9 +2,16 @@ extends Node2D
 
 enum State { WAVE, SHOP, GAME_OVER, VICTORY }
 
-const MAX_WAVES := 10
+const MAX_WAVES := 15
 const WAVE_DURATION := 25.0
 const ENEMY_SCENE := preload("res://scenes/enemies/enemy.tscn")
+
+const WAVE_MODIFIERS: Array[Dictionary] = [
+	{"name": "SCHWARM", "desc": "Doppelter Spawn-Strom, 30 % weniger Credits", "spawn": 0.55, "credits": 0.7, "hp": 1.0, "speed": 1.0},
+	{"name": "ELITE-EXPEDITION", "desc": "Weniger Gegner, +50 % Gegner-HP", "spawn": 1.7, "credits": 1.0, "hp": 1.5, "speed": 1.0},
+	{"name": "TURBULENZEN", "desc": "Gegner 25 % schneller", "spawn": 1.0, "credits": 1.0, "hp": 1.0, "speed": 1.25},
+	{"name": "GLÜCKSKASSE", "desc": "50 % mehr Credits, +15 % Gegner-HP", "spawn": 1.0, "credits": 1.5, "hp": 1.15, "speed": 1.0},
+]
 
 const WAVE_ENEMY_POOLS: Dictionary = {
 	1: ["drone"],
@@ -17,6 +24,11 @@ const WAVE_ENEMY_POOLS: Dictionary = {
 	8: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser"],
 	9: ["drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
 	10: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
+	11: ["drone", "shooter", "shooter", "cruiser", "cruiser"],
+	12: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser"],
+	13: ["drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
+	14: ["drone", "drone", "shooter", "shooter", "cruiser", "cruiser", "cruiser"],
+	15: ["drone", "drone", "shooter", "shooter", "cruiser"],
 }
 
 var state: State = State.WAVE
@@ -25,7 +37,13 @@ var wave_time_left := 0.0
 var spawn_interval := 1.0
 var spawn_timer := 0.0
 var kills := 0
+var run_time := 0.0
+var credit_factor := 1.0
+var wave_modifier: Dictionary = {}
+var boss: Enemy = null
 var _wave_banner: Label
+var _wave_mod_label: Label
+var _wave_banner_box: VBoxContainer
 
 const ARENA := Rect2(160, 0, 960, 720)
 
@@ -37,6 +55,9 @@ var pause_overlay: PauseOverlay
 
 func _enter_tree() -> void:
 	RunState.reset_run()
+	var starter := ItemsDB.roll_random(1)
+	if starter:
+		RunState.add_item(starter)
 
 
 func _ready() -> void:
@@ -53,11 +74,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if state != State.WAVE:
 		return
-	wave_time_left -= delta
+	run_time += delta
 	RunState.crit_buff_time = maxf(0.0, RunState.crit_buff_time - delta)
-	Events.wave_time_changed.emit(wave_time_left)
-	if wave_time_left <= 0.0:
-		_end_wave()
+	if wave < MAX_WAVES:
+		wave_time_left -= delta
+		Events.wave_time_changed.emit(wave_time_left)
+		if wave_time_left <= 0.0:
+			_end_wave()
+			return
+	elif not is_instance_valid(boss) or boss._dead:
+		_victory()
 		return
 	spawn_timer -= delta
 	if spawn_timer <= 0.0:
@@ -69,13 +95,22 @@ func _start_wave(index: int) -> void:
 	wave = index
 	state = State.WAVE
 	wave_time_left = WAVE_DURATION
-	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index))
+	wave_modifier = {}
+	credit_factor = 1.0
+	if index >= 5:
+		wave_modifier = WAVE_MODIFIERS.pick_random()
+		credit_factor = float(wave_modifier.get("credits", 1.0))
+	spawn_interval = maxf(0.35, 1.1 - 0.1 * float(index)) * float(wave_modifier.get("spawn", 1.0))
 	spawn_timer = 0.5
+	boss = null
 	shop.visible = false
 	pause_overlay.combat_active = true
 	for projectile in get_tree().get_nodes_in_group("projectiles"):
 		projectile.queue_free()
 	_show_wave_banner(index)
+	if index == MAX_WAVES:
+		Events.wave_time_changed.emit(-1.0)
+		_spawn_boss()
 	Events.wave_started.emit(wave)
 
 
@@ -83,28 +118,47 @@ func _build_wave_banner() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 15
 	add_child(layer)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	_wave_banner_box = VBoxContainer.new()
+	_wave_banner_box.add_theme_constant_override("separation", 8)
+	center.add_child(_wave_banner_box)
 	_wave_banner = Label.new()
 	_wave_banner.text = ""
 	_wave_banner.add_theme_font_size_override("font_size", 56)
 	_wave_banner.add_theme_color_override("font_color", Color(0.37, 0.84, 1.0))
 	_wave_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_wave_banner.add_theme_constant_override("outline_size", 8)
-	_wave_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_wave_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_wave_banner.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_wave_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wave_banner.visible = false
-	layer.add_child(_wave_banner)
+	_wave_banner_box.add_child(_wave_banner)
+	_wave_mod_label = Label.new()
+	_wave_mod_label.text = ""
+	_wave_mod_label.add_theme_font_size_override("font_size", 20)
+	_wave_mod_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	_wave_mod_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_wave_mod_label.add_theme_constant_override("outline_size", 6)
+	_wave_mod_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wave_banner_box.add_child(_wave_mod_label)
+	_wave_banner_box.visible = false
 
 
 func _show_wave_banner(index: int) -> void:
 	_wave_banner.text = "WELLE %d" % index
-	_wave_banner.visible = true
+	_wave_mod_label.text = ""
+	if index == MAX_WAVES:
+		_wave_banner.text = "BOSS-WELLE"
+		_wave_mod_label.text = "Besiege den Overlord!"
+	elif not wave_modifier.is_empty():
+		_wave_mod_label.text = "%s — %s" % [wave_modifier.get("name"), wave_modifier.get("desc")]
+	_wave_banner_box.visible = true
 	_wave_banner.modulate = Color(1, 1, 1, 1)
+	_wave_mod_label.modulate = Color(1, 1, 1, 1)
 	var tween := create_tween()
 	tween.tween_interval(1.1)
 	tween.tween_property(_wave_banner, "modulate:a", 0.0, 0.7)
-	tween.tween_callback(func(): _wave_banner.visible = false)
+	tween.parallel().tween_property(_wave_mod_label, "modulate:a", 0.0, 0.7)
+	tween.tween_callback(func(): _wave_banner_box.visible = false)
 
 
 func _end_wave() -> void:
@@ -115,27 +169,41 @@ func _end_wave() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		enemy.queue_free()
 	Events.wave_ended.emit(wave)
-	if wave >= MAX_WAVES:
-		_show_end_screen(true)
-		return
 	get_tree().paused = true
 	player.heal_full()
 	shop.open(wave)
 
 
-func _spawn_enemy() -> void:
+func _victory() -> void:
+	_show_end_screen(true)
+
+
+func _spawn_boss() -> void:
+	boss = _spawn_enemy(&"boss")
+
+
+func _spawn_enemy(forced_id: StringName = &"") -> Enemy:
 	var pool: Array = WAVE_ENEMY_POOLS.get(wave, ["drone"])
-	var enemy := ENEMY_SCENE.instantiate()
-	enemy.setup(EnemiesDB.get_by_id(StringName(pool.pick_random())), 1.0 + 0.2 * float(wave - 1))
+	if wave == MAX_WAVES:
+		pool = ["drone", "shooter"]
+	var id: String = String(forced_id) if forced_id != &"" else String(pool.pick_random())
+	var enemy: Enemy = ENEMY_SCENE.instantiate()
+	var hp_scale := 1.0 + 0.2 * float(wave - 1)
+	if not wave_modifier.is_empty():
+		hp_scale *= float(wave_modifier.get("hp", 1.0))
+	var is_elite := forced_id == &"" and wave >= 5 and randf() < 0.12
+	enemy.setup(EnemiesDB.get_by_id(id), hp_scale, float(wave_modifier.get("speed", 1.0)), is_elite)
 	add_child(enemy)
 	enemy.global_position = Vector2(randf_range(ARENA.position.x + 48, ARENA.end.x - 48), -48)
+	return enemy
 
 
 func _on_enemy_killed(position: Vector2, credits: int) -> void:
 	kills += 1
 	var income := credits
 	if wave > 4:
-		income = maxi(1, roundi(float(credits) / (1.0 + 0.15 * float(wave - 4))))
+		income = maxi(1, roundi(float(income) / (1.0 + 0.15 * float(wave - 4))))
+	income = maxi(1, roundi(float(income) * credit_factor))
 	RunState.add_credits(income)
 	var stacks := RunState.get_effect_total(&"explosion_on_kill")
 	if stacks > 0.0:
@@ -185,20 +253,57 @@ func _show_end_screen(victory: bool) -> void:
 	center.add_child(box)
 
 	var title := Label.new()
-	title.text = "SIEG! Alle Wellen überlebt." if victory else "GAME OVER"
+	title.text = "SIEG! Overlord besiegt." if victory else "GAME OVER"
 	title.add_theme_font_size_override("font_size", 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
 	var summary := Label.new()
-	summary.text = "Abschüsse: %d\nCredits: %d" % [kills, RunState.credits]
+	summary.text = "Spielzeit: %d:%02d   ·   Abschüsse: %d   ·   Credits: %d" % [int(run_time / 60.0), int(run_time) % 60, kills, RunState.credits]
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(summary)
+
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 48)
+	columns.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(columns)
+
+	var stats_text := "STATS\n"
+	for stat in StatType.ALL:
+		stats_text += "%s: %s\n" % [StatType.DISPLAY_NAMES.get(stat, "??"), _format_stat_value(stat)]
+	var stats_label := Label.new()
+	stats_label.text = stats_text
+	stats_label.add_theme_font_size_override("font_size", 14)
+	columns.add_child(stats_label)
+
+	var item_counts: Dictionary = {}
+	for item in RunState.owned_items:
+		item_counts[item] = int(item_counts.get(item, 0)) + 1
+	var items_text := "ITEMS\n"
+	if item_counts.is_empty():
+		items_text += "Keine"
+	else:
+		for item in item_counts:
+			items_text += "%s ×%d\n" % [item.display_name, item_counts[item]]
+	var items_label := Label.new()
+	items_label.text = items_text
+	items_label.add_theme_font_size_override("font_size", 14)
+	columns.add_child(items_label)
 
 	var restart := Button.new()
 	restart.text = "Neuer Run"
 	restart.pressed.connect(_restart)
 	box.add_child(restart)
+
+
+func _format_stat_value(stat: int) -> String:
+	if StatType.IS_PERCENT.get(stat, false):
+		return "%d %%" % roundi(RunState.get_stat(stat))
+	match stat:
+		StatType.Type.HULL_REGEN, StatType.Type.SHIELD_REGEN:
+			return "%.1f/s" % RunState.get_stat(stat)
+		_:
+			return "%d" % roundi(RunState.get_stat(stat))
 
 
 func _restart() -> void:

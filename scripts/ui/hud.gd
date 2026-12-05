@@ -1,7 +1,7 @@
 class_name Hud
 extends CanvasLayer
 
-const MAX_WAVES := 10
+const MAX_WAVES := 15
 const ARENA_LEFT := 160.0
 
 var _hull_bar: ProgressBar
@@ -195,6 +195,9 @@ func _on_wave_started(wave: int) -> void:
 
 
 func _on_wave_time(time_left: float) -> void:
+	if time_left < 0.0:
+		_timer_label.text = "BOSS"
+		return
 	_timer_label.text = "%d s" % ceili(maxf(time_left, 0.0))
 
 

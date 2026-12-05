@@ -9,8 +9,13 @@ Fokus: Build-Synergien durch Stats, Items und Waffen-Kombinationen (Brotato-arti
   1. Kampfphase mit Timer (Gegner kommen von oben)
   2. Shop: 4 Artikel kaufen oder weiter
   3. Nächste Welle — Schwierigkeit steigt
-- **Run-Ende:** nach Welle 3 (Sieg) oder Tod (Game Over), danach Neustart mit frischem Run
-- **Wellen-Länge:** 10 Wellen à ca. 25 Sekunden → Run ~6–8 Minuten inkl. Shops
+- **Run-Ende:** nach Welle 15 (Sieg, sobald der Boss tot ist) oder Tod (Game Over), danach Neustart mit frischem Run
+- **Wellen-Länge:** 15 Wellen à ca. 25 Sekunden (Boss-Welle ohne Timer, bis der Overlord fällt) → Run ~10–12 Minuten inkl. Shops
+- **Wellen-Modifikatoren ab Welle 5:** jede Welle erhält zufällig einen Zusatz-Regel-Mutator, angezeigt im Wellen-Banner:
+  - Schwarm (doppelter Spawn-Strom, −30 % Credits) · Elite-Expedition (weniger Gegner, +50 % HP) · Turbulenzen (+25 % Gegnertempo) · Glückskasse (+50 % Credits, +15 % HP)
+- **Elite-Gegner ab Welle 5:** ~12 % Chance pro Spawn — goldener Ring, ×1,25 Größe, 3× HP, +50 % Credits
+- **Boss (Welle 15):** Overlord — 150 Basis-HP (× Wellen-Skalierung), Ring-Salven mit 12 Projektilen, 150–200 Credits, ohne Zeitlimit; Sieg erst mit seinem Tod
+- **Endscreen:** Spielzeit, Abschüsse, Credits, alle 9 Stats und die komplette Item-Liste
 - **Startbildschirm:** Spiel starten oder beenden, plus Steuerungs-Hinweis
 
 ## 2. Steuerung
@@ -81,6 +86,7 @@ Bewegungstempo ist ein fester Basiswert (kein Stat).
 - **Credits-skalierte Items (dynamisch):** Bonus wächst mit dem aktuellen Credit-Stand, live während der Welle — Credits ausgeben schwächt den Effekt (eingebauter Trade-off), Stufen-Cap 8:
   - Kreditlinie: +2 % Schaden pro volle 20 Credits (pro Stack)
   - Kriegsanleihen: +3 % Angriffstempo pro volle 30 Credits (pro Stack)
+- **Zufalls-Start-Item:** Jeder Run beginnt mit 1 zufälligen Item aus dem Pool — unterschiedliche Ausgangslagen pro Durchlauf
 - **Build-Achsen über Spezial-Items:**
   - Frost/Control: Frostkern (Treffer verlangsamen, −5 % Schaden)
   - Agressiv/Wut: Berserker-Platte (Schaden steigt mit fehlender Hülle)

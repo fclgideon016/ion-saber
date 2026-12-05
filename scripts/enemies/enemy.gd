@@ -5,17 +5,21 @@ const ENEMY_BULLET_SCENE := preload("res://scenes/projectiles/enemy_bullet.tscn"
 
 var data: EnemyData
 var hp: float = 1.0
+var elite := false
 var _dead: bool = false
 var _shoot_timer: float = 0.0
 var _time: float = 0.0
 var _phase: float = 0.0
 var _hurt_flash: float = 0.0
 var _slow_timer: float = 0.0
+var _speed_scale: float = 1.0
 
 
-func setup(enemy_data: EnemyData, hp_scale: float) -> void:
+func setup(enemy_data: EnemyData, hp_scale: float, speed_scale: float = 1.0, is_elite: bool = false) -> void:
 	data = enemy_data
-	hp = enemy_data.max_hp * hp_scale
+	hp = enemy_data.max_hp * hp_scale * (3.0 if is_elite else 1.0)
+	_speed_scale = speed_scale
+	elite = is_elite
 
 
 func _ready() -> void:
@@ -26,14 +30,15 @@ func _ready() -> void:
 	_phase = randf() * TAU
 	_shoot_timer = data.shoot_cooldown * randf_range(0.5, 1.0)
 
+	var visual_scale := 1.25 if elite else 1.0
 	var sprite := Sprite2D.new()
 	sprite.texture = load("res://assets/enemies/%s.svg" % data.sprite)
-	sprite.scale = Vector2.ONE * (data.size * 2.0 / 64.0)
+	sprite.scale = Vector2.ONE * (data.size * 2.0 / 64.0) * visual_scale
 	add_child(sprite)
 
 	var collision := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = data.size
+	circle.radius = data.size * visual_scale
 	collision.shape = circle
 	add_child(collision)
 
@@ -41,6 +46,7 @@ func _ready() -> void:
 	accent.kind = data.id
 	accent.color = data.color
 	accent.radius = data.size
+	accent.elite = elite
 	accent.show_behind_parent = true
 	add_child(accent)
 
@@ -56,7 +62,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			modulate = Color(2.5, 2.5, 2.5) if fmod(_hurt_flash, 0.12) < 0.06 else Color.WHITE
 
-	var speed := data.speed
+	var speed := data.speed * _speed_scale
 	if _slow_timer > 0.0:
 		speed *= 0.6
 		_slow_timer -= delta
@@ -119,10 +125,14 @@ class Accent extends Node2D:
 	var kind: StringName
 	var color: Color
 	var radius: float = 10.0
+	var elite := false
 
 
 	func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius * 1.15, Color(color.r, color.g, color.b, 0.25))
+		if elite:
+			draw_arc(Vector2.ZERO, radius * 1.55, 0.0, TAU, 32, Color(1.0, 0.85, 0.3, 0.9), 3.0)
+			draw_arc(Vector2.ZERO, radius * 1.85, 0.0, TAU, 32, Color(1.0, 0.85, 0.3, 0.35), 1.5)
 		match kind:
 			&"drone":
 				draw_line(Vector2(-radius * 0.9, -radius * 0.3), Vector2(-radius * 1.35, radius * 0.6), color, 2.0)
@@ -144,5 +154,7 @@ class Accent extends Node2D:
 func _die() -> void:
 	_dead = true
 	var credits := randi_range(data.credits_min, data.credits_max)
+	if elite:
+		credits = roundi(float(credits) * 1.5)
 	Events.enemy_killed.emit(global_position, credits)
 	queue_free()
