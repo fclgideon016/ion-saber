@@ -17,6 +17,7 @@ func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.0, 0.0, 0.0, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.offset_right = -160.0
 	add_child(dim)
 
 	var center := CenterContainer.new()

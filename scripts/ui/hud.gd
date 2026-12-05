@@ -17,6 +17,7 @@ var _stat_labels: Dictionary = {}
 
 func _ready() -> void:
 	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	Events.credits_changed.connect(func(_credits): _refresh_credits())
 	Events.player_hp_changed.connect(_on_player_hp)
@@ -196,7 +197,12 @@ func _refresh_items() -> void:
 func _make_item_tile(item: ItemData, count: int) -> Panel:
 	var tile := Panel.new()
 	tile.custom_minimum_size = Vector2(40, 40)
-	tile.tooltip_text = "%s \u00d7%d" % [item.display_name, count]
+	var lines: Array[String] = ["%s \u00d7%d" % [item.display_name, count]]
+	for mod in item.modifiers:
+		lines.append(StatType.format_modifier(mod))
+	if item.effect_description != "":
+		lines.append(item.effect_description)
+	tile.tooltip_text = "\n".join(lines)
 	var color := _item_color(item)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(color.r, color.g, color.b, 0.22)

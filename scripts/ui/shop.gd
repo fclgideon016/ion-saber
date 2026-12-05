@@ -12,6 +12,7 @@ var _reroll_count := 0
 var _cards_box: HBoxContainer
 var _credits_label: Label
 var _reroll_button: Button
+var _card_buttons: Array = []
 
 
 func _ready() -> void:
@@ -80,6 +81,7 @@ func _reroll(free: bool) -> void:
 		_reroll_count += 1
 	for child in _cards_box.get_children():
 		child.queue_free()
+	_card_buttons.clear()
 	var offered: Array = []
 	for i in CARD_COUNT:
 		var offer := _roll_offer(offered)
@@ -95,17 +97,41 @@ func _roll_offer(already_offered: Array) -> Resource:
 		if RunState.item_stacks(item.id) >= RunState.MAX_ITEM_STACKS and not blocked.has(item.id):
 			blocked.append(item.id)
 	if randf() < 0.3:
-		return WeaponsDB.get_all().pick_random()
+		var weapon := _roll_weapon()
+		if weapon != null:
+			return weapon
 	var item := ItemsDB.roll_random(_wave, blocked)
-	if item == null:
-		return WeaponsDB.get_all().pick_random()
-	return item
+	if item != null:
+		return item
+	var fallback := _roll_weapon()
+	if fallback != null:
+		return fallback
+	return WeaponsDB.get_all()[0]
+
+
+func _roll_weapon() -> WeaponData:
+	var buyable: Array = []
+	for base in WeaponsDB.get_all():
+		var offer: WeaponData = base
+		for owned in RunState.owned_weapons:
+			if owned.id == base.id and owned.tier > offer.tier:
+				offer = owned
+		if RunState.can_buy_weapon(offer):
+			buyable.append(offer)
+	if buyable.is_empty():
+		return null
+	return buyable.pick_random()
 
 
 func _refresh_credits() -> void:
 	_credits_label.text = "Credits: %d" % RunState.credits
 	_reroll_button.text = "Neu würfeln (%d)" % (BASE_REROLL_COST + 2 * _reroll_count)
 	_reroll_button.disabled = RunState.credits < BASE_REROLL_COST + 2 * _reroll_count
+	for entry in _card_buttons:
+		var button: Button = entry.button
+		if button.has_meta("purchased"):
+			continue
+		button.disabled = RunState.credits < entry.price
 
 
 func _add_card(offer: Resource) -> void:
@@ -227,5 +253,10 @@ func _finish_card(panel: PanelContainer, box: VBoxContainer, price: int, buy_act
 		if buy_action.call():
 			buy_button.disabled = true
 			buy_button.text = "Gekauft"
+			buy_button.set_meta("purchased", true)
+		else:
+			buy_button.disabled = true
+			buy_button.text = "Nicht möglich"
 	)
+	_card_buttons.append({"button": buy_button, "price": price})
 	_cards_box.add_child(panel)
