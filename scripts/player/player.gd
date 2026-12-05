@@ -122,6 +122,7 @@ func heal_full() -> void:
 	if _dead:
 		return
 	hull = RunState.get_stat(StatType.Type.HULL)
+	shield = RunState.get_stat(StatType.Type.SHIELD)
 	_emit_hp()
 
 

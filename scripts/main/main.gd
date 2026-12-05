@@ -322,6 +322,17 @@ func _show_end_screen(victory: bool) -> void:
 	items_label.add_theme_font_size_override("font_size", 14)
 	columns.add_child(items_label)
 
+	var artifacts_text := "ARTEFAKTE\n"
+	if RunState.owned_artifacts.is_empty():
+		artifacts_text += "Keine"
+	else:
+		for artifact in RunState.owned_artifacts:
+			artifacts_text += "%s\n" % artifact.display_name
+	var artifacts_label := Label.new()
+	artifacts_label.text = artifacts_text
+	artifacts_label.add_theme_font_size_override("font_size", 14)
+	columns.add_child(artifacts_label)
+
 	var restart := Button.new()
 	restart.text = "Neuer Run"
 	restart.pressed.connect(_restart)

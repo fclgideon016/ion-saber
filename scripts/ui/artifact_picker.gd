@@ -48,7 +48,10 @@ func _build(wave: int) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(row)
 
-	for artifact in ArtifactsDB.roll_offers(3):
+	var owned_ids: Array = []
+	for owned in RunState.owned_artifacts:
+		owned_ids.append(owned.id)
+	for artifact in ArtifactsDB.roll_offers(3, owned_ids):
 		row.add_child(_make_card(artifact))
 
 

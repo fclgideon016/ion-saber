@@ -9,8 +9,8 @@ static func get_all() -> Array[ArtifactData]:
 	return _artifacts
 
 
-static func roll_offers(count: int) -> Array[ArtifactData]:
-	var pool := get_all().duplicate()
+static func roll_offers(count: int, excluded_ids: Array = []) -> Array[ArtifactData]:
+	var pool := get_all().filter(func(artifact): return not excluded_ids.has(artifact.id))
 	pool.shuffle()
 	return pool.slice(0, mini(count, pool.size()))
 
