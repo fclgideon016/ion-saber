@@ -117,6 +117,7 @@ Gegner-Schaden bleibt im Prototyp konstant. Basis-HP und Bewegungstempo der Gegn
 - Klar unterscheidbar durch Silhouette + Farbe
 - Austauschbar gegen eigene Assets, ohne Gameplay-Code anzufassen
 - Farbwelt: kaltes Cyan-Weiß (Plasma) auf Tiefblau-Schwarz (Vakuum)
+- **Gegner-Farbcodes:** Drohne = Neongelb, Schütze = Violett, Kreuzer = Rot-Orange — konsistent in Sprite, Akzenten und Projektilen-Erkennbarkeit
 
 ## 11. Technische Grundgerüst-Prinzipien (Godot 4, GDScript)
 

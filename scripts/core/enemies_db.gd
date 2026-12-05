@@ -17,7 +17,7 @@ static func _build() -> void:
 	drone.credits_min = 2
 	drone.credits_max = 3
 	drone.size = 15.0
-	drone.color = Color(0.35, 0.87, 0.5)
+	drone.color = Color(1.0, 0.82, 0.24)
 	drone.sway_amplitude = 40.0
 	_enemies[&"drone"] = drone
 
@@ -28,7 +28,7 @@ static func _build() -> void:
 	shooter.credits_min = 3
 	shooter.credits_max = 5
 	shooter.size = 17.0
-	shooter.color = Color(0.69, 0.42, 1.0)
+	shooter.color = Color(0.64, 0.35, 1.0)
 	shooter.sway_amplitude = 15.0
 	shooter.shoot_cooldown = 3.6
 	shooter.shoot_pattern = WeaponData.Pattern.ARC
@@ -45,7 +45,7 @@ static func _build() -> void:
 	cruiser.credits_min = 7
 	cruiser.credits_max = 12
 	cruiser.size = 26.0
-	cruiser.color = Color(1.0, 0.42, 0.37)
+	cruiser.color = Color(1.0, 0.36, 0.3)
 	cruiser.sway_amplitude = 10.0
 	cruiser.shoot_cooldown = 4.5
 	cruiser.shoot_pattern = WeaponData.Pattern.RING
