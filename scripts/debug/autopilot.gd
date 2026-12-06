@@ -193,16 +193,32 @@ func _physics_process(_delta: float) -> void:
 			continue
 		var to_player := player.global_position - bullet.global_position
 		var dist := to_player.length()
-		if dist < 300.0 and to_player.normalized().dot(bullet.direction) > 0.55:
-			danger += to_player / maxf(dist, 1.0) * (300.0 - dist)
+		if dist < 170.0 and to_player.normalized().dot(bullet.direction) > 0.6:
+			var perp := Vector2(-bullet.direction.y, bullet.direction.x)
+			if perp.dot(to_player) < 0.0:
+				perp = -perp
+			danger += perp * (170.0 - dist) * 2.0
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as Enemy
 		if enemy == null or enemy._dead:
 			continue
 		var to_enemy := player.global_position - enemy.global_position
 		var dist := to_enemy.length()
-		if dist < 150.0:
-			danger += to_enemy / maxf(dist, 1.0) * (150.0 - dist) * 1.6
+		if dist < 120.0:
+			danger += to_enemy / maxf(dist, 1.0) * (120.0 - dist) * 1.2
+	var target := Vector2(640, 560)
+	var nearest: Enemy = null
+	var nearest_dist := INF
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as Enemy
+		if enemy == null or enemy._dead:
+			continue
+		var d := player.global_position.distance_to(enemy.global_position)
+		if d < nearest_dist:
+			nearest_dist = d
+			nearest = enemy
+	if nearest != null:
+		target = Vector2(nearest.global_position.x, clampf(nearest.global_position.y + 240.0, 420.0, 640.0))
 	var desired: Vector2
 	var boss: Enemy = null
 	if _main != null:
@@ -210,7 +226,7 @@ func _physics_process(_delta: float) -> void:
 	if boss != null and is_instance_valid(boss) and not boss._dead:
 		desired = (Vector2(boss.global_position.x, 540.0) - player.global_position) * 0.8 + danger * 1.4
 	else:
-		desired = (Vector2(640, 560) - player.global_position) * 0.35 + danger * 1.2
+		desired = (target - player.global_position) * 0.5 + danger * 1.0
 	if player.global_position.x < 260.0:
 		desired.x += (260.0 - player.global_position.x) * 2.0
 	elif player.global_position.x > 1020.0:
