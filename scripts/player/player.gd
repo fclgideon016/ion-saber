@@ -95,9 +95,9 @@ func _reflect(damage: float, source: Node2D) -> void:
 	if direction.length() < 1.0:
 		direction = Vector2.UP
 	var bullet := BULLET_SCENE.instantiate()
-	get_tree().current_scene.add_child(bullet)
-	bullet.global_position = global_position
 	bullet.setup(direction, 700.0, damage, true, 0, Color(0.95, 1.0, 0.6), 5.0)
+	bullet.position = global_position
+	get_tree().current_scene.add_child.call_deferred(bullet)
 
 
 func _on_area_entered(area: Area2D) -> void:
