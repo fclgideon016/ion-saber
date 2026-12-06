@@ -222,8 +222,10 @@ func _physics_process(_delta: float) -> void:
 	var desired: Vector2
 	var boss: Enemy = null
 	if _main != null:
-		boss = _main.get("boss") as Enemy
-	if boss != null and is_instance_valid(boss) and not boss._dead:
+		var boss_value: Variant = _main.get("boss")
+		if is_instance_valid(boss_value):
+			boss = boss_value as Enemy
+	if boss != null and not boss._dead:
 		desired = (Vector2(boss.global_position.x, 540.0) - player.global_position) * 0.8 + danger * 1.4
 	else:
 		desired = (target - player.global_position) * 0.5 + danger * 1.0
