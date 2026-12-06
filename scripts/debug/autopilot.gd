@@ -121,6 +121,7 @@ var _pending: StringName = &""
 var _failed: Array = []
 var _buy_count := 0
 var _current_wave := 0
+var _retry_count := 0
 var _decision_log: Array = []
 var _session_logged := false
 
@@ -272,6 +273,7 @@ func _on_wave_started(wave: int) -> void:
 	_current_wave = wave
 	_failed.clear()
 	_buy_count = 0
+	_retry_count = 0
 	_session_logged = false
 
 
@@ -319,15 +321,36 @@ func _handle_wave_end() -> void:
 			"filler": filler_active(),
 			"offers": artifact_offers,
 			"chosen": String(chosen),
+			"ok": chosen != &"",
 		})
+		if chosen == &"":
+			_retry_count += 1
+			if _retry_count <= 10:
+				_later(&"wave_end", 0.5)
+			return
+		_retry_count = 0
 		_later(&"buy", 0.3)
 	elif shop != null and shop.visible:
+		_retry_count = 0
 		_buy_sequence()
+	else:
+		_retry_count += 1
+		if _retry_count <= 20:
+			_later(&"wave_end", 0.5)
 
 
 func _continue_buying() -> void:
-	if active and shop != null and shop.visible:
+	if not active:
+		return
+	if shop != null and shop.visible:
+		_retry_count = 0
 		_buy_sequence()
+	elif artifact_picker != null and artifact_picker.visible:
+		_later(&"wave_end", 0.3)
+	else:
+		_retry_count += 1
+		if _retry_count <= 20:
+			_later(&"wave_end", 0.5)
 
 
 func _buy_sequence() -> void:

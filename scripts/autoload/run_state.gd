@@ -35,6 +35,7 @@ func reset_run() -> void:
 	run_active = true
 	crit_buff_time = 0.0
 	owned_items.clear()
+	owned_artifacts.clear()
 	owned_weapons.clear()
 	owned_weapons.append(WeaponsDB.get_starting())
 	rebuild()

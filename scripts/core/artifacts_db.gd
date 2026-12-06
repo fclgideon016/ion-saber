@@ -11,6 +11,13 @@ static func get_all() -> Array[ArtifactData]:
 
 static func roll_offers(count: int, excluded_ids: Array = []) -> Array[ArtifactData]:
 	var pool := get_all().filter(func(artifact): return not excluded_ids.has(artifact.id))
+	if pool.size() < count:
+		var rest := get_all().filter(func(artifact): return excluded_ids.has(artifact.id))
+		rest.shuffle()
+		for artifact in rest:
+			if pool.size() >= count:
+				break
+			pool.append(artifact)
 	pool.shuffle()
 	return pool.slice(0, mini(count, pool.size()))
 
