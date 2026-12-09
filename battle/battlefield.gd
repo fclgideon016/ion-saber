@@ -4,14 +4,17 @@ extends Node2D
 ## oben gestaffelt und leicht skaliert — keine Schiffsbewegung. Auto-Kampf ohne
 ## regulären Timer (Spec §2.1) mit Notfall-Sicherung ab 90 s.
 
-## M4b: Spieler rechts der linken HUD-Säule (Panels enden bei x=236).
-const PLAYER_POS := Vector2(310, 470)
+## HUD-Feedback: 4:3-Kampffeld (960x720) zentriert zwischen den HUD-Säulen —
+## das ganze Feld sitzt bei x=160, damit links/rechts je 152 px Panel Platz haben.
+const FIELD_OFFSET := Vector2(160.0, 0.0)
+## Spieler unten links IM 4:3-Feld (lokale Koordinate, Feld beginnt bei x=0).
+const PLAYER_POS := Vector2(150, 470)
 ## Spawn-Slots rechts oben, von vorne (unten, groß) nach hinten (oben, klein).
-## M4b: max. x = 985 — das HUD-Panel (x >= 1044) verdeckt keine Gegner mehr,
-## selbst der Overlord (44 px Textur x 2,6 Scale = ~115 px Breite) bleibt frei.
+## Auf das schmalere 4:3-Feld (960 px) komprimiert: max. x = 825 — selbst der
+## Overlord (~115 px Breite) bleibt innerhalb des Felds (825 + 58 < 960).
 const ENEMY_SLOTS: Array[Vector2] = [
-	Vector2(760, 350), Vector2(920, 330), Vector2(840, 250),
-	Vector2(980, 230), Vector2(880, 160), Vector2(985, 150),
+	Vector2(600, 350), Vector2(760, 330), Vector2(680, 250),
+	Vector2(820, 230), Vector2(720, 160), Vector2(825, 150),
 ]
 ## M4b: Gegner deutlich präsenter im Pixel-Raster, gestaffelt per Slot-Tiefe.
 const ENEMY_BASE_SCALE := 2.6
@@ -42,6 +45,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	position = FIELD_OFFSET  # 4:3-Kampffeld zentriert zwischen den HUD-Säulen
 	_rng.randomize()
 	var bg := Sprite2D.new()
 	bg.centered = false

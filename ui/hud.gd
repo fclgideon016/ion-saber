@@ -2,10 +2,14 @@ class_name Hud
 extends CanvasLayer
 ## signal menu_pressed — M4c: MENÜ-Button (Maus-Trigger fürs Spielmenü).
 signal menu_pressed
-## Geteilte HUD-Anordnung (Spec §3): Haupt-HUD mit Status, Schiff, Ausrüstung
-## und Aktionen LINKS (Knoten, Tempo, Credits, Hülle/Schild, 4 Waffen-Slots,
-## Kampf-Timer, Notfall-Warnung) — Stats-HUD RECHTS mit den 9 additiven Stats
-## in Live-Werten. Das zentrale Kampffeld bleibt frei.
+## Geteilte HUD-Anordnung (Spec §3, HUD-Feedback): das 4:3-Kampffeld (960x720)
+## sitzt zentriert bei x=160..1120 — Stats-HUD LINKS (x=8) mit den 9 additiven
+## Stats in Live-Werten, Haupt-HUD RECHTS (x=1120) mit Status, Schiff,
+## Ausrüstung und Aktionen. Beide Panels 152 px breit.
+
+const PANEL_W := 152
+## Innenbreite der Panels (PANEL_W - 2x12 Rand) minus 4 px Luft für die Balken.
+const BAR_W := 124.0
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
@@ -57,10 +61,10 @@ func _build() -> void:
 
 
 func _build_main_panel() -> void:
-	## Haupt-HUD LINKS (Spec §3): Status, Schiff, Ausrüstung, Aktionen.
+	## Haupt-HUD RECHTS (HUD-Feedback): Status, Schiff, Ausrüstung, Aktionen.
 	var panel := Panel.new()
-	panel.position = Vector2(20, 20)
-	panel.size = Vector2(216, 680)
+	panel.position = Vector2(1120, 20)
+	panel.size = Vector2(PANEL_W, 680)
 	var style := StyleBoxFlat.new()
 	style.bg_color = PANEL_BG
 	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.7)
@@ -138,10 +142,10 @@ func _build_main_panel() -> void:
 
 
 func _build_stats_panel() -> void:
-	## Stats-HUD RECHTS (Spec §3): die 9 additiven Stats permanent sichtbar.
+	## Stats-HUD LINKS (HUD-Feedback): die 9 additiven Stats permanent sichtbar.
 	var panel := Panel.new()
-	panel.position = Vector2(1044, 20)
-	panel.size = Vector2(216, 400)
+	panel.position = Vector2(8, 20)
+	panel.size = Vector2(PANEL_W, 400)
 	var style := StyleBoxFlat.new()
 	style.bg_color = PANEL_BG
 	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.7)
@@ -163,13 +167,13 @@ func _build_stats_panel() -> void:
 		box.add_child(row)
 		var name_label := Label.new()
 		name_label.text = String(StatType.LABELS[stat])
-		name_label.add_theme_font_size_override("font_size", 13)
+		name_label.add_theme_font_size_override("font_size", 12)
 		name_label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
 		var value_label := Label.new()
 		value_label.text = "—"
-		value_label.add_theme_font_size_override("font_size", 13)
+		value_label.add_theme_font_size_override("font_size", 12)
 		value_label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(value_label)
@@ -229,8 +233,8 @@ func _process(_delta: float) -> void:
 	_speed_label.text = "Tempo: %dx" % int(RunState.speed)
 	_credits_label.text = "Credits: %d" % RunState.credits
 	if player != null:
-		_hull_fill.size.x = 188.0 * clampf(player.hull / maxf(player.max_hull, 1.0), 0.0, 1.0)
-		_shield_fill.size.x = 188.0 * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
+		_hull_fill.size.x = BAR_W * clampf(player.hull / maxf(player.max_hull, 1.0), 0.0, 1.0)
+		_shield_fill.size.x = BAR_W * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
 		var infos := player.get_slot_info()
 		for i in _slot_labels.size():
 			var info: Dictionary = infos[i]
@@ -243,7 +247,7 @@ func _process(_delta: float) -> void:
 			else:
 				label.text = "%s T%d" % [info["name"], info["tier"]]
 				label.add_theme_color_override("font_color", ION)
-				fill.size.x = 190.0 * float(info["frac"])
+				fill.size.x = BAR_W * float(info["frac"])
 	if battlefield.battle_active:
 		_timer_label.text = "Kampf: %.0f s" % battlefield.battle_time
 	elif RunState.node_index > RunState.NODES_PER_ZONE:

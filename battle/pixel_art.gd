@@ -72,27 +72,28 @@ static func _wear(img: Image, seed_value: int) -> void:
 					img.set_pixel(x, y, c.darkened(0.25))
 
 
-## Hintergrund: sehr dunkles Grün-Schwarz, Sprenkel-Sterne, dezente Messing-Deco-Linien.
+## Hintergrund des 4:3-Kampffelds (960x720): sehr dunkles Grün-Schwarz,
+## Sprenkel-Sterne, dezente Messing-Deco-Linien.
 static func background() -> ImageTexture:
 	var key := "background"
 	if _cache.has(key):
 		return _cache[key]
-	var img := _new_img(1280, 720)
+	var img := _new_img(960, 720)
 	img.fill(Color(0.04, 0.055, 0.04))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20250101
 	var shades := [Color(0.08, 0.11, 0.09), Color(0.10, 0.13, 0.10), Color(0.12, 0.16, 0.12)]
 	for i in 170:
-		var x := rng.randi_range(10, 1269)
+		var x := rng.randi_range(10, 949)
 		var y := rng.randi_range(10, 709)
 		img.set_pixel(x, y, shades[rng.randi_range(0, 2)])
 	var deco := Color(0.38, 0.33, 0.19, 0.4)
-	for x in range(8, 1272):
+	for x in range(8, 952):
 		img.set_pixel(x, 8, deco)
 		img.set_pixel(x, 711, deco)
 	for y in range(8, 712):
 		img.set_pixel(8, y, deco)
-		img.set_pixel(1271, y, deco)
+		img.set_pixel(951, y, deco)
 	var tex := _tex(img)
 	_cache[key] = tex
 	return tex
