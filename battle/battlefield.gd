@@ -213,7 +213,12 @@ func on_projectile_impact(proj: Projectile) -> void:
 			vfx.impact(proj.position, true)
 	else:
 		if player != null and not player.dead:
-			player.take_hit(proj.damage, proj.source)
+			# Quelle kann zerstört und freigegeben sein, bevor ihr Projektil
+			# den Aufprallpunkt erreicht — dann ohne Reflektor-Kanäle treffen.
+			var src: EnemyShip = proj.source
+			if src != null and not is_instance_valid(src):
+				src = null
+			player.take_hit(proj.damage, src)
 		else:
 			vfx.impact(proj.position, false)
 
