@@ -110,5 +110,5 @@ class ShieldRim:
 		queue_redraw()
 
 	func _draw() -> void:
-		var alpha: float = 0.18 + 0.14 * sinf(_time * 11.0)
+		var alpha: float = 0.18 + 0.14 * sin(_time * 11.0)
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 22, Color(0.44, 0.65, 0.78, alpha), 1.0)
