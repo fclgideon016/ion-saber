@@ -88,6 +88,7 @@ func _build_main_panel() -> void:
 	title.text = "ION SABER"
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", BRASS)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 
 	_node_label = _label(box, 15)
@@ -101,7 +102,7 @@ func _build_main_panel() -> void:
 	_shield_fill = _bar(box, Color(0.44, 0.65, 0.78))
 
 	box.add_child(_spacer(6))
-	_label_static(box, "WAFFEN", 12)
+	_label_static(box, "WAFFEN", 12, true)
 	for i in PlayerShip.MAX_SLOTS:
 		var tile := PanelContainer.new()
 		var tile_style := StyleBoxFlat.new()
@@ -117,6 +118,7 @@ func _build_main_panel() -> void:
 		name_label.text = "— leer —"
 		name_label.add_theme_font_size_override("font_size", 12)
 		name_label.add_theme_color_override("font_color", ION)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		# Lange Namen ("Schwerer Rail-Beschleuniger") sauber mit ... kürzen,
 		# statt über den Kachelrand hinaus zu laufen.
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -139,6 +141,7 @@ func _build_main_panel() -> void:
 	_emergency_label = Label.new()
 	_emergency_label.text = ""
 	_emergency_label.add_theme_font_size_override("font_size", 12)
+	_emergency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_emergency_label.add_theme_color_override("font_color", RED)
 	box.add_child(_emergency_label)
 
@@ -171,6 +174,7 @@ func _build_stats_panel() -> void:
 	title.text = "STATS"
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", BRASS)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	for stat in STAT_ORDER:
 		var row := HBoxContainer.new()
@@ -273,31 +277,34 @@ func _label(parent: Control, size: int) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parent.add_child(label)
 	return label
 
 
 func _stat_header(parent: Control, text: String) -> Label:
-	## Zeilenkopf (HÜLLE/SCHILD) mit rechtsbündiger Live-Zahl "aktuell / max".
+	## Zeilenkopf (HÜLLE/SCHILD): Name + Live-Zahl "aktuell / max" als
+	## zentrierte Gruppe über dem Balken.
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	parent.add_child(row)
 	_label_static(row, text, 12)
 	var value := Label.new()
 	value.text = "—"
 	value.add_theme_font_size_override("font_size", 12)
 	value.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(value)
 	return value
 
 
-func _label_static(parent: Control, text: String, size: int) -> void:
+func _label_static(parent: Control, text: String, size: int, centered: bool = false) -> void:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
+	if centered:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parent.add_child(label)
 
 
