@@ -7,6 +7,9 @@ const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
 ## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (statt Victory-Overlay).
 const SHIPYARD_AFTER_NODES := [3, 6, 9]
+## Knotenbelohnung (Spec §2.8: Credits über Abschüsse UND Knotenbelohnungen).
+## TODO(balancing): Flachbetrag bis zur ersten Wirtschafts-Messreihe.
+const NODE_CREDIT_REWARD := 10
 
 var battlefield: Battlefield
 var hud: Hud
@@ -111,6 +114,7 @@ func _start_run(weapon_id: StringName) -> void:
 func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	if victory:
 		RunState.battles_won += 1
+		RunState.add_credits(NODE_CREDIT_REWARD)  # Knotenbelohnung (Spec §2.8)
 	if victory and RunState.node_index >= RunState.NODES_PER_ZONE:
 		_show_end_overlay(true)
 		return
