@@ -1,5 +1,7 @@
 class_name Hud
 extends CanvasLayer
+## signal menu_pressed — M4c: MENÜ-Button (Maus-Trigger fürs Spielmenü).
+signal menu_pressed
 ## Geteilte HUD-Anordnung (Spec §3): Haupt-HUD mit Status, Schiff, Ausrüstung
 ## und Aktionen LINKS (Knoten, Tempo, Credits, Hülle/Schild, 4 Waffen-Slots,
 ## Kampf-Timer, Notfall-Warnung) — Stats-HUD RECHTS mit den 9 additiven Stats
@@ -124,6 +126,15 @@ func _build_main_panel() -> void:
 	_emergency_label.add_theme_font_size_override("font_size", 13)
 	_emergency_label.add_theme_color_override("font_color", RED)
 	box.add_child(_emergency_label)
+
+	box.add_child(_spacer(8))
+	## M4c: Maus-Trigger fürs Spielmenü (Esc bleibt optional erhalten).
+	var menu_button := Button.new()
+	menu_button.text = "MENÜ (Esc)"
+	menu_button.custom_minimum_size = Vector2(0, 36)
+	menu_button.add_theme_font_size_override("font_size", 14)
+	menu_button.pressed.connect(func(): menu_pressed.emit())
+	box.add_child(menu_button)
 
 
 func _build_stats_panel() -> void:

@@ -15,6 +15,7 @@ var battlefield: Battlefield
 var hud: Hud
 var player: PlayerShip = null
 var shipyard: Shipyard = null
+var game_menu: GameMenu = null
 var _overlay: CanvasLayer = null
 
 
@@ -29,7 +30,17 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.setup(battlefield, null)
-	_show_start_overlay()
+	hud.menu_pressed.connect(_toggle_menu)
+	game_menu = GameMenu.new()
+	game_menu.setup()  # setup() vor add_child() — strikt (Spec §5)
+	game_menu.controls_requested.connect(func(): ControlsView.open(self))
+	game_menu.to_start_requested.connect(_on_to_start)
+	game_menu.quit_requested.connect(func(): get_tree().quit())
+	add_child(game_menu)
+	# M4c: eigener Startbildschirm (Layer 40) statt Overlay — tooltip-fähig.
+	var start_screen := StartScreen.new()
+	start_screen.run_started.connect(_start_run)
+	add_child(start_screen)
 
 
 func _exit_tree() -> void:
@@ -50,6 +61,20 @@ func _input(event: InputEvent) -> void:
 				_set_speed(2.0)
 			KEY_4:
 				_set_speed(4.0)
+			KEY_ESCAPE:
+				_toggle_menu()
+
+
+func _toggle_menu() -> void:
+	## M4c: Menü-Toggle ohne taktische Pause — der Kampf läuft weiter.
+	if game_menu != null:
+		game_menu.toggle()
+
+
+func _on_to_start() -> void:
+	Engine.time_scale = 1.0
+	RunState.reset_run()
+	get_tree().reload_current_scene()
 
 
 func _set_speed(multiplier: float) -> void:
@@ -57,49 +82,8 @@ func _set_speed(multiplier: float) -> void:
 	Engine.time_scale = multiplier
 
 
-func _show_start_overlay() -> void:
-	_close_overlay()
-	_overlay = CanvasLayer.new()
-	_overlay.layer = 30
-	add_child(_overlay)
-	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.03, 0.94)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.add_child(center)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-	var title := Label.new()
-	title.text = "ION SABER"
-	title.add_theme_font_size_override("font_size", 54)
-	title.add_theme_color_override("font_color", BRASS)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	var subtitle := Label.new()
-	subtitle.text = "Wähle deine Startwaffe (Tier I, 1 Chip-Sockel)"
-	subtitle.add_theme_font_size_override("font_size", 16)
-	subtitle.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(subtitle)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	box.add_child(grid)
-	for weapon in WeaponsDB.get_all():
-		var button := Button.new()
-		button.text = "%s\n%d Schaden · %.2f/s" % [weapon.display_name, int(weapon.base_damage), weapon.shots_per_second]
-		button.custom_minimum_size = Vector2(290, 62)
-		button.add_theme_font_size_override("font_size", 14)
-		var weapon_id: StringName = weapon.id
-		button.pressed.connect(func(): _start_run(weapon_id))
-		grid.add_child(button)
-
-
 func _start_run(weapon_id: StringName) -> void:
+	RunState.reset_run()  # Sauberer RunState vor jedem Run (Spec §1.1)
 	RunState.start_run()
 	player = PlayerShip.new()
 	player.setup(battlefield, Battlefield.PLAYER_POS)

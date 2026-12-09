@@ -1,0 +1,87 @@
+class_name GameMenu
+extends CanvasLayer
+## Spielmenü (Spec §3): jederzeit per Esc oder per Mausklick (HUD-Button)
+## erreichbar. Zeigt Steuerung/Tastenbelegung, Rückkehr zum Startbildschirm
+## und Beenden — OHNE taktische Pause: der Echtzeit-Kampfloop läuft weiter,
+## keine get_tree().paused-Nutzung, Tooltips (Layer 50) bleiben aktiv.
+
+signal controls_requested
+signal to_start_requested
+signal quit_requested
+
+const BRASS := Color(0.72, 0.63, 0.36)
+const ION := Color(0.62, 0.85, 0.69)
+
+var _root: Control
+
+
+func setup() -> void:
+	## setup() vor add_child() — strikt (Spec §5).
+	layer = 42
+	visible = false
+
+
+func _ready() -> void:
+	_root = Control.new()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.02, 0.8)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Bewusst NICHT blockierend für die Maus im Kampffeld? Doch — Klicks auf
+	# das Menü sollen nicht durchsickern; dim friert Maus-Events ein.
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(center)
+
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.06, 0.98)
+	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.9)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(22)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+
+	var title := Label.new()
+	title.text = "SPIELMENÜ"
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", BRASS)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+
+	var hint := Label.new()
+	hint.text = "Der Kampf läuft im Echtzeit-Loop weiter (keine taktische Pause)."
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", ION)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(hint)
+
+	_button(box, "Steuerung & Tastenbelegung", func(): controls_requested.emit())
+	_button(box, "Zum Startbildschirm", func(): _close(); to_start_requested.emit())
+	_button(box, "Spiel beenden", func(): quit_requested.emit())
+	_button(box, "Zurück (Esc)", func(): _close())
+
+
+func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(320, 42)
+	button.add_theme_font_size_override("font_size", 15)
+	button.pressed.connect(on_pressed)
+	parent.add_child(button)
+
+
+func toggle() -> void:
+	visible = not visible
+
+
+func _close() -> void:
+	visible = false
