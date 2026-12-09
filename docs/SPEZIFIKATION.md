@@ -171,8 +171,14 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Kampfdaten (Dauer, Sieg/Niederlage, Kills, Notfall-Trigger), Dauern,
   Endstand, AutoPilot-Diagnosen und `reset_run()`-Leak-Audit; Log-Hygiene:
   Datei wird beim Einschalten des Bots frisch angelegt
-- Balancing-Stand (alles TODO(balancing)): Hülle 200, Schildregen 4,0/s, Hüllenregen 0
-  (nur Werft/Items), Gegner-Schaden-Rampe 0,24 → 0,48 über 10 Knoten
+- Balancing-Stand nach Messreihe 1 (100 Bot-Runs, alles TODO(balancing)):
+  Hülle 200, Schildregen 4,0/s, Hüllenregen 0 (nur Werft/Items);
+  Gegner-Schaden-Rampe 0,30 → 0,48 (Anfang leicht angehoben, Ende gleich);
+  Overlord-DPS −20 % (11,2 statt 14); Item-Preise global −15 %;
+  Auto-Merge-Käufe −40 % Preis (Merge-Anreiz, Tier-Progression erlebbar)
+- Messreihe-1-Befunde: Sieg-Raten TEMPO-KAUF/SPAR 91 % vs. SUSTAIN 30 %;
+  Hüllenverlust konzentriert auf Knoten 8–10 (vorher 1–7 ≈ 0); Notfall-
+  Sicherung 0 Trigger in 100 Runs; Leak-Audit 100 % sauber; 0 Softlocks
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).

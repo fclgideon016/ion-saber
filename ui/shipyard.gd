@@ -11,6 +11,10 @@ signal shipyard_done
 const CARD_COUNT := 4
 const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
 const REPAIR_HP_PER_CREDIT := 2.0   ## 1 Credit / 2 HP
+## TODO(balancing): Messreihe 1 (100 Bot-Runs) — nur 2× Tier 3 erreicht, SPAR
+## hortet ⌀ 208 Credits. Merge-Käufe −40 % als Anreiz, Tier-Progression
+## erlebbar zu machen.
+const MERGE_DISCOUNT := 0.6
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
 const PARCHMENT := Color(0.85, 0.87, 0.82)
@@ -106,6 +110,29 @@ func _price(base: int) -> int:
 	return int(round(float(base) * factor))
 
 
+## Waffen-Kartenpreis: wie _price, aber mit Merge-Rabatt, wenn der Kauf
+## garantiert zu einem Auto-Merge führt (TODO(balancing): Messreihe 1).
+func _weapon_card_price(weapon: WeaponData) -> int:
+	var tier: int = maxi(1, player.highest_tier_of(weapon.id))
+	var price := _price(weapon.price_for_tier(tier))
+	if _would_merge(weapon, tier):
+		price = int(round(float(price) * MERGE_DISCOUNT))
+	return price
+
+
+## Führt dieser Kauf zu einem Auto-Merge? Genau dann, wenn add_weapon nicht
+## ablegen kann: kein freier Slot, Kopie der Kauf-Stufe vorhanden, Tier < Max.
+func _would_merge(weapon: WeaponData, tier: int) -> bool:
+	if tier < 1 or tier >= WeaponData.MAX_TIER:
+		return false
+	if player.highest_tier_of(weapon.id) != tier:
+		return false
+	for info in player.get_slot_info():
+		if int(info["tier"]) == 0:
+			return false
+	return true
+
+
 func _build_offers() -> void:
 	_bot_cards.clear()
 	for child in _cards_row.get_children():
@@ -165,11 +192,14 @@ func _make_card(offer: Dictionary) -> PanelContainer:
 		## Angebot zeigt die höchste besessene Tierstufe (Kauf = Kopie dieser
 		## Stufe; freier Slot -> ablegen, voller Slot + Kopie -> Auto-Merge).
 		var tier: int = maxi(1, player.highest_tier_of(weapon.id))
-		var price := _price(weapon.price_for_tier(tier))
+		var price := _weapon_card_price(weapon)
 		_bot_cards.append({"kind": &"weapon", "id": weapon.id, "data": weapon, "price": price, "button": buy})
 		title.text = "%s — Tier %d" % [weapon.display_name, tier]
 		price_label.text = "Preis: %d Credits" % price
-		info.text = "Kauf legt eine Kopie ab oder merged automatisch (Slots voll)."
+		if _would_merge(weapon, tier):
+			info.text = "AUTO-MERGE-Angebot (−40 %% Preis): Kauf merged sofort zu Tier %d." % (tier + 1)
+		else:
+			info.text = "Kauf legt eine Kopie ab oder merged automatisch (Slots voll)."
 		Tooltip.instance.attach(panel, weapon.display_name, Tooltip.weapon_lines(weapon, tier))
 		buy.text = "Kaufen (%d)" % price
 		buy.pressed.connect(func(): _buy_weapon(offer, price, tier, status, buy, price_label))
@@ -188,6 +218,11 @@ func _make_card(offer: Dictionary) -> PanelContainer:
 
 func _buy_weapon(offer: Dictionary, price: int, tier: int, status: Label, buy: Button, price_label: Label) -> void:
 	var weapon: WeaponData = offer["data"]
+	## Preis beim Klick neu berechnen: frühere Käufe in diesem Werft-Besuch
+	## können aus einem Normal-Kauf einen Auto-Merge (Rabatt) gemacht haben.
+	price = _weapon_card_price(weapon)
+	price_label.text = "Preis: %d Credits" % price
+	buy.text = "Kaufen (%d)" % price
 	if RunState.credits < price:
 		status.text = "Nicht genug Credits."
 		status.add_theme_color_override("font_color", DANGER)

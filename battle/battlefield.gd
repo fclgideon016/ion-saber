@@ -19,8 +19,10 @@ const ENEMY_SLOTS: Array[Vector2] = [
 ## M4b: Gegner deutlich präsenter im Pixel-Raster, gestaffelt per Slot-Tiefe.
 const ENEMY_BASE_SCALE := 2.6
 ## Zonen-Rampe für den Gegner-Schaden (M4b, TODO(balancing)): Spec-Basisprofile
-## gelten als Obergrenze; Knoten 1 startet sanft bei 24 %, linear bis 48 %.
-const ENEMY_DAMAGE_START := 0.24
+## gelten als Obergrenze; Knoten 1 startet sanft, linear bis zum Endwert.
+## Messreihe 1 (100 Bot-Runs): Knoten 1–7 ≈ 0 Hüllenverlust (Klippe statt
+## Rampe) — Anfang leicht angehoben (24 % → 30 %), Ende unverändert.
+const ENEMY_DAMAGE_START := 0.30
 const ENEMY_DAMAGE_END := 0.48
 const EMERGENCY_TIME := 90.0
 const EMERGENCY_STEP := 15.0

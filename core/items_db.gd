@@ -5,6 +5,11 @@ extends RefCounted
 
 static var _items: Array[ItemData] = []
 
+## TODO(balancing): Messreihe 1 (100 Bot-Runs) — Items relativ zu Waffen zu
+## teuer (Sustain-Sieg-Rate 30 % vs. 91 % bei Waffen-Builds). Globale
+## Preis-Senkung −15 % statt Einzelpreise anzupassen (nächste Stellschraube).
+const PRICE_FACTOR := 0.85
+
 
 static func get_all() -> Array[ItemData]:
 	if _items.is_empty():
@@ -73,7 +78,7 @@ static func _make(
 	var item := ItemData.new()
 	item.id = id
 	item.display_name = display_name
-	item.price = price
+	item.price = int(round(float(price) * PRICE_FACTOR))
 	item.description = description
 	item.modifiers.assign(modifiers)
 	item.effect_id = effect_id

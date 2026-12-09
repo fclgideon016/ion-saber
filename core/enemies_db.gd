@@ -107,7 +107,10 @@ static func _build() -> void:
 		_make(&"korsaren_fregatte", "Korsaren-Fregatte", 48.0, 15.0, 9.0, 1.6, &"fan", 3, 8),
 		_make(&"schild_korvette", "Schild-Korvette", 40.0, 35.0, 6.0, 2.0, &"single", 1, 9),
 		_make(&"artillerie_kreuzer", "Artillerie-Kreuzer", 65.0, 10.0, 16.0, 2.8, &"single", 1, 12),
-		_make(&"overlord_kreuzer", "Overlord-Kreuzer", 180.0, 50.0, 14.0, 2.2, &"boss_salvo", 12, 60, true),
+		## TODO(balancing): Messreihe 1 — Overlord gewinnt das End-1v1 oft
+		## (Niederlagen mit 42/43 Kills: alle Begleiter tot, Boss überlebt).
+		## Boss-DPS −20 % (Schaden 14 → 11,2), Endgegner-Check bleibt.
+		_make(&"overlord_kreuzer", "Overlord-Kreuzer", 180.0, 50.0, 11.2, 2.2, &"boss_salvo", 12, 60, true),
 	]
 
 
