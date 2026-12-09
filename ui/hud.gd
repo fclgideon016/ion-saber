@@ -117,6 +117,10 @@ func _build_main_panel() -> void:
 		name_label.text = "— leer —"
 		name_label.add_theme_font_size_override("font_size", 12)
 		name_label.add_theme_color_override("font_color", ION)
+		# Lange Namen ("Schwerer Rail-Beschleuniger") sauber mit ... kürzen,
+		# statt über den Kachelrand hinaus zu laufen.
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.clip_text = true
 		tile_box.add_child(name_label)
 		var bar_bg := ColorRect.new()
 		bar_bg.color = Color(0.05, 0.07, 0.05)
@@ -175,6 +179,8 @@ func _build_stats_panel() -> void:
 		var name_label := Label.new()
 		name_label.text = String(StatType.LABELS[stat])
 		name_label.add_theme_font_size_override("font_size", 12)
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.clip_text = true
 		name_label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
