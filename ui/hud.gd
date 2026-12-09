@@ -1,0 +1,173 @@
+class_name Hud
+extends CanvasLayer
+## Seitliches code-erzeugtes HUD (Spec §3): Knoten, Tempo, Credits, Hülle/Schild,
+## vier Waffen-Slots mit Abklingzeit-Füllstand, Kampf-Timer und Notfall-Warnung.
+
+const BRASS := Color(0.72, 0.63, 0.36)
+const ION := Color(0.62, 0.85, 0.69)
+const PANEL_BG := Color(0.06, 0.08, 0.06, 0.92)
+const RED := Color(0.78, 0.36, 0.25)
+
+var battlefield: Battlefield
+var player: PlayerShip
+
+var _node_label: Label
+var _speed_label: Label
+var _credits_label: Label
+var _hull_fill: ColorRect
+var _shield_fill: ColorRect
+var _timer_label: Label
+var _emergency_label: Label
+var _slot_labels: Array = []
+var _slot_fills: Array = []
+
+
+func _ready() -> void:
+	layer = 10
+	_build()
+
+
+func setup(p_battlefield: Battlefield, p_player: PlayerShip) -> void:
+	## Nur Referenzen zuweisen — das UI selbst wird genau einmal in _ready gebaut.
+	battlefield = p_battlefield
+	player = p_player
+
+
+func _build() -> void:
+	var panel := Panel.new()
+	panel.position = Vector2(1044, 20)
+	panel.size = Vector2(216, 680)
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_BG
+	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.7)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", style)
+	add_child(panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+
+	var title := Label.new()
+	title.text = "ION SABER"
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", BRASS)
+	box.add_child(title)
+
+	_node_label = _label(box, 15)
+	_speed_label = _label(box, 15)
+	_credits_label = _label(box, 15)
+
+	box.add_child(_spacer(6))
+	_label_static(box, "HÜLLE", 12)
+	_hull_fill = _bar(box, Color(0.45, 0.62, 0.47))
+	_label_static(box, "SCHILD", 12)
+	_shield_fill = _bar(box, Color(0.44, 0.65, 0.78))
+
+	box.add_child(_spacer(6))
+	_label_static(box, "WAFFEN", 12)
+	for i in PlayerShip.MAX_SLOTS:
+		var tile := PanelContainer.new()
+		var tile_style := StyleBoxFlat.new()
+		tile_style.bg_color = Color(0.09, 0.12, 0.09)
+		tile_style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.4)
+		tile_style.set_border_width_all(1)
+		tile_style.set_content_margin_all(6)
+		tile.add_theme_stylebox_override("panel", tile_style)
+		var tile_box := VBoxContainer.new()
+		tile_box.add_theme_constant_override("separation", 3)
+		tile.add_child(tile_box)
+		var name_label := Label.new()
+		name_label.text = "— leer —"
+		name_label.add_theme_font_size_override("font_size", 12)
+		name_label.add_theme_color_override("font_color", ION)
+		tile_box.add_child(name_label)
+		var bar_bg := ColorRect.new()
+		bar_bg.color = Color(0.05, 0.07, 0.05)
+		bar_bg.custom_minimum_size = Vector2(0, 5)
+		tile_box.add_child(bar_bg)
+		var fill := ColorRect.new()
+		fill.color = BRASS
+		fill.size = Vector2(0, 5)
+		bar_bg.add_child(fill)
+		box.add_child(tile)
+		_slot_labels.append(name_label)
+		_slot_fills.append(fill)
+
+	box.add_child(_spacer(6))
+	_timer_label = _label(box, 15)
+	_emergency_label = Label.new()
+	_emergency_label.text = ""
+	_emergency_label.add_theme_font_size_override("font_size", 13)
+	_emergency_label.add_theme_color_override("font_color", RED)
+	box.add_child(_emergency_label)
+
+
+func _label(parent: Control, size: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	parent.add_child(label)
+	return label
+
+
+func _label_static(parent: Control, text: String, size: int) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
+	parent.add_child(label)
+
+
+func _spacer(height: int) -> Control:
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, height)
+	return spacer
+
+
+func _bar(parent: Control, color: Color) -> ColorRect:
+	var bg := ColorRect.new()
+	bg.color = Color(0.05, 0.07, 0.05)
+	bg.custom_minimum_size = Vector2(0, 14)
+	parent.add_child(bg)
+	var fill := ColorRect.new()
+	fill.color = color
+	fill.size = Vector2(0, 14)
+	bg.add_child(fill)
+	return fill
+
+
+func _process(_delta: float) -> void:
+	if battlefield == null:
+		return
+	_node_label.text = "Knoten %d / %d" % [maxi(RunState.node_index, 1), RunState.NODES_PER_ZONE]
+	_speed_label.text = "Tempo: %dx" % int(RunState.speed)
+	_credits_label.text = "Credits: %d" % RunState.credits
+	if player != null:
+		_hull_fill.size.x = 188.0 * clampf(player.hull / maxf(player.max_hull, 1.0), 0.0, 1.0)
+		_shield_fill.size.x = 188.0 * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
+		var infos := player.get_slot_info()
+		for i in _slot_labels.size():
+			var info: Dictionary = infos[i]
+			var label: Label = _slot_labels[i]
+			var fill: ColorRect = _slot_fills[i]
+			if info["tier"] == 0:
+				label.text = "— leer —"
+				label.add_theme_color_override("font_color", Color(0.5, 0.52, 0.48))
+				fill.size.x = 0.0
+			else:
+				label.text = "%s T%d" % [info["name"], info["tier"]]
+				label.add_theme_color_override("font_color", ION)
+				fill.size.x = 190.0 * float(info["frac"])
+	if battlefield.battle_active:
+		_timer_label.text = "Kampf: %.0f s" % battlefield.battle_time
+	elif RunState.node_index > RunState.NODES_PER_ZONE:
+		_timer_label.text = "Zone gesichert"
+	else:
+		_timer_label.text = "Bereit"
+	if battlefield.emergency_active:
+		_emergency_label.text = "NOTFALL-SCHADEN +%d%%" % int((battlefield.emergency_mult - 1.0) * 100.0)
+		_emergency_label.visible = fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.6
+	else:
+		_emergency_label.visible = false

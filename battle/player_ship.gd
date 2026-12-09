@@ -1,0 +1,225 @@
+class_name PlayerShip
+extends Sprite2D
+## Statischer Spielerkreuzer (Spec §1.1): links unten, 4 Waffenslots, Waffen feuern
+## automatisch (Spec §2.3), Schaden trifft Schild vor Hülle (Spec §2.1), Reflektor
+## wirft einen Anteil des erlittenen Schadens zurück (Spec §2.8).
+
+signal defeated
+
+const MAX_SLOTS := 4
+
+var battlefield: Battlefield
+var hull: float
+var max_hull: float
+var shield: float
+var max_shield: float
+var dead := false
+var _slots: Array = []  ## MAX_SLOTS Einträge aus WeaponRuntime (oder null)
+var _flash_time: float = 0.0
+var _stutter: Vector2 = Vector2.ZERO
+
+
+class WeaponRuntime:
+	## Laufzustand eines Waffenslots: Tier, Abklingzeit und Mechanik-Gedächtnis.
+	var data: WeaponData
+	var tier := 1
+	var cooldown_left := 0.0
+	var shot_counter := 0
+	## Impuls-Repeater: Rhythmus-Salve erhöht das Waffentempo bis Kampfende.
+	var tempo_bonus := 0.0
+	## Phasen-Lanze: Fokus-Eskalation auf dasselbe Ziel.
+	var focus_stacks := 0
+	var focus_target: EnemyShip = null
+
+
+func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
+	## setup() vor add_child() — strikt (Spec §5).
+	battlefield = p_battlefield
+	position = pos.round()
+	max_hull = RunState.get_stat(StatType.Type.HULL)
+	hull = max_hull
+	max_shield = RunState.get_stat(StatType.Type.SHIELD)
+	shield = max_shield
+	texture = PixelArt.player_cruiser()
+	_slots = []
+	for i in MAX_SLOTS:
+		_slots.append(null)
+
+
+func _process(delta: float) -> void:
+	if dead:
+		return
+	if _flash_time > 0.0:
+		_flash_time -= delta
+		if _flash_time <= 0.0:
+			modulate = Color(1.0, 1.0, 1.0)
+			offset = Vector2.ZERO
+		else:
+			modulate = Color(1.8, 1.5, 1.5)
+			offset = _stutter
+	# Regeneration läuft kontinuierlich (Spec §2.8).
+	hull = minf(hull + RunState.get_stat(StatType.Type.HULL_REGEN) * delta, max_hull)
+	shield = minf(shield + RunState.get_stat(StatType.Type.SHIELD_REGEN) * delta, max_shield)
+	if not battlefield.battle_active:
+		return
+	var attack_speed := RunState.get_stat(StatType.Type.ATTACK_SPEED) / 100.0
+	for rt in _slots:
+		if rt == null:
+			continue
+		rt.cooldown_left -= delta * attack_speed * (1.0 + rt.tempo_bonus / 100.0)
+		if rt.cooldown_left <= 0.0:
+			if _try_fire(rt):
+				rt.cooldown_left = rt.data.cooldown(rt.tier)
+
+
+func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
+	## Kauf-Regel (Spec §2.3): freier Slot -> ablegen; Slots voll + Kopie -> Auto-Merge;
+	## Slots voll ohne Kopie -> Slot-voll-Ablehnung.
+	for i in MAX_SLOTS:
+		if _slots[i] == null:
+			var rt := WeaponRuntime.new()
+			rt.data = weapon
+			rt.tier = tier
+			_slots[i] = rt
+			Events.weapon_acquired.emit(weapon.id, tier)
+			return {"ok": true, "merged": false, "slot": i}
+	if tier < WeaponData.MAX_TIER:
+		for rt in _slots:
+			if rt != null and rt.data.id == weapon.id and rt.tier == tier:
+				rt.tier += 1
+				Events.weapon_merged.emit(weapon.id, tier, rt.tier)
+				battlefield.add_trauma(0.12)
+				return {"ok": true, "merged": true, "tier": rt.tier}
+	Events.weapon_purchase_rejected.emit(weapon.id, &"slots_voll")
+	return {"ok": false, "reason": &"slots_voll"}
+
+
+func get_slot_info() -> Array:
+	var infos: Array = []
+	for rt in _slots:
+		if rt == null:
+			infos.append({"name": "— leer —", "tier": 0, "frac": 0.0})
+		else:
+			var frac: float = clampf(rt.cooldown_left / maxf(rt.data.cooldown(rt.tier), 0.01), 0.0, 1.0)
+			infos.append({"name": rt.data.display_name, "tier": rt.tier, "frac": frac})
+	return infos
+
+
+func add_shield(amount: float) -> void:
+	if dead:
+		return
+	shield = minf(shield + amount, max_shield)
+
+
+func take_hit(amount: float, source: EnemyShip = null) -> void:
+	if dead:
+		return
+	var remaining := amount
+	if shield > 0.0:
+		var absorbed := minf(shield, remaining)
+		shield -= absorbed
+		remaining -= absorbed
+		battlefield.vfx.shield_impact(global_position + Vector2(-6.0, 0.0))
+		if shield <= 0.0:
+			shield = 0.0
+			battlefield.vfx.shield_break(global_position)
+			battlefield.add_trauma(0.25)
+	if remaining > 0.0:
+		hull -= remaining
+		_flash_time = 0.08
+		_stutter = Vector2(2.0, 0.0) if randf() < 0.5 else Vector2(-2.0, 0.0)
+		battlefield.vfx.impact(global_position + Vector2(-4.0, 2.0), false)
+		if remaining >= 14.0:
+			battlefield.add_trauma(0.3)
+	Events.hull_changed.emit(hull, max_hull)
+	Events.shield_changed.emit(shield, max_shield)
+	# Reflektor: Anteil des erlittenen Schadens geht an den Angreifer (Spec §2.8).
+	var reflect_pct := RunState.get_stat(StatType.Type.REFLECTOR)
+	if source != null and not source.dead and reflect_pct > 0.0:
+		battlefield.hit_enemy(source, amount * reflect_pct / 100.0, {"no_crit": true})
+	if hull <= 0.0:
+		hull = 0.0
+		_die()
+
+
+func _die() -> void:
+	if dead:
+		return
+	dead = true
+	battlefield.vfx.kill_burst(global_position)
+	battlefield.add_trauma(0.7)
+	defeated.emit()
+
+
+func _try_fire(rt: WeaponRuntime) -> bool:
+	var target := battlefield.front_target()
+	if target == null:
+		return false
+	var muzzle := global_position + Vector2(-2.0, -9.0)
+	var dmg := rt.data.damage(rt.tier) * (RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
+	var opts: Dictionary = {}
+	rt.shot_counter += 1
+	match rt.data.mechanic_id:
+		&"rhythm_salvo":
+			# Jeder 4. Schuss: Doppelsalve (2x 80 %), +3 % Waffentempo bis max. +30 %.
+			if rt.shot_counter % int(rt.data.mechanic_params.get("every_n", 4)) == 0:
+				opts["mult"] = float(rt.data.mechanic_params.get("salvo_mult", 0.8))
+				rt.tempo_bonus = minf(rt.tempo_bonus + float(rt.data.mechanic_params.get("tempo_per_proc", 3.0)), float(rt.data.mechanic_params.get("tempo_max", 30.0)))
+				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+				battlefield.spawn_player_shot(rt, muzzle + Vector2(0.0, 7.0), target, dmg, opts)
+			else:
+				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+		&"chain_jump":
+			opts["chain_left"] = int(rt.data.mechanic_params.get("max_jumps", 2))
+			opts["chain_mult"] = float(rt.data.mechanic_params.get("jump_mult", 0.65))
+			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+		&"armor_piercing":
+			opts["shield_bonus_pct"] = float(rt.data.mechanic_params.get("shield_bonus_pct", 40.0))
+			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+		&"splitter_focus":
+			# 4 Mikro-Projektile auf zufällige Ziele; >= 3 auf demselben Ziel -> Detonation.
+			var volley := battlefield.next_volley_id()
+			opts["volley_id"] = volley
+			opts["detonation_min_hits"] = int(rt.data.mechanic_params.get("detonation_min_hits", 3))
+			opts["detonation_damage"] = float(rt.data.mechanic_params.get("detonation_damage", 10.0))
+			for i in int(rt.data.mechanic_params.get("projectiles", 4)):
+				var t := battlefield.random_target()
+				if t == null:
+					break
+				battlefield.spawn_player_shot(rt, muzzle, t, dmg, opts)
+		&"focus_escalation":
+			# Fokus-Eskalation: +20 % pro Stapel (max. +100 %), bei Zielwechsel Halbierung.
+			var mult := 1.0 + (float(rt.data.mechanic_params.get("stack_bonus", 20.0)) / 100.0) * float(rt.focus_stacks)
+			battlefield.fire_beam(rt, muzzle, target, dmg * mult, opts)
+			if rt.focus_target == target:
+				rt.focus_stacks = mini(rt.focus_stacks + 1, int(rt.data.mechanic_params.get("max_stacks", 5)))
+			else:
+				rt.focus_stacks = int(ceilf(rt.focus_stacks * float(rt.data.mechanic_params.get("keep_on_switch", 0.5))))
+			rt.focus_target = target
+		&"siphon":
+			opts["siphon"] = true
+			opts["siphon_bonus"] = float(rt.data.mechanic_params.get("overflow_bonus_damage", 6.0))
+			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+		&"impulse_cascade":
+			# Jeder 3. Schuss kürzt die laufende Abklingzeit der nächsten Waffe um 25 %
+			# (bei Solo-Waffe die eigene nächste Abklingzeit).
+			var next_rt := _next_runtime(rt)
+			if rt.shot_counter % int(rt.data.mechanic_params.get("every_n", 3)) == 0:
+				if next_rt != null:
+					next_rt.cooldown_left *= 1.0 - float(rt.data.mechanic_params.get("cooldown_cut_pct", 25.0)) / 100.0
+				else:
+					rt.cooldown_left *= 1.0 - float(rt.data.mechanic_params.get("cooldown_cut_pct", 25.0)) / 100.0
+			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+		_:
+			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+	battlefield.vfx.muzzle(muzzle, true)
+	return true
+
+
+func _next_runtime(rt: WeaponRuntime) -> WeaponRuntime:
+	var idx := _slots.find(rt)
+	for step in range(1, MAX_SLOTS):
+		var cand = _slots[(idx + step) % MAX_SLOTS]
+		if cand != null:
+			return cand
+	return null
