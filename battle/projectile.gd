@@ -38,8 +38,11 @@ func _process(delta: float) -> void:
 		_impact()
 		return
 	if not from_player:
+		# Hitbox-Fix: keine starre 16-px-Sphäre mehr, sondern die sichtbare
+		# Ellipse des (skalierten) Spielerschiffs — sonst fliegen Schüsse
+		# sichtbar durch Rumpf/Flächen oder treffen "aus dem Nichts".
 		var p := battlefield.player
-		if p != null and not p.dead and p.global_position.distance_to(global_position) < 16.0:
+		if p != null and not p.dead and p.contains_point(global_position):
 			_impact()
 
 

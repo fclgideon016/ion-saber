@@ -195,8 +195,9 @@ func spawn_player_shot(rt, muzzle: Vector2, target: EnemyShip, damage: float, op
 	proj.target = target
 	proj.weapon_runtime = rt
 	proj.battlefield = self
-	var dir := (target.global_position + Vector2(0.0, -6.0) - muzzle).normalized()
-	proj.setup(dir, 520.0, muzzle, muzzle.distance_to(target.global_position), PixelArt.projectile_texture(true))
+	var aim: Vector2 = target.global_position + Vector2(0.0, -6.0)
+	var dir := (aim - muzzle).normalized()
+	proj.setup(dir, 520.0, muzzle, muzzle.distance_to(aim), PixelArt.projectile_texture(true))
 	projectiles_node.add_child(proj)
 
 

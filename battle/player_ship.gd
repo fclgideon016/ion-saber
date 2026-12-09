@@ -40,6 +40,19 @@ class WeaponRuntime:
 	var focus_target: EnemyShip = null
 
 
+## Sichtbare Trefferzone (Spec §3, Hitbox-Fix): Ellipse passend zur skalierten
+## Schiffstextur (36x22 x PLAYER_SCALE = 108x66 px), 8 px eingezogen, damit
+## ganz äußere Flügel-Pixel nicht zählen. Ersetzt den alten 16-px-Radius.
+func contains_point(p: Vector2) -> bool:
+	if texture == null:
+		return false
+	var half := texture.get_size() * 0.5 * PLAYER_SCALE - Vector2(8.0, 8.0)
+	if half.x <= 0.0 or half.y <= 0.0:
+		return false
+	var d := (p - global_position) / half
+	return d.length_squared() <= 1.0
+
+
 func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 	## setup() vor add_child() — strikt (Spec §5).
 	battlefield = p_battlefield
