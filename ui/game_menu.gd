@@ -8,6 +8,7 @@ extends CanvasLayer
 signal controls_requested
 signal to_start_requested
 signal quit_requested
+signal menu_toggled(open: bool)  ## M4c-Feedback: Öffnen/Schließen pausiert zusätzlich.
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
@@ -81,7 +82,11 @@ func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> void:
 
 func toggle() -> void:
 	visible = not visible
+	menu_toggled.emit(visible)
 
 
 func _close() -> void:
+	if not visible:
+		return
 	visible = false
+	menu_toggled.emit(false)

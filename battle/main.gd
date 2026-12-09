@@ -16,6 +16,7 @@ var hud: Hud
 var player: PlayerShip = null
 var shipyard: Shipyard = null
 var game_menu: GameMenu = null
+var start_screen: StartScreen = null
 var _overlay: CanvasLayer = null
 
 
@@ -31,14 +32,19 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(battlefield, null)
 	hud.menu_pressed.connect(_toggle_menu)
+	## Kampf-UI/Kampffeld erst nach Run-Start zeigen (M4c-Fix: nichts vom
+	## Gefecht auf dem Startbildschirm sichtbar).
+	battlefield.visible = false
+	hud.visible = false
 	game_menu = GameMenu.new()
 	game_menu.setup()  # setup() vor add_child() — strikt (Spec §5)
 	game_menu.controls_requested.connect(func(): ControlsView.open(self))
 	game_menu.to_start_requested.connect(_on_to_start)
 	game_menu.quit_requested.connect(func(): get_tree().quit())
+	game_menu.menu_toggled.connect(_on_menu_toggled)
 	add_child(game_menu)
 	# M4c: eigener Startbildschirm (Layer 40) statt Overlay — tooltip-fähig.
-	var start_screen := StartScreen.new()
+	start_screen = StartScreen.new()
 	start_screen.run_started.connect(_start_run)
 	add_child(start_screen)
 
@@ -66,9 +72,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _toggle_menu() -> void:
-	## M4c: Menü-Toggle ohne taktische Pause — der Kampf läuft weiter.
+	## M4c-Feedback: Esc/MENÜ pausiert zusätzlich (UI-Pause über time_scale = 0
+	## statt get_tree().paused — delta-basierte Systeme stehen still, die UI
+	## bleibt bedienbar). Beim Schließen läuft der Kampf im gewählten Tempo weiter.
 	if game_menu != null:
 		game_menu.toggle()
+
+
+func _on_menu_toggled(open: bool) -> void:
+	Engine.time_scale = 0.0 if open else RunState.speed
 
 
 func _on_to_start() -> void:
@@ -85,6 +97,12 @@ func _set_speed(multiplier: float) -> void:
 func _start_run(weapon_id: StringName) -> void:
 	RunState.reset_run()  # Sauberer RunState vor jedem Run (Spec §1.1)
 	RunState.start_run()
+	## M4c-Fix: Startbildschirm (inkl. offener Steuerungs-Ansicht) schließen und
+	## Kampf-UI/Kampffeld erst jetzt einblenden.
+	if start_screen != null:
+		start_screen.close()
+	battlefield.visible = true
+	hud.visible = true
 	player = PlayerShip.new()
 	player.setup(battlefield, Battlefield.PLAYER_POS)
 	player.add_weapon(WeaponsDB.get_by_id(weapon_id), 1)

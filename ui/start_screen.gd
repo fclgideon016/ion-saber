@@ -131,6 +131,15 @@ func _build_weapon_view() -> Control:
 	return root
 
 
+## Schließt den Startbildschirm nach Run-Start (inkl. evtl. offener
+## Steuerungs-Ansicht als Kind) — sonst bliebe die Auswahl das Bild verdecken.
+func close() -> void:
+	for child in get_children():
+		if child is ControlsView:
+			child.queue_free()
+	visible = false
+
+
 func _show_weapons() -> void:
 	_menu_root.visible = false
 	_weapon_root.visible = true
