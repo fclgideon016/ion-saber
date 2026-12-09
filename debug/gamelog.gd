@@ -75,7 +75,7 @@ func _process(_delta: float) -> void:
 		_shipyard_open_msec = Time.get_ticks_msec()
 		var ship_rec := {"before": _snapshot(), "actions": [], "after": null}
 		_open_shipyard_rec = ship_rec
-		if _current_node_rec != null:
+		if not _current_node_rec.is_empty():
 			_current_node_rec["shipyard"] = ship_rec
 		if sy != null and not sy.shipyard_done.is_connected(_on_shipyard_done):
 			sy.shipyard_done.connect(_on_shipyard_done)
@@ -84,10 +84,10 @@ func _process(_delta: float) -> void:
 ## Werft geschlossen: Abschluss-Snapshot + Dauer (Referenz hält den Datensatz).
 func _on_shipyard_done() -> void:
 	_shipyard_open = false
-	if _open_shipyard_rec != null:
+	if not _open_shipyard_rec.is_empty():
 		_open_shipyard_rec["after"] = _snapshot()
 		_open_shipyard_rec["duration_s"] = snappedf((Time.get_ticks_msec() - _shipyard_open_msec) / 1000.0, 0.01)
-		_open_shipyard_rec = null
+		_open_shipyard_rec = {}
 
 
 func _on_run_started() -> void:
@@ -117,13 +117,13 @@ func _on_run_started() -> void:
 
 func _on_node_entered(node_index: int) -> void:
 	## Snapshot NACH dem Knotenwechsel (Spec §5) — im Folgeknoten-Rec vermerkt.
-	if _current_node_rec != null:
+	if not _current_node_rec.is_empty():
 		_current_node_rec["entered_next_t_s"] = snappedf(_run_elapsed_s(), 0.01)
 
 
 func _on_node_completed(node_index: int) -> void:
 	## Snapshot UNMITTELBAR VOR dem Knotenwechsel (Spec §5).
-	if _current_node_rec != null and int(_current_node_rec.get("node", -1)) == node_index:
+	if not _current_node_rec.is_empty() and int(_current_node_rec.get("node", -1)) == node_index:
 		_current_node_rec["after"] = _snapshot()
 
 
@@ -137,7 +137,7 @@ func _on_battle_started(node_index: int) -> void:
 		"shipyard": null,
 		"after": null,
 	}
-	if _rec != null and not _rec.is_empty():
+	if not _rec.is_empty():
 		_rec["nodes"].append(_current_node_rec)
 	_battle_kills_start = RunState.kills
 	_emergency_in_battle = false
@@ -145,7 +145,7 @@ func _on_battle_started(node_index: int) -> void:
 
 
 func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
-	if _current_node_rec != null and int(_current_node_rec.get("node", -1)) == node_index:
+	if not _current_node_rec.is_empty() and int(_current_node_rec.get("node", -1)) == node_index:
 		_current_node_rec["battle"] = {
 			"victory": victory,
 			"duration_s": snappedf(duration, 0.01),
@@ -158,7 +158,7 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 func _on_weapon_acquired(weapon_id: StringName, tier: int) -> void:
 	var entry := {"id": String(weapon_id), "tier": tier}
 	_weapons.append(entry)
-	if _rec != null and not _rec.is_empty() and String(_rec["start_config"]["start_weapon"]).is_empty():
+	if not _rec.is_empty() and String(_rec["start_config"]["start_weapon"]).is_empty():
 		_rec["start_config"]["start_weapon"] = String(weapon_id)
 	_shipyard_action({"kind": "waffe_kauf", "id": String(weapon_id), "tier": tier})
 
@@ -181,13 +181,13 @@ func _on_item_acquired(item_id: StringName) -> void:
 
 ## Aktionen nur der Werft zuordnen, wenn sie gerade offen ist (Kaufpfad).
 func _shipyard_action(action: Dictionary) -> void:
-	if _open_shipyard_rec != null:
+	if not _open_shipyard_rec.is_empty():
 		action["t_s"] = snappedf(_run_elapsed_s(), 0.01)
 		_open_shipyard_rec["actions"].append(action)
 
 
 func _on_run_ended(victory: bool) -> void:
-	if _rec == null or _rec.is_empty():
+	if _rec.is_empty():
 		return
 	var battle_s := 0.0
 	var shipyard_s := 0.0
