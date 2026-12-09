@@ -8,7 +8,9 @@ var from_player := true
 var damage := 0.0
 ## Gedachtes Ziel beim Abschuss; kann bis zum Aufprall sterben -> Fizzle.
 var target: Node2D = null
-var source: EnemyShip = null
+## Bewusst untypisiert: der Schütze kann sterben/freigegeben werden, bevor
+## das Projektil einschlägt — ein Typ-Check darf dann nicht aufschlagen.
+var source = null
 ## Mechanik-Optionen (shield_bonus_pct, siphon, chain_left, volley_id, ...).
 var opts: Dictionary = {}
 var weapon_runtime = null  ## PlayerShip.WeaponRuntime — Rail-Beschleuniger-Rückkanal

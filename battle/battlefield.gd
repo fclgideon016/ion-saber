@@ -214,8 +214,9 @@ func on_projectile_impact(proj: Projectile) -> void:
 	else:
 		if player != null and not player.dead:
 			# Quelle kann zerstört und freigegeben sein, bevor ihr Projektil
-			# den Aufprallpunkt erreicht — dann ohne Reflektor-Kanäle treffen.
-			var src: EnemyShip = proj.source
+			# den Aufprallpunkt erreicht — bewusst untypisiert, damit der
+			# Typ-Check kein freed-Objekt mehr explodieren lässt.
+			var src = proj.source
 			if src != null and not is_instance_valid(src):
 				src = null
 			player.take_hit(proj.damage, src)

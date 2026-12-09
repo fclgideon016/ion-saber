@@ -111,7 +111,9 @@ func add_shield(amount: float) -> void:
 	shield = minf(shield + amount, max_shield)
 
 
-func take_hit(amount: float, source: EnemyShip = null) -> void:
+## source bewusst untypisiert (EnemyShip oder null/freed) — der Reflektor-
+## Kanal prüft selbst auf Validität, bevor er zurückschlägt.
+func take_hit(amount: float, source = null) -> void:
 	if dead:
 		return
 	var remaining := amount
@@ -135,7 +137,7 @@ func take_hit(amount: float, source: EnemyShip = null) -> void:
 	Events.shield_changed.emit(shield, max_shield)
 	# Reflektor: Anteil des erlittenen Schadens geht an den Angreifer (Spec §2.8).
 	var reflect_pct := RunState.get_stat(StatType.Type.REFLECTOR)
-	if source != null and not source.dead and reflect_pct > 0.0:
+	if source != null and is_instance_valid(source) and not source.dead and reflect_pct > 0.0:
 		battlefield.hit_enemy(source, amount * reflect_pct / 100.0, {"no_crit": true})
 	if hull <= 0.0:
 		hull = 0.0
