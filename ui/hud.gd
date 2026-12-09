@@ -8,8 +8,6 @@ signal menu_pressed
 ## Ausrüstung und Aktionen. Beide Panels 152 px breit.
 
 const PANEL_W := 152
-## Innenbreite der Panels (PANEL_W - 2x12 Rand) minus 4 px Luft für die Balken.
-const BAR_W := 124.0
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
@@ -136,7 +134,7 @@ func _build_main_panel() -> void:
 	_timer_label = _label(box, 15)
 	_emergency_label = Label.new()
 	_emergency_label.text = ""
-	_emergency_label.add_theme_font_size_override("font_size", 13)
+	_emergency_label.add_theme_font_size_override("font_size", 12)
 	_emergency_label.add_theme_color_override("font_color", RED)
 	box.add_child(_emergency_label)
 
@@ -322,8 +320,12 @@ func _process(_delta: float) -> void:
 	_speed_label.text = "Tempo: %dx" % int(RunState.speed)
 	_credits_label.text = "Credits: %d" % RunState.credits
 	if player != null:
-		_hull_fill.size.x = BAR_W * clampf(player.hull / maxf(player.max_hull, 1.0), 0.0, 1.0)
-		_shield_fill.size.x = BAR_W * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
+		# HUD-Geometrie-Fix: Füllbreite relativ zur tatsächlichen Balken-Breite
+		# (Balken-Hintergrund streckt sich containerabhängig — feste 124 px
+		# liefen über die schmaleren Waffen-Kacheln hinaus bzw. blieben zu kurz).
+		var bar_w: float = maxf(_hull_fill.get_parent().size.x, 1.0)
+		_hull_fill.size.x = bar_w * clampf(player.hull / maxf(player.max_hull, 1.0), 0.0, 1.0)
+		_shield_fill.size.x = bar_w * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
 		_hull_text.text = "%d / %d" % [int(round(player.hull)), int(round(player.max_hull))]
 		_shield_text.text = "%d / %d" % [int(round(player.shield)), int(round(player.max_shield))]
 		var infos := player.get_slot_info()
@@ -338,7 +340,7 @@ func _process(_delta: float) -> void:
 			else:
 				label.text = "%s T%d" % [info["name"], info["tier"]]
 				label.add_theme_color_override("font_color", ION)
-				fill.size.x = BAR_W * float(info["frac"])
+				fill.size.x = maxf(fill.get_parent().size.x, 1.0) * float(info["frac"])
 	if battlefield.battle_active:
 		_timer_label.text = "Kampf: %.0f s" % battlefield.battle_time
 	elif RunState.node_index > RunState.NODES_PER_ZONE:
@@ -346,7 +348,7 @@ func _process(_delta: float) -> void:
 	else:
 		_timer_label.text = "Bereit"
 	if battlefield.emergency_active:
-		_emergency_label.text = "NOTFALL-SCHADEN +%d%%" % int((battlefield.emergency_mult - 1.0) * 100.0)
+		_emergency_label.text = "NOTFALL +%d%%" % int((battlefield.emergency_mult - 1.0) * 100.0)
 		_emergency_label.visible = fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.6
 	else:
 		_emergency_label.visible = false

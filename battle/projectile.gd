@@ -32,18 +32,42 @@ func setup(dir: Vector2, speed: float, start: Vector2, dist: float, tex: ImageTe
 func _process(delta: float) -> void:
 	if _dead:
 		return
-	position += _velocity * delta
-	_life -= delta
-	if _life <= 0.0:
-		_impact()
-		return
-	if not from_player:
-		# Hitbox-Fix: keine starre 16-px-Sphäre mehr, sondern die sichtbare
-		# Ellipse des (skalierten) Spielerschiffs — sonst fliegen Schüsse
-		# sichtbar durch Rumpf/Flächen oder treffen "aus dem Nichts".
-		var p := battlefield.player
-		if p != null and not p.dead and p.contains_point(global_position):
+	## Sub-Stepping (Hitbox-Fix): Bei 2x/4x Tempo wandert ein Projektil bis zu
+	## ~35 px pro Frame — in 8-px-Teilschritten geprüft, damit keine Treffer
+	## durch Tunneling verloren gehen.
+	var steps := maxi(1, int(ceil(_velocity.length() * delta / 8.0)))
+	var step_delta := delta / float(steps)
+	for _i in steps:
+		position += _velocity * step_delta
+		_life -= step_delta
+		if _life <= 0.0:
 			_impact()
+			return
+		if from_player:
+			# Trefferprüfung gegen ALLE lebenden Gegner: Das Projektl trifft den
+			# ersten Gegner auf seiner Bahn (Ellipse passend zur Silhouette) —
+			# es fliegt nicht mehr sichtbar durch andere Schiffe hindurch.
+			var hit := _first_enemy_hit()
+			if hit != null:
+				target = hit
+				_impact()
+				return
+		else:
+			# Hitbox-Fix: sichtbare Ellipse des (skalierten) Spielerschiffs statt
+			# einer starren 16-px-Sphäre — keine Durchflüge durch Rumpf/Flächen.
+			var p := battlefield.player
+			if p != null and not p.dead and p.contains_point(global_position):
+				_impact()
+				return
+
+
+## Erster lebender Gegner, dessen Treffer-Ellipse die Projektilposition enthält.
+func _first_enemy_hit() -> EnemyShip:
+	for child in battlefield.enemies_node.get_children():
+		var enemy := child as EnemyShip
+		if enemy != null and not enemy.dead and enemy.contains_point(global_position):
+			return enemy
+	return null
 
 
 func _impact() -> void:

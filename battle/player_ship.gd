@@ -174,17 +174,19 @@ func add_shield(amount: float) -> void:
 
 ## source bewusst untypisiert (EnemyShip oder null/freed) — der Reflektor-
 ## Kanal prüft selbst auf Validität, bevor er zurückschlägt.
-func take_hit(amount: float, source = null) -> void:
+func take_hit(amount: float, source = null, hit_pos = null) -> void:
 	## Schaden zählt nur im aktiven Kampf — nach dem Sieg (Kampfende) treffen
 	## nachkommende Projektile nicht mehr (Fix: nachträgliche Tode/Hänger).
 	if dead or not battlefield.battle_active:
 		return
+	## VFX am tatsächlichen Einschlag (globale Koordinate), Fallback = Schiffszentrum.
+	var vfx_pos: Vector2 = hit_pos if hit_pos != null else global_position
 	var remaining := amount
 	if shield > 0.0:
 		var absorbed := minf(shield, remaining)
 		shield -= absorbed
 		remaining -= absorbed
-		battlefield.vfx.shield_impact(global_position + Vector2(-6.0, 0.0) * PLAYER_SCALE)
+		battlefield.vfx.shield_impact(vfx_pos)
 		if shield <= 0.0:
 			shield = 0.0
 			battlefield.vfx.shield_break(global_position)
@@ -193,7 +195,7 @@ func take_hit(amount: float, source = null) -> void:
 		hull -= remaining
 		_flash_time = 0.08
 		_stutter = Vector2(2.0, 0.0) if randf() < 0.5 else Vector2(-2.0, 0.0)
-		battlefield.vfx.impact(global_position + Vector2(-4.0, 2.0) * PLAYER_SCALE, false)
+		battlefield.vfx.impact(vfx_pos, false)
 		if remaining >= 14.0:
 			battlefield.add_trauma(0.3)
 	Events.hull_changed.emit(hull, max_hull)

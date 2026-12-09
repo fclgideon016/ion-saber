@@ -7,43 +7,50 @@ extends Node2D
 var flash_color := Color(0.62, 0.85, 0.69)
 var enemy_color := Color(0.75, 0.45, 0.3)
 
+## Koordinaten-Fix (4:3-Feld): Die Schicht hängt als Kind unter dem Battlefield
+## (Feld-Offset x=160 + Screenshake) — die API nimmt jetzt durchgehend GLOBALE
+## Koordinaten und rechnet intern in den lokalen Raum um. Vorher liefen alle
+## globalen Aufrufe 160 px nach rechts versetzt.
+func _local(pos: Vector2) -> Vector2:
+	return to_local(pos).round()
+
 
 func flash(pos: Vector2, size: float, color: Color, life: float) -> void:
-	add_child(Flash.new(pos.round(), size, color, life))
+	add_child(Flash.new(_local(pos), size, color, life))
 
 
 func muzzle(pos: Vector2, from_player: bool) -> void:
 	var color := flash_color if from_player else enemy_color
-	add_child(Flash.new(pos.round(), 4.0, color, 0.08))
+	add_child(Flash.new(_local(pos), 4.0, color, 0.08))
 
 
 func impact(pos: Vector2, from_player: bool) -> void:
 	var color := flash_color if from_player else enemy_color
-	add_child(Flash.new(pos.round(), 3.0, color, 0.1))
+	add_child(Flash.new(_local(pos), 3.0, color, 0.1))
 
 
 func shield_impact(pos: Vector2) -> void:
-	add_child(Flash.new(pos.round(), 6.0, Color(0.44, 0.65, 0.78), 0.12))
+	add_child(Flash.new(_local(pos), 6.0, Color(0.44, 0.65, 0.78), 0.12))
 
 
 func shield_break(pos: Vector2) -> void:
-	add_child(Ring.new(pos.round(), 18.0, Color(0.44, 0.65, 0.78), 0.22))
+	add_child(Ring.new(_local(pos), 18.0, Color(0.44, 0.65, 0.78), 0.22))
 
 
 func kill_burst(pos: Vector2) -> void:
-	var center := pos.round()
+	var center := _local(pos)
 	add_child(Ring.new(center, 26.0, Color(0.95, 0.8, 0.5), 0.25))
 	add_child(Flash.new(center, 7.0, Color(0.95, 0.85, 0.55), 0.14))
 	add_child(Shards.new(center, 8, enemy_color))
 
 
 func detonation(pos: Vector2) -> void:
-	add_child(Ring.new(pos.round(), 34.0, Color(0.95, 0.7, 0.4), 0.28))
-	add_child(Flash.new(pos.round(), 6.0, Color(0.95, 0.75, 0.45), 0.12))
+	add_child(Ring.new(_local(pos), 34.0, Color(0.95, 0.7, 0.4), 0.28))
+	add_child(Flash.new(_local(pos), 6.0, Color(0.95, 0.75, 0.45), 0.12))
 
 
 func beam(from: Vector2, to: Vector2, color: Color, jagged: bool = false) -> void:
-	add_child(BeamLine.new(from.round(), to.round(), color, jagged))
+	add_child(BeamLine.new(_local(from), _local(to), color, jagged))
 
 
 class Flash:

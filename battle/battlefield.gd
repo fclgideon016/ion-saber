@@ -245,7 +245,7 @@ func on_projectile_impact(proj: Projectile) -> void:
 				# Abklingzeit sofort um 50 % (Spec §2.3).
 				proj.weapon_runtime.cooldown_left *= 0.5
 		else:
-			vfx.impact(proj.position, true)
+			vfx.impact(proj.global_position, true)
 	else:
 		if player != null and not player.dead:
 			# Quelle kann zerstört und freigegeben sein, bevor ihr Projektil
@@ -254,9 +254,11 @@ func on_projectile_impact(proj: Projectile) -> void:
 			var src = proj.source
 			if src != null and not is_instance_valid(src):
 				src = null
-			player.take_hit(proj.damage, src)
+			# Tatsächliche Trefferposition durchreichen — VFX sitzt am
+			# Einschlag, nicht an einem festen Offset am Schiff.
+			player.take_hit(proj.damage, src, proj.global_position)
 		else:
-			vfx.impact(proj.position, false)
+			vfx.impact(proj.global_position, false)
 
 
 ## Zentraler Schadensfluss gegen Gegner: Schild vor Hülle (Spec §2.1), Krit pro
