@@ -1,0 +1,115 @@
+class_name Tooltip
+extends CanvasLayer
+## Pause-sichere Hover-Tooltips (Spec §3): Die UI pausiert nie (keine taktische
+## Pause), daher sind die Tooltips event-getrieben über mouse_entered/exited —
+## sie funktionieren damit über jedem Overlay. Für Nicht-Control-Objekte
+## (Gegner im Kampffeld) dient ein Probe-Callable mit Maus-Polling.
+
+static var instance: Tooltip = null
+
+## Liefert {"title": String, "lines": Array} oder null — für dynamische Hover-Proben.
+var probe: Callable = Callable()
+
+var _panel: PanelContainer
+var _title: Label
+var _body: RichTextLabel
+var _visible_frame := 0
+
+
+func _ready() -> void:
+	instance = self
+	layer = 50
+	_panel = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.07, 0.05, 0.96)
+	style.border_color = Color(0.72, 0.63, 0.36, 0.9)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(10)
+	_panel.add_theme_stylebox_override("panel", style)
+	_panel.visible = false
+	_panel.z_index = 100
+	add_child(_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	_panel.add_child(box)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 15)
+	_title.add_theme_color_override("font_color", Color(0.72, 0.63, 0.36))
+	box.add_child(_title)
+	_body = RichTextLabel.new()
+	_body.bbcode_enabled = true
+	_body.fit_content = true
+	_body.custom_minimum_size = Vector2(300, 0)
+	_body.scroll_active = false
+	box.add_child(_body)
+
+
+func _process(_delta: float) -> void:
+	if not _panel.visible:
+		return
+	# Folgt der Maus, geklemmt auf den Bildschirm.
+	var mouse := _panel.get_viewport().get_mouse_position()
+	var pos := mouse + Vector2(18, 18)
+	pos.x = minf(pos.x, 1280.0 - _panel.size.x - 8.0)
+	pos.y = minf(pos.y, 720.0 - _panel.size.y - 8.0)
+	_panel.position = pos
+	# Dynamische Probe (z. B. Gegner unter der Maus).
+	if probe.is_valid():
+		var result = probe.call(mouse)
+		if result is Dictionary:
+			show_tooltip(result["title"], result["lines"])
+		elif _visible_frame > 2:
+			hide_tooltip()
+	_visible_frame += 1
+
+
+func show_tooltip(title: String, lines: Array) -> void:
+	_visible_frame = 0
+	_panel.visible = true
+	_title.text = title
+	var bb := ""
+	for line in lines:
+		var text := String(line) if not (line is Dictionary) else String(line.get("text", ""))
+		var color: Color = line.get("color", Color(0.85, 0.87, 0.82)) if line is Dictionary else Color(0.85, 0.87, 0.82)
+		var hex := "%02x%02x%02x" % [int(color.r * 255.0), int(color.g * 255.0), int(color.b * 255.0)]
+		bb += "[color=#%s]%s[/color]\n" % [hex, text]
+	_body.text = bb
+
+
+func hide_tooltip() -> void:
+	_panel.visible = false
+
+
+## Verknüpft ein Control mit statischen Tooltip-Zeilen.
+func attach(control: Control, title: String, lines: Array) -> void:
+	control.mouse_entered.connect(func(): show_tooltip(title, lines))
+	control.mouse_exited.connect(func(): hide_tooltip())
+
+
+## Verknüpft ein Control mit einem Zeilen-Lieferanten (dynamische Inhalte,
+## z. B. Waffen-Slots, deren Tier sich durch Merges ändert).
+func attach_provider(control: Control, provider: Callable) -> void:
+	control.mouse_entered.connect(func():
+		var data = provider.call()
+		if data is Dictionary:
+			show_tooltip(data["title"], data["lines"]))
+	control.mouse_exited.connect(func(): hide_tooltip())
+
+
+## Zeilen-Helfer für Waffen-Tooltips (Spec §2.3).
+static func weapon_lines(weapon: WeaponData, tier: int) -> Array:
+	var lines: Array = [
+		{"text": "Tier %d · Schaden %.1f · %.2f/s" % [tier, weapon.damage(tier), 1.0 / weapon.cooldown(tier)], "color": Color(0.62, 0.85, 0.69)},
+		{"text": "Sockel: %d (leer — Chips folgen in Phase 2)" % weapon.socket_count(tier), "color": Color(0.6, 0.62, 0.58)},
+	]
+	if weapon.mechanic_text != "":
+		lines.append({"text": weapon.mechanic_text, "color": Color(0.85, 0.87, 0.82)})
+	lines.append({"text": "# TODO(tags): Synergien folgen in Phase 2", "color": Color(0.45, 0.48, 0.44)})
+	return lines
+
+
+## Zeilen-Helfer für Item-Tooltips (Spec §2.4).
+static func item_lines(item: ItemData) -> Array:
+	var lines: Array = [{"text": item.description, "color": Color(0.85, 0.87, 0.82)}]
+	lines.append({"text": "Max. %d Stapel" % item.max_stacks, "color": Color(0.6, 0.62, 0.58)})
+	return lines

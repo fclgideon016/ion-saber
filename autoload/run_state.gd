@@ -28,7 +28,11 @@ var kills := 0
 ## Stats
 var stats: Stats
 
-# TODO(phase-2): Chips inkl. Sockel-Belegung, Items, Artefakte — hier anlegen und in reset_run() leeren.
+## Ökonomie & Besitz (M4)
+var owned_items: Array[ItemData] = []
+var shipyard_visits := 0
+
+# TODO(phase-2): Chips inkl. Sockel-Belegung, Artefakte — hier anlegen und in reset_run() leeren.
 # TODO(phase-3): Schmiede-Nutzungen & Gebührenstufe, Knotenwahl-Verlauf, Zonen.
 
 
@@ -48,6 +52,8 @@ func reset_run() -> void:
 	battle_count = 0
 	battles_won = 0
 	kills = 0
+	owned_items = []
+	shipyard_visits = 0
 	stats = Stats.new()
 	Events.credits_changed.emit(credits)
 	Events.stats_changed.emit()
@@ -78,6 +84,34 @@ func spend_credits(amount: int) -> bool:
 		return false
 	add_credits(-amount)
 	return true
+
+
+## Item kaufen (Spec §2.4): Stapel-Limit pro Typ, Modifier direkt in die Stats.
+func add_item(item: ItemData) -> bool:
+	if item_stack_count(item.id) >= item.max_stacks:
+		return false
+	owned_items.append(item)
+	for mod in item.modifiers:
+		stats.add_modifier(mod)
+	Events.stats_changed.emit()
+	return true
+
+
+func item_stack_count(item_id: StringName) -> int:
+	var count := 0
+	for owned in owned_items:
+		if owned.id == item_id:
+			count += 1
+	return count
+
+
+## Summe aller Effekt-Stapel eines Effekts (z. B. &"credits_mult": 0.10 pro Stapel).
+func get_effect_total(effect_id: StringName) -> float:
+	var total := 0.0
+	for owned in owned_items:
+		if owned.effect_id == effect_id:
+			total += owned.effect_value
+	return total
 
 
 func get_stat(stat: StatType.Type) -> float:

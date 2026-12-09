@@ -26,6 +26,8 @@ const TIER_PRICE_MULT := [1.0, 1.8, 3.2, 5.6]
 ## Eigenes Mechanik-Profil (z. B. &"rhythm_salvo", &"chain_jump") — interpretiert vom Kampf.
 @export var mechanic_id: StringName = &""
 @export var mechanic_params: Dictionary = {}
+## Mechanik-Beschreibung im Spec-Wortlaut (§2.3) für Hover-Tooltips.
+@export var mechanic_text: String = ""
 ## Projektilmuster: &"single", &"fan", &"ring", &"random_targets", &"beam".
 @export var pattern: StringName = &"single"
 @export var projectiles: int = 1
