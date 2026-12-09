@@ -32,8 +32,16 @@ zwischen den Gefechten (Werft-Käufe, Merges, Reparatur).
   mit Live-Werten direkt im Kampffeld
 - Tempo-Stufen 1× / 2× / 4×, Screenshake (bei 2×/4× gedämpft), Pixel-VFX
 
-**Noch offen in Phase 1:** Simulations-Bot (F9, 4×) + JSONL-Gamelog (M6/M7) —
-`# TODO(m6)`-Hooks sind vorbereitet.
+- **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 3 Strategien à 3 Runs
+  (TEMPO-KAUF / SUSTAIN / SPAR), läuft über dieselben UI-Pfade wie ein
+  menschlicher Spieler, mit Watchdog gegen Hänger
+- **JSONL-Gamelog** (`user://playtest_log.jsonl`): eine Zeile pro Run mit
+  Startkonfiguration, Waffen/Items, `node_type`-Snapshots vor/nach
+  Knotenwechseln und Werft-Aktionen, Kampfdaten, Dauern, Diagnosen und
+  `reset_run()`-Leak-Audit; beim Einschalten des Bots wird das Log frisch
+  angelegt (Log-Hygiene)
+
+**Noch offen in Phase 1:** erste Bot-Messreihe (9 Runs) & Auswertung.
 
 Phase 2 (geplant): Chips & Sockel-Progression (1/2/2/3), 1-aus-3-Chip-Belohnung.
 Phase 3 (geplant): Artefakte, Ionenschmiede, Sternenkarte mit Knotenwahl.
@@ -49,7 +57,7 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 | 1 / 2 / 4 | Tempo 1× / 2× / 4× (optional) |
 | Esc | Spielmenü öffnen/schließen — pausiert zusätzlich, kein tree-pause |
 | F11 | Vollbild an/aus (Standard: Vollbild) |
-| F9 | Simulations-Bot an/aus (folgt mit M6) |
+| F9 | Simulations-Bot an/aus (auch im Spielmenü als BOT-Button) |
 
 ## Technik
 

@@ -28,3 +28,6 @@ signal shield_changed(shield: float, max_shield: float)
 signal weapon_acquired(weapon_id: StringName, tier: int)
 signal weapon_merged(weapon_id: StringName, from_tier: int, to_tier: int)
 signal weapon_purchase_rejected(weapon_id: StringName, reason: StringName)
+
+## Items (M7: Gamelog-Buchung)
+signal item_acquired(item_id: StringName)

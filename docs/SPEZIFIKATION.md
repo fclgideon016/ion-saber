@@ -148,7 +148,7 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 
 Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression · Gamepad.
 
-## 8. Implementierungsstand (Phase 1, Stand M4d)
+## 8. Implementierungsstand (Phase 1, Stand M6/M7)
 
 **Umgesetzt (Commits bis `M4d`):**
 - M1 Projektgerüst · M2 Datenbanken (7 Waffen, 5 Gegnertypen/6 Gruppen, 8 Items) ·
@@ -159,11 +159,23 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   (Esc pausiert zusätzlich per `time_scale`), Vollbild-Standard + F11
 - M4d Tooltips an HUD-Waffen-Kacheln, Stats-Zeilen, Knoten-Label und Gegner-Hover
   (Live-Werte über Probe-Callable)
+- M6 Simulations-Bot (`debug/autopilot.gd`): F9 oder MENÜ-Button, 4× Tempo,
+  3 Strategien à 3 Runs (TEMPO-KAUF / SUSTAIN / SPAR), idempotente
+  Zustandssteuerung über dieselben UI-Pfade wie ein menschlicher Spieler
+  (Startwaffen-Wahl, Werft-Käufe/Auto-Merge/SLOT VOLL/Voll-Reparatur/Weiter),
+  Watchdog gegen stille Kettenenden (Tempo-Korridor, verpasste Schritte,
+  Stuck-Erkennung), Diagnose-Array als M7-Hook
+- M7 JSONL-Gamelog (`debug/gamelog.gd`): `user://playtest_log.jsonl`, eine
+  JSON-Zeile pro Run mit Startkonfiguration, Waffen (inkl. Tier)/Items,
+  `node_type`-Snapshots vor/nach Knotenwechseln und Werft-Aktionen,
+  Kampfdaten (Dauer, Sieg/Niederlage, Kills, Notfall-Trigger), Dauern,
+  Endstand, AutoPilot-Diagnosen und `reset_run()`-Leak-Audit; Log-Hygiene:
+  Datei wird beim Einschalten des Bots frisch angelegt
 - Balancing-Stand (alles TODO(balancing)): Hülle 200, Schildregen 4,0/s, Hüllenregen 0
   (nur Werft/Items), Gegner-Schaden-Rampe 0,24 → 0,48 über 10 Knoten
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).
 
-**Offen in Phase 1:** M6 Simulations-Bot (F9, 4×, heuristische Werft-Strategie) und
-M7 JSONL-Gamelog mit `node_type`-Snapshots + Log-Hygiene; erste Messreihe & Auswertung.
+**Offen in Phase 1:** erste Bot-Messreihe (9 Runs) & gemeinsame Auswertung
+(Ökonomie, Softlocks, Balancing-Stellschrauben als TODO(balancing)).

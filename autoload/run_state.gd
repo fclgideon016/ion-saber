@@ -93,6 +93,7 @@ func add_item(item: ItemData) -> bool:
 	owned_items.append(item)
 	for mod in item.modifiers:
 		stats.add_modifier(mod)
+	Events.item_acquired.emit(item.id)  # M7: Gamelog-Buchung
 	Events.stats_changed.emit()
 	return true
 

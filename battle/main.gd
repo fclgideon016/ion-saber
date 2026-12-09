@@ -18,6 +18,7 @@ var shipyard: Shipyard = null
 var game_menu: GameMenu = null
 var start_screen: StartScreen = null
 var autopilot: AutoPilot = null
+var gamelog: GameLog = null
 var _overlay: CanvasLayer = null
 var _overlay_kind: StringName = &""          ## &"victory" / &"end" (M6 Bot)
 var _overlay_action: Callable = Callable()   ## Bot-Continue (M6): gleicher Pfad wie Klick
@@ -58,6 +59,10 @@ func _ready() -> void:
 	autopilot = AutoPilot.new()
 	autopilot.setup(self)  # setup() vor add_child() — strikt (Spec §5)
 	add_child(autopilot)
+	# M7: JSONL-Gamelog — node_type-Snapshots, Diagnosen, Leak-Audit pro Run.
+	gamelog = GameLog.new()
+	gamelog.setup(self)  # setup() vor add_child() — strikt (Spec §5)
+	add_child(gamelog)
 
 
 func _exit_tree() -> void:
@@ -180,6 +185,7 @@ func _start_run(weapon_id: StringName) -> void:
 func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	if victory:
 		RunState.battles_won += 1
+		Events.node_completed.emit(node_index)  # M7-Hook: Snapshot vor Knotenwechsel
 		RunState.add_credits(NODE_CREDIT_REWARD)  # Knotenbelohnung (Spec §2.8)
 	if victory and RunState.node_index >= RunState.NODES_PER_ZONE:
 		_show_end_overlay(true)
@@ -228,6 +234,7 @@ func _show_victory_overlay(node_index: int, duration: float) -> void:
 
 
 func _show_end_overlay(victory: bool) -> void:
+	Events.run_ended.emit(victory)  # M7-Hook: GameLog schreibt den Run
 	var minutes := int(RunState.run_time) / 60
 	var seconds := int(RunState.run_time) % 60
 	var lines: Array[String] = []
