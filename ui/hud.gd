@@ -24,6 +24,8 @@ var _speed_label: Label
 var _credits_label: Label
 var _hull_fill: ColorRect
 var _shield_fill: ColorRect
+var _hull_text: Label
+var _shield_text: Label
 var _timer_label: Label
 var _emergency_label: Label
 var _slot_labels: Array = []
@@ -95,9 +97,9 @@ func _build_main_panel() -> void:
 	_credits_label = _label(box, 15)
 
 	box.add_child(_spacer(6))
-	_label_static(box, "HÜLLE", 12)
+	_hull_text = _stat_header(box, "HÜLLE")
 	_hull_fill = _bar(box, Color(0.45, 0.62, 0.47))
-	_label_static(box, "SCHILD", 12)
+	_shield_text = _stat_header(box, "SCHILD")
 	_shield_fill = _bar(box, Color(0.44, 0.65, 0.78))
 
 	box.add_child(_spacer(6))
@@ -271,6 +273,22 @@ func _label(parent: Control, size: int) -> Label:
 	return label
 
 
+func _stat_header(parent: Control, text: String) -> Label:
+	## Zeilenkopf (HÜLLE/SCHILD) mit rechtsbündiger Live-Zahl "aktuell / max".
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	_label_static(row, text, 12)
+	var value := Label.new()
+	value.text = "—"
+	value.add_theme_font_size_override("font_size", 12)
+	value.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(value)
+	return value
+
+
 func _label_static(parent: Control, text: String, size: int) -> void:
 	var label := Label.new()
 	label.text = text
@@ -306,6 +324,8 @@ func _process(_delta: float) -> void:
 	if player != null:
 		_hull_fill.size.x = BAR_W * clampf(player.hull / maxf(player.max_hull, 1.0), 0.0, 1.0)
 		_shield_fill.size.x = BAR_W * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
+		_hull_text.text = "%d / %d" % [int(round(player.hull)), int(round(player.max_hull))]
+		_shield_text.text = "%d / %d" % [int(round(player.shield)), int(round(player.max_shield))]
 		var infos := player.get_slot_info()
 		for i in _slot_labels.size():
 			var info: Dictionary = infos[i]
