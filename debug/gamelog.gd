@@ -187,6 +187,14 @@ func _shipyard_action(action: Dictionary) -> void:
 
 
 func _on_run_ended(victory: bool) -> void:
+	## Deferred geschrieben: run_ended wird innerhalb der battle_ended-Signal-
+	## Kette emittiert (main → _show_end_overlay). Der Deferred-Aufruf stellt
+	## sicher, dass ALLE battle_ended-Handler zuerst durchgelaufen sind — sonst
+	## fehlte der entscheidende letzte Kampf (Boss-Sieg/Todes-Kampf) im Log.
+	call_deferred("_finalize_run", victory)
+
+
+func _finalize_run(victory: bool) -> void:
 	if _rec.is_empty():
 		return
 	var battle_s := 0.0
