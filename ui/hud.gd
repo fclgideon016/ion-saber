@@ -1,7 +1,9 @@
 class_name Hud
 extends CanvasLayer
-## Seitliches code-erzeugtes HUD (Spec §3): Knoten, Tempo, Credits, Hülle/Schild,
-## vier Waffen-Slots mit Abklingzeit-Füllstand, Kampf-Timer und Notfall-Warnung.
+## Geteilte HUD-Anordnung (Spec §3): Haupt-HUD mit Status, Schiff, Ausrüstung
+## und Aktionen LINKS (Knoten, Tempo, Credits, Hülle/Schild, 4 Waffen-Slots,
+## Kampf-Timer, Notfall-Warnung) — Stats-HUD RECHTS mit den 9 additiven Stats
+## in Live-Werten. Das zentrale Kampffeld bleibt frei.
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
@@ -20,6 +22,20 @@ var _timer_label: Label
 var _emergency_label: Label
 var _slot_labels: Array = []
 var _slot_fills: Array = []
+var _stat_labels: Array = []
+
+## Reihenfolge der 9 additiven Stats im rechten Stats-HUD (Spec §2.8).
+const STAT_ORDER: Array[StatType.Type] = [
+	StatType.Type.DAMAGE,
+	StatType.Type.CRIT_CHANCE,
+	StatType.Type.CRIT_DAMAGE,
+	StatType.Type.ATTACK_SPEED,
+	StatType.Type.HULL,
+	StatType.Type.SHIELD,
+	StatType.Type.SHIELD_REGEN,
+	StatType.Type.REFLECTOR,
+	StatType.Type.HULL_REGEN,
+]
 
 
 func _ready() -> void:
@@ -34,8 +50,14 @@ func setup(p_battlefield: Battlefield, p_player: PlayerShip) -> void:
 
 
 func _build() -> void:
+	_build_main_panel()
+	_build_stats_panel()
+
+
+func _build_main_panel() -> void:
+	## Haupt-HUD LINKS (Spec §3): Status, Schiff, Ausrüstung, Aktionen.
 	var panel := Panel.new()
-	panel.position = Vector2(1044, 20)
+	panel.position = Vector2(20, 20)
 	panel.size = Vector2(216, 680)
 	var style := StyleBoxFlat.new()
 	style.bg_color = PANEL_BG
@@ -102,6 +124,57 @@ func _build() -> void:
 	_emergency_label.add_theme_font_size_override("font_size", 13)
 	_emergency_label.add_theme_color_override("font_color", RED)
 	box.add_child(_emergency_label)
+
+
+func _build_stats_panel() -> void:
+	## Stats-HUD RECHTS (Spec §3): die 9 additiven Stats permanent sichtbar.
+	var panel := Panel.new()
+	panel.position = Vector2(1044, 20)
+	panel.size = Vector2(216, 400)
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_BG
+	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.7)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", style)
+	add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 7)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "STATS"
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", BRASS)
+	box.add_child(title)
+	for stat in STAT_ORDER:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		box.add_child(row)
+		var name_label := Label.new()
+		name_label.text = String(StatType.LABELS[stat])
+		name_label.add_theme_font_size_override("font_size", 13)
+		name_label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		var value_label := Label.new()
+		value_label.text = "—"
+		value_label.add_theme_font_size_override("font_size", 13)
+		value_label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(value_label)
+		_stat_labels.append(value_label)
+
+
+## Live-Wert eines Stats, formatiert nach seiner Einheit (Spec §2.8).
+func _stat_text(stat: StatType.Type) -> String:
+	var value := RunState.get_stat(stat)
+	match stat:
+		StatType.Type.SHIELD_REGEN, StatType.Type.HULL_REGEN:
+			return "%.1f /s" % value
+		StatType.Type.HULL, StatType.Type.SHIELD:
+			return "%d" % int(round(value))
+		_:
+			return "%d %%" % int(round(value))
 
 
 func _label(parent: Control, size: int) -> Label:
@@ -171,3 +244,6 @@ func _process(_delta: float) -> void:
 		_emergency_label.visible = fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.6
 	else:
 		_emergency_label.visible = false
+	for i in _stat_labels.size():
+		var label: Label = _stat_labels[i]
+		label.text = _stat_text(STAT_ORDER[i])

@@ -4,7 +4,8 @@ extends Node2D
 ## oben gestaffelt und leicht skaliert — keine Schiffsbewegung. Auto-Kampf ohne
 ## regulären Timer (Spec §2.1) mit Notfall-Sicherung ab 90 s.
 
-const PLAYER_POS := Vector2(250, 470)
+## M4b: Spieler rechts der linken HUD-Säule (Panels enden bei x=236).
+const PLAYER_POS := Vector2(310, 470)
 ## Spawn-Slots rechts oben, von vorne (unten, groß) nach hinten (oben, klein).
 ## M4b: max. x = 985 — das HUD-Panel (x >= 1044) verdeckt keine Gegner mehr,
 ## selbst der Overlord (44 px Textur x 2,6 Scale = ~115 px Breite) bleibt frei.
