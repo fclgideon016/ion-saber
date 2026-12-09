@@ -1,17 +1,18 @@
 extends Node2D
 ## Hauptszene (Phase 1): Run-Start mit Waffenwahl 1 aus 7, linearer Kampf-Loop
 ## über die 10-Knoten-Testzone, Sieg/Niederlage-Overlays, Tempo 1x/2x/4x.
-## Werft (Kauf/Merge/Reparatur) folgt in M4 —TEMP: nach jedem Sieg erhält das
-## Schiff eine Zufallswaffe, damit Slot-/Merge-Logik und spätere Knoten spielbar sind.
+## Werft (M4b) nach den Knoten 3/6/9: Kauf/Auto-Merge/SLOT VOLL, Voll-Reparatur.
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
+## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (statt Victory-Overlay).
+const SHIPYARD_AFTER_NODES := [3, 6, 9]
 
 var battlefield: Battlefield
 var hud: Hud
 var player: PlayerShip = null
+var shipyard: Shipyard = null
 var _overlay: CanvasLayer = null
-var _run_time_accumulated := false
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	battlefield = Battlefield.new()
 	add_child(battlefield)
 	Events.battle_ended.connect(_on_battle_ended)
+	add_child(Tooltip.new())  # Pause-sichere Tooltip-Schicht (Layer 50, Singleton)
 	hud = Hud.new()
 	add_child(hud)
 	hud.setup(battlefield, null)
@@ -115,14 +117,27 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	if not victory:
 		_show_end_overlay(false)
 		return
-	# TEMP(M4): bis die Werft existiert, gibt jeder Sieg eine Zufallswaffe —
-	# damit Slots, Auto-Merge und spätere Gruppen spielbar bleiben.
-	var pool := WeaponsDB.get_all()
-	player.add_weapon(pool[randi() % pool.size()], 1)
-	player.hull = player.max_hull
-	player.shield = player.max_shield
 	RunState.advance_node()
+	# M4b: Nach den Werft-Knoten 3/6/9 direkt in die Werft statt Victory-Overlay.
+	# TEMP(M4) abgelöst: keine Zufallswaffe mehr, keine Vollheilung — die Hülle
+	# bleibt persistent, das Schild füllt sich beim Weitergehen kostenlos.
+	if node_index in SHIPYARD_AFTER_NODES:
+		_show_shipyard()
+		return
 	_show_victory_overlay(node_index, duration)
+
+
+func _show_shipyard() -> void:
+	if shipyard == null:
+		shipyard = Shipyard.new()
+		shipyard.setup(player)  # setup() vor add_child() — strikt (Spec §5)
+		shipyard.shipyard_done.connect(_on_shipyard_done)
+		add_child(shipyard)
+	shipyard.show_shipyard()
+
+
+func _on_shipyard_done() -> void:
+	battlefield.start_battle(RunState.node_index)
 
 
 func _show_victory_overlay(node_index: int, duration: float) -> void:
@@ -137,6 +152,7 @@ func _show_victory_overlay(node_index: int, duration: float) -> void:
 		"Weiter → Knoten %d" % next_node,
 		func():
 			_close_overlay()
+			player.refill_shield()  # Schild gratis zwischen Kämpfen; Hülle persistent
 			battlefield.start_battle(RunState.node_index)
 	)
 

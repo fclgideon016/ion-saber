@@ -39,7 +39,7 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	attack_timer = data.attack_interval * randf_range(0.4, 1.0)
 	if data.shield > 0.0:
 		_shield_rim = ShieldRim.new()
-		_shield_rim.position = Vector2(8.0, 7.0)
+		_shield_rim.position = Vector2(8.0, 7.0) * scale_factor
 		_shield_rim.radius = 14.0 * scale_factor
 		add_child(_shield_rim)
 

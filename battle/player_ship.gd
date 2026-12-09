@@ -7,6 +7,8 @@ extends Sprite2D
 signal defeated
 
 const MAX_SLOTS := 4
+## Schiffsskalierung (M4b): prägnante Größe im Pixel-Raster (36x22 -> ~108x66).
+const PLAYER_SCALE := 3.0
 
 var battlefield: Battlefield
 var hull: float
@@ -41,9 +43,12 @@ func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 	max_shield = RunState.get_stat(StatType.Type.SHIELD)
 	shield = max_shield
 	texture = PixelArt.player_cruiser()
+	scale = Vector2(PLAYER_SCALE, PLAYER_SCALE)
 	_slots = []
 	for i in MAX_SLOTS:
 		_slots.append(null)
+	# Item-Käufe (Werft) wirken sofort auf die Maximalwerte.
+	Events.stats_changed.connect(refresh_maxes)
 
 
 func _process(delta: float) -> void:
@@ -105,6 +110,42 @@ func get_slot_info() -> Array:
 	return infos
 
 
+## Höchste besessene Tierstufe einer Waffe (0 = nicht im Besitz) —
+## Basis für Werft-Angebote (Kauf = Kopie dieser Stufe, Merge immer kaufbar).
+func highest_tier_of(weapon_id: StringName) -> int:
+	var best := 0
+	for rt in _slots:
+		if rt != null and rt.data.id == weapon_id:
+			best = maxi(best, rt.tier)
+	return best
+
+
+## Maximalwerte nach Stat-Änderung (Item-Kauf) neu ableiten; aktuelle Werte
+## passieren die neuen Maxima nicht (keine rückwirkende Anhebung).
+func refresh_maxes() -> void:
+	max_hull = RunState.get_stat(StatType.Type.HULL)
+	hull = minf(hull, max_hull)
+	max_shield = RunState.get_stat(StatType.Type.SHIELD)
+	shield = minf(shield, max_shield)
+	Events.hull_changed.emit(hull, max_hull)
+	Events.shield_changed.emit(shield, max_shield)
+
+
+## Werft-Reparatur (M4b): Hülle wird NUR hier zwischen Kämpfen wiederhergestellt.
+func repair(hp: float) -> void:
+	if dead:
+		return
+	hull = minf(hull + hp, max_hull)
+	Events.hull_changed.emit(hull, max_hull)
+
+
+## Schild füllt sich zwischen Kämpfen kostenlos vollständig auf (M4b) —
+## Hülle bewusst NICHT (nur Reparatur in der Werft).
+func refill_shield() -> void:
+	shield = max_shield
+	Events.shield_changed.emit(shield, max_shield)
+
+
 func add_shield(amount: float) -> void:
 	if dead:
 		return
@@ -121,7 +162,7 @@ func take_hit(amount: float, source = null) -> void:
 		var absorbed := minf(shield, remaining)
 		shield -= absorbed
 		remaining -= absorbed
-		battlefield.vfx.shield_impact(global_position + Vector2(-6.0, 0.0))
+		battlefield.vfx.shield_impact(global_position + Vector2(-6.0, 0.0) * PLAYER_SCALE)
 		if shield <= 0.0:
 			shield = 0.0
 			battlefield.vfx.shield_break(global_position)
@@ -130,7 +171,7 @@ func take_hit(amount: float, source = null) -> void:
 		hull -= remaining
 		_flash_time = 0.08
 		_stutter = Vector2(2.0, 0.0) if randf() < 0.5 else Vector2(-2.0, 0.0)
-		battlefield.vfx.impact(global_position + Vector2(-4.0, 2.0), false)
+		battlefield.vfx.impact(global_position + Vector2(-4.0, 2.0) * PLAYER_SCALE, false)
 		if remaining >= 14.0:
 			battlefield.add_trauma(0.3)
 	Events.hull_changed.emit(hull, max_hull)
@@ -157,7 +198,7 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 	var target := battlefield.front_target()
 	if target == null:
 		return false
-	var muzzle := global_position + Vector2(-2.0, -9.0)
+	var muzzle := global_position + Vector2(-2.0, -9.0) * PLAYER_SCALE
 	var dmg := rt.data.damage(rt.tier) * (RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
 	var opts: Dictionary = {}
 	rt.shot_counter += 1
@@ -168,7 +209,7 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 				opts["mult"] = float(rt.data.mechanic_params.get("salvo_mult", 0.8))
 				rt.tempo_bonus = minf(rt.tempo_bonus + float(rt.data.mechanic_params.get("tempo_per_proc", 3.0)), float(rt.data.mechanic_params.get("tempo_max", 30.0)))
 				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-				battlefield.spawn_player_shot(rt, muzzle + Vector2(0.0, 7.0), target, dmg, opts)
+				battlefield.spawn_player_shot(rt, muzzle + Vector2(0.0, 7.0) * PLAYER_SCALE, target, dmg, opts)
 			else:
 				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
 		&"chain_jump":

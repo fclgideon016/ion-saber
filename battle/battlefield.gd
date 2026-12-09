@@ -6,10 +6,14 @@ extends Node2D
 
 const PLAYER_POS := Vector2(250, 470)
 ## Spawn-Slots rechts oben, von vorne (unten, groß) nach hinten (oben, klein).
+## M4b: max. x = 985 — das HUD-Panel (x >= 1044) verdeckt keine Gegner mehr,
+## selbst der Overlord (44 px Textur x 2,6 Scale = ~115 px Breite) bleibt frei.
 const ENEMY_SLOTS: Array[Vector2] = [
-	Vector2(840, 340), Vector2(1010, 310), Vector2(920, 215),
-	Vector2(1100, 240), Vector2(970, 135), Vector2(1140, 165),
+	Vector2(760, 350), Vector2(920, 330), Vector2(840, 250),
+	Vector2(980, 230), Vector2(880, 160), Vector2(985, 150),
 ]
+## M4b: Gegner deutlich präsenter im Pixel-Raster, gestaffelt per Slot-Tiefe.
+const ENEMY_BASE_SCALE := 2.6
 const EMERGENCY_TIME := 90.0
 const EMERGENCY_STEP := 15.0
 const EMERGENCY_BONUS := 0.4
@@ -77,11 +81,13 @@ func start_battle(node_index: int) -> void:
 func _spawn_enemy(id: StringName, idx: int) -> void:
 	var data := EnemiesDB.get_by_id(id)
 	var slot := ENEMY_SLOTS[idx % ENEMY_SLOTS.size()]
-	var scale_factor := 0.8
-	if slot.y >= 300.0:
-		scale_factor = 1.0
+	## Tiefen-Staffelung: vorne groß, hinten kleiner (Raumtiefe im Pixel-Raster).
+	var tier_scale := 0.8
+	if slot.y >= 320.0:
+		tier_scale = 1.0
 	elif slot.y >= 220.0:
-		scale_factor = 0.9
+		tier_scale = 0.9
+	var scale_factor := ENEMY_BASE_SCALE * tier_scale
 	var enemy := EnemyShip.new()
 	enemy.setup(data, self, slot, scale_factor)
 	enemy.died.connect(_on_enemy_died)
@@ -327,7 +333,9 @@ func nearest_enemy_excluding(exclude: EnemyShip) -> EnemyShip:
 
 
 func _kill_enemy(enemy: EnemyShip) -> void:
-	RunState.add_credits(enemy.data.credits)
+	## Bergungs-Scanner (Spec §2.4): +10 % Credits pro Stapel (M4b).
+	var credits := int(round(float(enemy.data.credits) * (1.0 + RunState.get_effect_total(&"credits_mult"))))
+	RunState.add_credits(credits)
 	RunState.kills += 1
 	Events.enemy_killed.emit(enemy.data.id)
 	vfx.kill_burst(enemy.global_position)
