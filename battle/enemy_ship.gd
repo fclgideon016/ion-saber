@@ -22,6 +22,7 @@ var _flash_time: float = 0.0
 var _stutter: Vector2 = Vector2.ZERO
 var _salvo_counter: int = 0
 var _shield_rim: ShieldRim
+var _bars: MiniBars = null
 
 
 func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_factor: float) -> void:
@@ -37,11 +38,19 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	scale = Vector2(scale_factor, scale_factor)
 	texture = PixelArt.enemy_ship(data.id)
 	attack_timer = data.attack_interval * randf_range(0.4, 1.0)
+	## §3: Kompakte Lebens-/Schildbalken über REGULÄREN Gegnern — der Boss
+	## bekommt stattdessen den großen Bossbalken im HUD (battlefield.boss).
+	if not data.is_boss:
+		_bars = MiniBars.new()
+		_bars.position = Vector2(0.0, -texture.get_size().y * 0.5 - 6.0)
+		add_child(_bars)
 	if data.shield > 0.0:
 		_shield_rim = ShieldRim.new()
 		_shield_rim.position = Vector2(8.0, 7.0) * scale_factor
 		_shield_rim.radius = 14.0 * scale_factor
 		add_child(_shield_rim)
+	if _bars != null:
+		_bars.bind(self)
 
 
 func _process(delta: float) -> void:
@@ -114,3 +123,36 @@ class ShieldRim:
 	func _draw() -> void:
 		var alpha: float = 0.18 + 0.14 * sin(_time * 11.0)
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 22, Color(0.44, 0.65, 0.78, alpha), 1.0)
+
+
+## Kompakter Pixel-Balken über regulären Gegnern (§3): Hülle in der
+## Art-Deco-Funktionsfarbe Grün, darüber (falls max_shield > 0) ein schmaler
+## cyanfarbener Schildbalken. Live-Update, verschwindet mit dem Schiff.
+class MiniBars:
+	extends Node2D
+
+	const BAR_W := 22.0
+	const HULL_H := 3.0
+	const SHIELD_H := 2.0
+	const BG := Color(0.05, 0.07, 0.05)
+	const HULL := Color(0.45, 0.62, 0.47)
+	const SHIELD := Color(0.44, 0.65, 0.78)
+
+	var _enemy: EnemyShip
+
+	func bind(enemy: EnemyShip) -> void:
+		_enemy = enemy
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if _enemy == null or not is_instance_valid(_enemy):
+			return
+		var y := 0.0
+		if _enemy.max_shield > 0.0:
+			draw_rect(Rect2(-BAR_W * 0.5 - 1.0, y - 1.0, BAR_W + 2.0, SHIELD_H + 2.0), BG)
+			draw_rect(Rect2(-BAR_W * 0.5, y, BAR_W * clampf(_enemy.shield / _enemy.max_shield, 0.0, 1.0), SHIELD_H), SHIELD)
+			y += SHIELD_H + 2.0
+		draw_rect(Rect2(-BAR_W * 0.5 - 1.0, y - 1.0, BAR_W + 2.0, HULL_H + 2.0), BG)
+		draw_rect(Rect2(-BAR_W * 0.5, y, BAR_W * clampf(_enemy.hull / _enemy.max_hull, 0.0, 1.0), HULL_H), HULL)

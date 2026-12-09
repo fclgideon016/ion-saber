@@ -35,6 +35,9 @@ var battle_time := 0.0
 var emergency_mult: float = 1.0
 var emergency_active := false
 var current_node := 0
+## Aktiver Boss (§3): keine Mini-Balken über dem Boss-Sprite — das HUD zeigt
+## stattdessen den großen Bossbalken (Name, HP-Zahlen, Schildleiste).
+var boss: EnemyShip = null
 var player: PlayerShip = null
 var enemies_node: Node2D
 var projectiles_node: Node2D
@@ -73,7 +76,8 @@ func start_battle(node_index: int) -> void:
 	for child in projectiles_node.get_children():
 		child.queue_free()
 	_trauma = 0.0
-	position = Vector2.ZERO
+	position = FIELD_OFFSET
+	boss = null
 	battle_time = 0.0
 	emergency_mult = 1.0
 	emergency_active = false
@@ -101,6 +105,8 @@ func _spawn_enemy(id: StringName, idx: int) -> void:
 	enemy.setup(data, self, slot, scale_factor)
 	enemy.died.connect(_on_enemy_died)
 	enemies_node.add_child(enemy)
+	if data.is_boss:
+		boss = enemy
 
 
 func _process(delta: float) -> void:
@@ -129,9 +135,9 @@ func _update_shake(delta: float) -> void:
 			_rng.randf_range(-amp, amp),
 			_rng.randf_range(-amp, amp)
 		).round()
-		position = offset
+		position = FIELD_OFFSET + offset
 	else:
-		position = Vector2.ZERO
+		position = FIELD_OFFSET
 
 
 ## Linearer Schadens-Anstieg über die 10 Knoten der Testzone (0,55 -> 1,10).
@@ -352,6 +358,8 @@ func nearest_enemy_excluding(exclude: EnemyShip) -> EnemyShip:
 
 func _kill_enemy(enemy: EnemyShip) -> void:
 	## Bergungs-Scanner (Spec §2.4): +10 % Credits pro Stapel (M4b).
+	if enemy == boss:
+		boss = null  # Bossbalken im HUD blendet sich damit automatisch aus
 	var credits := int(round(float(enemy.data.credits) * (1.0 + RunState.get_effect_total(&"credits_mult"))))
 	RunState.add_credits(credits)
 	RunState.kills += 1

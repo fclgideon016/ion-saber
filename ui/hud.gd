@@ -29,6 +29,12 @@ var _emergency_label: Label
 var _slot_labels: Array = []
 var _slot_fills: Array = []
 var _stat_labels: Array = []
+var _boss_panel: Panel
+var _boss_name_label: Label
+var _boss_hp_label: Label
+var _boss_hull_fill: ColorRect
+var _boss_shield_fill: ColorRect
+var _boss_shield_bg: ColorRect
 
 ## Reihenfolge der 9 additiven Stats im rechten Stats-HUD (Spec §2.8).
 const STAT_ORDER: Array[StatType.Type] = [
@@ -58,6 +64,7 @@ func setup(p_battlefield: Battlefield, p_player: PlayerShip) -> void:
 func _build() -> void:
 	_build_main_panel()
 	_build_stats_panel()
+	_build_boss_bar()
 
 
 func _build_main_panel() -> void:
@@ -180,6 +187,70 @@ func _build_stats_panel() -> void:
 		_stat_labels.append(value_label)
 
 
+## Großer Art-Deco-Bossbalken (§3): erscheint nur, solange ein Boss aktiv ist —
+## oben links IM 4:3-Kampffeld (globale Koordinaten: Feld beginnt bei x=160).
+func _build_boss_bar() -> void:
+	_boss_panel = Panel.new()
+	_boss_panel.position = Vector2(176, 16)
+	_boss_panel.size = Vector2(440, 58)
+	_boss_panel.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_BG
+	style.border_color = Color(RED.r, RED.g, RED.b, 0.8)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(8)
+	_boss_panel.add_theme_stylebox_override("panel", style)
+	add_child(_boss_panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	_boss_panel.add_child(box)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	box.add_child(head)
+	_boss_name_label = Label.new()
+	_boss_name_label.add_theme_font_size_override("font_size", 14)
+	_boss_name_label.add_theme_color_override("font_color", RED)
+	_boss_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_boss_name_label)
+	_boss_hp_label = Label.new()
+	_boss_hp_label.add_theme_font_size_override("font_size", 14)
+	_boss_hp_label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	head.add_child(_boss_hp_label)
+
+	_boss_shield_bg = ColorRect.new()
+	_boss_shield_bg.color = Color(0.05, 0.07, 0.05)
+	_boss_shield_bg.custom_minimum_size = Vector2(0, 6)
+	box.add_child(_boss_shield_bg)
+	_boss_shield_fill = ColorRect.new()
+	_boss_shield_fill.color = Color(0.44, 0.65, 0.78)
+	_boss_shield_bg.add_child(_boss_shield_fill)
+
+	var hull_bg := ColorRect.new()
+	hull_bg.color = Color(0.05, 0.07, 0.05)
+	hull_bg.custom_minimum_size = Vector2(0, 12)
+	box.add_child(hull_bg)
+	_boss_hull_fill = ColorRect.new()
+	_boss_hull_fill.color = Color(0.45, 0.62, 0.47)
+	hull_bg.add_child(_boss_hull_fill)
+
+
+func _update_boss_bar() -> void:
+	var boss := battlefield.boss
+	var show := boss != null and is_instance_valid(boss) and not boss.dead and battlefield.battle_active
+	_boss_panel.visible = show
+	if not show:
+		return
+	_boss_name_label.text = String(boss.data.display_name)
+	_boss_hp_label.text = "%d / %d" % [int(round(boss.hull)), int(round(boss.max_hull))]
+	var inner_w := _boss_panel.size.x - 20.0  # Panelbreite - 2x8 Rand - 2x2 Rahmen
+	_boss_shield_bg.visible = boss.max_shield > 0.0
+	if boss.max_shield > 0.0:
+		_boss_shield_fill.size.x = inner_w * clampf(boss.shield / boss.max_shield, 0.0, 1.0)
+	_boss_hull_fill.size.x = inner_w * clampf(boss.hull / boss.max_hull, 0.0, 1.0)
+
+
 ## Live-Wert eines Stats, formatiert nach seiner Einheit (Spec §2.8).
 func _stat_text(stat: StatType.Type) -> String:
 	var value := RunState.get_stat(stat)
@@ -262,3 +333,4 @@ func _process(_delta: float) -> void:
 	for i in _stat_labels.size():
 		var label: Label = _stat_labels[i]
 		label.text = _stat_text(STAT_ORDER[i])
+	_update_boss_bar()
