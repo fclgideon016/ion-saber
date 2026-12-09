@@ -147,3 +147,23 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 ## 7. Zurückgestellt
 
 Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression · Gamepad.
+
+## 8. Implementierungsstand (Phase 1, Stand M4d)
+
+**Umgesetzt (Commits bis `M4d`):**
+- M1 Projektgerüst · M2 Datenbanken (7 Waffen, 5 Gegnertypen/6 Gruppen, 8 Items) ·
+  M3 Kampfsystem (statisch, ballistische Projektile, Schild-vor-Hülle)
+- M4a Tooltipschicht + Items + `RunState.owned_items` · M4b Werft (Knoten 3/6/9,
+  15er-Pool, Inflation +10 %/Knoten, Voll-Reparatur), TEMP-Ablösung, Bergungs-Scanner,
+  Knotenbelohnung +10 Credits · M4c Startbildschirm/Steuerungs-Ansicht/Spielmenü
+  (Esc pausiert zusätzlich per `time_scale`), Vollbild-Standard + F11
+- M4d Tooltips an HUD-Waffen-Kacheln, Stats-Zeilen, Knoten-Label und Gegner-Hover
+  (Live-Werte über Probe-Callable)
+- Balancing-Stand (alles TODO(balancing)): Hülle 200, Schildregen 4,0/s, Hüllenregen 0
+  (nur Werft/Items), Gegner-Schaden-Rampe 0,24 → 0,48 über 10 Knoten
+
+**Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
+auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).
+
+**Offen in Phase 1:** M6 Simulations-Bot (F9, 4×, heuristische Werft-Strategie) und
+M7 JSONL-Gamelog mit `node_type`-Snapshots + Log-Hygiene; erste Messreihe & Auswertung.

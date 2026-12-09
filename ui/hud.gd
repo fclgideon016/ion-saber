@@ -49,10 +49,62 @@ const STAT_ORDER: Array[StatType.Type] = [
 	StatType.Type.HULL_REGEN,
 ]
 
+## Kompakte Anzeige-Namen für die schmale 152-px-Säule (Lesbarkeits-Fix):
+## vollwertige Begriffe laufen über den Panelrand bzw. werden abgeschnitten.
+const STAT_SHORT := {
+	StatType.Type.DAMAGE: "Schaden",
+	StatType.Type.CRIT_CHANCE: "Krit-Chance",
+	StatType.Type.CRIT_DAMAGE: "Krit-Schd.",
+	StatType.Type.ATTACK_SPEED: "Tempo",
+	StatType.Type.HULL: "Hülle",
+	StatType.Type.SHIELD: "Schild",
+	StatType.Type.SHIELD_REGEN: "S-Regen",
+	StatType.Type.REFLECTOR: "Reflektor",
+	StatType.Type.HULL_REGEN: "H-Regen",
+}
+
+## Tooltip-Texte zu den 9 Stats (M4d): kurze Wirkungs-Erklärung je Stat.
+const STAT_INFO := {
+	StatType.Type.DAMAGE: "Grundschaden aller Waffen — Basiswert, auf den Tier- und Prozent-Boni multiplikativ wirken.",
+	StatType.Type.CRIT_CHANCE: "Chance pro Treffer auf einen kritischen Treffer (Cap 99 %).",
+	StatType.Type.CRIT_DAMAGE: "Zusätzlicher Schadensbonus eines kritischen Treffers (Basis +50 %).",
+	StatType.Type.ATTACK_SPEED: "Erhöht die Feuer-Geschwindigkeit aller Waffen (kürzt die Abklingzeiten).",
+	StatType.Type.HULL: "Maximale Hülle des Spielerschiffs — fällt sie auf 0, endet der Run.",
+	StatType.Type.SHIELD: "Maximales Schild — absorbiert Schaden VOR der Hülle und lädt zwischen Kämpfen kostenlos voll.",
+	StatType.Type.SHIELD_REGEN: "Schild-Punkte pro Sekunde während des Kampfes.",
+	StatType.Type.REFLECTOR: "Anteil erlittenen Schadens, der beim Treffer an die Quelle zurückgespiegelt wird.",
+	StatType.Type.HULL_REGEN: "Hüllen-Punkte pro Sekunde — nur durch Items; Hülle wird ansonsten NUR in der Werft repariert.",
+}
+
+var _stat_rows: Array = []
+var _weapon_tiles: Array = []
+
 
 func _ready() -> void:
 	layer = 10
 	_build()
+	## M4d: Tooltips erst DEFERRED verdrahten — Tooltip.instance existiert erst,
+	## wenn main._ready die Tooltip-Schicht hinzugefügt hat (setup() vor add_child()).
+	call_deferred("_attach_tooltips")
+
+
+## M4d: Pause-sichere Tooltips an Waffen-Kacheln, Stats-Zeilen und Knoten-Label.
+func _attach_tooltips() -> void:
+	if Tooltip.instance == null:
+		return
+	for i in _weapon_tiles.size():
+		var idx: int = i
+		Tooltip.instance.attach_provider(_weapon_tiles[idx], func():
+			if player == null:
+				return null
+			return player.get_slot_tooltip(idx))
+	for i in _stat_rows.size():
+		var stat: StatType.Type = STAT_ORDER[i]
+		Tooltip.instance.attach(_stat_rows[i], String(STAT_SHORT[stat]), [STAT_INFO[stat]])
+	Tooltip.instance.attach(_node_label, "Knoten", [
+		"Zone 1: 10 Knoten — Auto-Kampf gegen Gegner-Staffeln.",
+		"Werften nach Knoten 3, 6 und 9 — Boss-Verband an Knoten 10.",
+	])
 
 
 func setup(p_battlefield: Battlefield, p_player: PlayerShip) -> void:
@@ -92,6 +144,7 @@ func _build_main_panel() -> void:
 	box.add_child(title)
 
 	_node_label = _label(box, 15)
+	_node_label.mouse_filter = Control.MOUSE_FILTER_STOP  # Tooltip-Fläche (M4d)
 	_speed_label = _label(box, 15)
 	_credits_label = _label(box, 15)
 
@@ -111,6 +164,7 @@ func _build_main_panel() -> void:
 		tile_style.set_border_width_all(1)
 		tile_style.set_content_margin_all(6)
 		tile.add_theme_stylebox_override("panel", tile_style)
+		_weapon_tiles.append(tile)
 		var tile_box := VBoxContainer.new()
 		tile_box.add_theme_constant_override("separation", 3)
 		tile.add_child(tile_box)
@@ -180,21 +234,23 @@ func _build_stats_panel() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		box.add_child(row)
+		## Lesbarkeits-Fix: 13 px, Kurzname ohne Clipping, klare Tabelle
+		## (Name links, Wert rechts), ganze Zeile als Tooltip-Fläche (M4d).
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		var name_label := Label.new()
-		name_label.text = String(StatType.LABELS[stat])
-		name_label.add_theme_font_size_override("font_size", 12)
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		name_label.clip_text = true
+		name_label.text = String(STAT_SHORT[stat])
+		name_label.add_theme_font_size_override("font_size", 13)
 		name_label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
 		var value_label := Label.new()
 		value_label.text = "—"
-		value_label.add_theme_font_size_override("font_size", 12)
+		value_label.add_theme_font_size_override("font_size", 13)
 		value_label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(value_label)
 		_stat_labels.append(value_label)
+		_stat_rows.append(row)
 
 
 ## Großer Art-Deco-Bossbalken (§3): erscheint nur, solange ein Boss aktiv ist —

@@ -14,6 +14,9 @@ var _panel: PanelContainer
 var _title: Label
 var _body: RichTextLabel
 var _visible_frame := 0
+## True, solange der AKTUELLE Tooltip von der Probe (Gegner-Hover) stammt —
+## sonst würde die Probe (null außerhalb von Gegnern) Control-Tooltips wegwerfen.
+var _probe_shown := false
 
 
 func _ready() -> void:
@@ -45,21 +48,23 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not _panel.visible:
-		return
-	# Folgt der Maus, geklemmt auf den Bildschirm.
 	var mouse := _panel.get_viewport().get_mouse_position()
-	var pos := mouse + Vector2(18, 18)
-	pos.x = minf(pos.x, 1280.0 - _panel.size.x - 8.0)
-	pos.y = minf(pos.y, 720.0 - _panel.size.y - 8.0)
-	_panel.position = pos
-	# Dynamische Probe (z. B. Gegner unter der Maus).
+	# Dynamische Probe (M4d: Gegner-Hover im Kampffeld) — öffnet UND schließt
+	# ausschließlich selbst gestartete Tooltips (kein Konflikt mit Control-Hover).
 	if probe.is_valid():
 		var result = probe.call(mouse)
 		if result is Dictionary:
 			show_tooltip(result["title"], result["lines"])
-		elif _visible_frame > 2:
+			_probe_shown = true
+		elif _probe_shown:
 			hide_tooltip()
+			_probe_shown = false
+	if _panel.visible:
+		# Folgt der Maus, geklemmt auf den Bildschirm.
+		var pos := mouse + Vector2(18, 18)
+		pos.x = minf(pos.x, 1280.0 - _panel.size.x - 8.0)
+		pos.y = minf(pos.y, 720.0 - _panel.size.y - 8.0)
+		_panel.position = pos
 	_visible_frame += 1
 
 
@@ -82,7 +87,9 @@ func hide_tooltip() -> void:
 
 ## Verknüpft ein Control mit statischen Tooltip-Zeilen.
 func attach(control: Control, title: String, lines: Array) -> void:
-	control.mouse_entered.connect(func(): show_tooltip(title, lines))
+	control.mouse_entered.connect(func():
+		show_tooltip(title, lines)
+		_probe_shown = false)
 	control.mouse_exited.connect(func(): hide_tooltip())
 
 
@@ -92,7 +99,8 @@ func attach_provider(control: Control, provider: Callable) -> void:
 	control.mouse_entered.connect(func():
 		var data = provider.call()
 		if data is Dictionary:
-			show_tooltip(data["title"], data["lines"]))
+			show_tooltip(data["title"], data["lines"])
+			_probe_shown = false)
 	control.mouse_exited.connect(func(): hide_tooltip())
 
 

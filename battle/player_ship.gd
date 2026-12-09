@@ -40,17 +40,18 @@ class WeaponRuntime:
 	var focus_target: EnemyShip = null
 
 
-## Sichtbare Trefferzone (Spec §3, Hitbox-Fix): Ellipse passend zur skalierten
-## Schiffstextur (36x22 x PLAYER_SCALE = 108x66 px), 8 px eingezogen, damit
-## ganz äußere Flügel-Pixel nicht zählen. Ersetzt den alten 16-px-Radius.
+## Sichtbare Trefferzone (Spec §3, Hitbox-Fix): Rechteck exakt passend zur
+## skalierten Schiffstextur (36x22 x PLAYER_SCALE = 108x66 px), nur 4 px
+## eingezogen — die Hitbox liegt damit präzise AUF dem sichtbaren Sprite
+## (Pixel-Sprites sind rechteckig; eine Ellipse ließ die Ecken untreffen).
 func contains_point(p: Vector2) -> bool:
 	if texture == null:
 		return false
-	var half := texture.get_size() * 0.5 * PLAYER_SCALE - Vector2(8.0, 8.0)
+	var half := texture.get_size() * 0.5 * PLAYER_SCALE - Vector2(4.0, 4.0)
 	if half.x <= 0.0 or half.y <= 0.0:
 		return false
-	var d := (p - global_position) / half
-	return d.length_squared() <= 1.0
+	var d := (p - global_position).abs()
+	return d.x <= half.x and d.y <= half.y
 
 
 func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
@@ -117,6 +118,15 @@ func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
 				return {"ok": true, "merged": true, "tier": rt.tier}
 	Events.weapon_purchase_rejected.emit(weapon.id, &"slots_voll")
 	return {"ok": false, "reason": &"slots_voll"}
+
+
+## Tooltip-Daten für HUD-Waffen-Kachel i (M4d) — null bei leerem Slot.
+## Muss NACH setup() gerufen werden (Tooltip.instance existiert dann).
+func get_slot_tooltip(i: int):
+	if i < 0 or i >= _slots.size() or _slots[i] == null:
+		return null
+	var rt = _slots[i]
+	return {"title": rt.data.display_name, "lines": Tooltip.weapon_lines(rt.data, rt.tier)}
 
 
 func get_slot_info() -> Array:

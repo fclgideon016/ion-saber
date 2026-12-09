@@ -97,17 +97,17 @@ func _fire() -> void:
 			battlefield.add_trauma(0.18)
 
 
-## Sichtbare Trefferzone (Hitbox-Fix): Ellipse passend zur skalierten
+## Sichtbare Trefferzone (Hitbox-Fix): Rechteck exakt passend zur skalierten
 ## Schiffstextur, 2 px eingezogen — Spieler-Schüsse detonieren an der
-## Silhouettenkontur statt zwangsläufig im Schiffszentrum.
+## sichtbaren Sprite-Kante statt zwangsläufig im Schiffszentrum.
 func contains_point(p: Vector2) -> bool:
 	if texture == null or dead:
 		return false
 	var half := texture.get_size() * 0.5 * grid_scale - Vector2(2.0, 2.0)
 	if half.x <= 0.0 or half.y <= 0.0:
 		return false
-	var d := (p - global_position) / half
-	return d.length_squared() <= 1.0
+	var d := (p - global_position).abs()
+	return d.x <= half.x and d.y <= half.y
 
 
 func flash_hit() -> void:

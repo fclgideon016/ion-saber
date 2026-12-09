@@ -33,9 +33,9 @@ func _process(delta: float) -> void:
 	if _dead:
 		return
 	## Sub-Stepping (Hitbox-Fix): Bei 2x/4x Tempo wandert ein Projektil bis zu
-	## ~35 px pro Frame — in 8-px-Teilschritten geprüft, damit keine Treffer
-	## durch Tunneling verloren gehen.
-	var steps := maxi(1, int(ceil(_velocity.length() * delta / 8.0)))
+	## ~35 px pro Frame — in 4-px-Teilschritten geprüft, damit Treffer exakt an
+	## der Sprite-Kante zünden und durch Tunneling nichts verloren geht.
+	var steps := maxi(1, int(ceil(_velocity.length() * delta / 4.0)))
 	var step_delta := delta / float(steps)
 	for _i in steps:
 		position += _velocity * step_delta

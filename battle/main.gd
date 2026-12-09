@@ -28,6 +28,9 @@ func _ready() -> void:
 	add_child(battlefield)
 	Events.battle_ended.connect(_on_battle_ended)
 	add_child(Tooltip.new())  # Pause-sichere Tooltip-Schicht (Layer 50, Singleton)
+	## M4d: Gegner-Hover-Probe — Mausposition gegen die Treffer-Ellipsen/
+	## Rechtecke der lebenden Gegner prüfen, Tooltip mit Live-Werten zeigen.
+	Tooltip.instance.probe = _enemy_tooltip_probe
 	hud = Hud.new()
 	add_child(hud)
 	hud.setup(battlefield, null)
@@ -71,6 +74,33 @@ func _input(event: InputEvent) -> void:
 				_toggle_menu()
 			KEY_F11:
 				game_menu._toggle_fullscreen()
+
+
+## M4d: Hover-Probe für Gegner-Tooltips — liefert {"title", "lines"} oder null.
+func _enemy_tooltip_probe(mouse: Vector2):
+	if battlefield == null or not is_instance_valid(battlefield) or not battlefield.visible:
+		return null
+	for child in battlefield.enemies_node.get_children():
+		var enemy := child as EnemyShip
+		if enemy != null and not enemy.dead and enemy.contains_point(mouse):
+			return {
+				"title": String(enemy.data.display_name),
+				"lines": [
+					{"text": "Hülle %d / %d" % [int(round(enemy.hull)), int(round(enemy.max_hull))], "color": Color(0.45, 0.62, 0.47)},
+					{"text": "Schild %d / %d" % [int(round(enemy.shield)), int(round(enemy.max_shield))], "color": Color(0.44, 0.65, 0.78)},
+					{"text": "Schaden %.0f · Angriff alle %.1f s" % [enemy.data.damage, enemy.data.attack_interval], "color": Color(0.85, 0.87, 0.82)},
+					{"text": "Angriffsmuster: %s · Credits %d" % [ENEMY_PATTERN_NAMES.get(enemy.data.pattern, "?"), enemy.data.credits], "color": Color(0.72, 0.63, 0.36)},
+				],
+			}
+	return null
+
+## Lesbare Namen der Feuermuster (Spec §2.1).
+const ENEMY_PATTERN_NAMES := {
+	&"single": "Einzelschuss",
+	&"fan": "Fächer-Salve",
+	&"ring": "Ring-Salve",
+	&"boss_salvo": "Boss-Salve",
+}
 
 
 func _toggle_menu() -> void:
