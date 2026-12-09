@@ -64,7 +64,9 @@ func _process(delta: float) -> void:
 
 
 func _fire() -> void:
-	var dmg := data.damage * battlefield.emergency_mult
+	## Zonen-Rampe (M4b): Basisprofile gelten am Zonenende, früh wird es sanft
+	## angefahren; Notfall-Multiplikator kommt oben drauf.
+	var dmg := data.damage * battlefield.enemy_damage_scale() * battlefield.emergency_mult
 	battlefield.vfx.muzzle(global_position + Vector2(-9.0, 4.0) * grid_scale, false)
 	match data.pattern:
 		&"single":

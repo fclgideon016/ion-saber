@@ -14,6 +14,10 @@ const ENEMY_SLOTS: Array[Vector2] = [
 ]
 ## M4b: Gegner deutlich präsenter im Pixel-Raster, gestaffelt per Slot-Tiefe.
 const ENEMY_BASE_SCALE := 2.6
+## Zonen-Rampe für den Gegner-Schaden (M4b, TODO(balancing)): Spec-Basisprofile
+## gelten am Zonenende; Knoten 1 startet sanft bei 55 %, linear bis 110 %.
+const ENEMY_DAMAGE_START := 0.55
+const ENEMY_DAMAGE_END := 1.10
 const EMERGENCY_TIME := 90.0
 const EMERGENCY_STEP := 15.0
 const EMERGENCY_BONUS := 0.4
@@ -120,6 +124,12 @@ func _update_shake(delta: float) -> void:
 		position = offset
 	else:
 		position = Vector2.ZERO
+
+
+## Linearer Schadens-Anstieg über die 10 Knoten der Testzone (0,55 -> 1,10).
+func enemy_damage_scale() -> float:
+	var t := float(clampi(current_node, 1, RunState.NODES_PER_ZONE) - 1) / float(RunState.NODES_PER_ZONE - 1)
+	return lerpf(ENEMY_DAMAGE_START, ENEMY_DAMAGE_END, t)
 
 
 func add_trauma(amount: float) -> void:
