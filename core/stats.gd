@@ -17,8 +17,10 @@ const PLAYER_BASE_STATS := {
 	## M4b-Nachjustierung (2. Stufe): Sustain soll Schild-frontrunning tragfähig machen.
 	StatType.Type.SHIELD_REGEN: 4.0,
 	StatType.Type.REFLECTOR: 0.0,
-	## TODO(balancing): Hüllenregen bewusst über Spec-Basiswert (0,5) auf 2,5 (M4b, 2. Stufe).
-	StatType.Type.HULL_REGEN: 2.5,
+	## TODO(balancing): Hüllenregen auf 0 — Reparatur in der Werft (1 Credit / 2 HP)
+	## soll die einzige verlässliche Hüllenquelle sein; nur die Regeneration-Items
+	## (Reaktiv-Panzerung, Notfall-Reparaturdrohne) geben wieder Hüllenregen.
+	StatType.Type.HULL_REGEN: 0.0,
 }
 
 var _base: Dictionary
