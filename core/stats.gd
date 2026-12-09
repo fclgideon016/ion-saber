@@ -11,7 +11,8 @@ const PLAYER_BASE_STATS := {
 	StatType.Type.CRIT_CHANCE: 5.0,
 	StatType.Type.CRIT_DAMAGE: 50.0,
 	StatType.Type.ATTACK_SPEED: 100.0,
-	StatType.Type.HULL: 100.0,
+	## TODO(balancing): Hülle auf 200 (Spec-Basis 100) — Reparatur-Ökonomie lebt.
+	StatType.Type.HULL: 200.0,
 	StatType.Type.SHIELD: 20.0,
 	## TODO(balancing): Schildregen bewusst über Spec-Basiswert (1,0) auf 4,0 —
 	## M4b-Nachjustierung (2. Stufe): Sustain soll Schild-frontrunning tragfähig machen.
