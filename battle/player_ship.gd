@@ -136,7 +136,22 @@ func get_slot_tooltip(i: int):
 	if i < 0 or i >= _slots.size() or _slots[i] == null:
 		return null
 	var rt = _slots[i]
-	return {"title": rt.data.display_name, "lines": Tooltip.weapon_lines(rt.data, rt.tier)}
+	var lines: Array = Tooltip.weapon_lines(rt.data, rt.tier)
+	lines.append(_socket_chip_line(i, rt))
+	return {"title": rt.data.display_name, "lines": lines}
+
+
+## Sockel-Chip-Zeile (P2a): zeigt eingesteckte Chips bzw. „leer“-Platzhalter.
+## Equipping folgt in P2b (Chip-Picker + Klick auf Waffen-Kachel).
+func _socket_chip_line(i: int, rt: WeaponRuntime) -> Dictionary:
+	var names: Array[String] = []
+	for chip_id in RunState.chips_in_slot(i):
+		var chip: ChipData = ChipsDB.get_by_id(chip_id)
+		names.append(chip.display_name if chip != null else String(chip_id))
+	var total: int = rt.data.socket_count(rt.tier)
+	while names.size() < total:
+		names.append("leer")
+	return {"text": "Chips: %s" % " / ".join(names), "color": Color(0.6, 0.62, 0.58)}
 
 
 func get_slot_info() -> Array:

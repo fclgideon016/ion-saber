@@ -108,7 +108,7 @@ func attach_provider(control: Control, provider: Callable) -> void:
 static func weapon_lines(weapon: WeaponData, tier: int) -> Array:
 	var lines: Array = [
 		{"text": "Tier %d · Schaden %.1f · %.2f/s" % [tier, weapon.damage(tier), 1.0 / weapon.cooldown(tier)], "color": Color(0.62, 0.85, 0.69)},
-		{"text": "Sockel: %d (leer — Chips folgen in Phase 2)" % weapon.socket_count(tier), "color": Color(0.6, 0.62, 0.58)},
+		{"text": "Sockel: %d" % weapon.socket_count(tier), "color": Color(0.6, 0.62, 0.58)},
 	]
 	if weapon.mechanic_text != "":
 		lines.append({"text": weapon.mechanic_text, "color": Color(0.85, 0.87, 0.82)})

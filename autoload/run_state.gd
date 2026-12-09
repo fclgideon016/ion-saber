@@ -35,7 +35,11 @@ var stats: Stats
 var owned_items: Array[ItemData] = []
 var shipyard_visits := 0
 
-# TODO(phase-2): Chips inkl. Sockel-Belegung, Artefakte — hier anlegen und in reset_run() leeren.
+## Phase 2 (P2a): Chips je Waffen-Slot — int (Slot 0..3) -> Array[StringName].
+## Belegung (Equipping) folgt in P2b; hier liegen Datenbasis, Reset und Helper.
+var socketed_chips: Dictionary = {}
+
+# TODO(phase-2): Artefakte — hier anlegen und in reset_run() leeren.
 # TODO(phase-3): Schmiede-Nutzungen & Gebührenstufe, Knotenwahl-Verlauf, Zonen.
 
 
@@ -57,6 +61,7 @@ func reset_run() -> void:
 	kills = 0
 	owned_items = []
 	shipyard_visits = 0
+	socketed_chips = {}
 	stats = Stats.new()
 	Events.credits_changed.emit(credits)
 	Events.stats_changed.emit()
@@ -99,6 +104,17 @@ func add_item(item: ItemData) -> bool:
 	Events.item_acquired.emit(item.id)  # M7: Gamelog-Buchung
 	Events.stats_changed.emit()
 	return true
+
+
+## Chips im Slot (P2a): leeres Array, wenn der Slot keine Chips trägt.
+func chips_in_slot(slot_index: int) -> Array:
+	return socketed_chips.get(slot_index, [])
+
+
+## Freie Sockelplätze im Slot (P2a): Die Sockelanzahl hängt von Waffe UND Tier
+## ab (WeaponData.TIER_SOCKETS), deshalb übergibt der Aufrufer die Gesamtanzahl.
+func free_sockets(slot_index: int, sockets_total: int) -> int:
+	return maxi(0, sockets_total - chips_in_slot(slot_index).size())
 
 
 func item_stack_count(item_id: StringName) -> int:
