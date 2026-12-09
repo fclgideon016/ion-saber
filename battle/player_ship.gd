@@ -19,6 +19,12 @@ var dead := false
 var _slots: Array = []  ## MAX_SLOTS Einträge aus WeaponRuntime (oder null)
 var _flash_time: float = 0.0
 var _stutter: Vector2 = Vector2.ZERO
+## Todesanimation (M4b): Wrack brennt ~1,2 s (Detonations-Frames + Screenshake),
+## danach erst das Niederlage-Overlay.
+const DEATH_DURATION := 1.2
+var _death_time := 0.0
+var _death_step := -1
+var _death_emitted := false
 
 
 class WeaponRuntime:
@@ -53,6 +59,7 @@ func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	if dead:
+		_process_death(delta)
 		return
 	if _flash_time > 0.0:
 		_flash_time -= delta
@@ -193,7 +200,36 @@ func _die() -> void:
 	dead = true
 	battlefield.vfx.kill_burst(global_position)
 	battlefield.add_trauma(0.7)
-	defeated.emit()
+	## Todesanimation läuft in _process_death; defeated (=> Niederlage-Overlay)
+	## feuert erst, wenn das Wrack ausgebrannt ist.
+	_death_time = DEATH_DURATION
+	_death_step = -1
+	_death_emitted = false
+
+
+## Pixel-Art-Zerstörung des eigenen Schiffs: Trümmer-Burst, gestaffelte
+## Detonations-Frames, kurzer Screenshake und Ausbrennen — analog zu den
+## Gegnerschiffen, nur länger sichtbar (Spec §3).
+func _process_death(delta: float) -> void:
+	if _death_time <= 0.0:
+		return
+	_death_time -= delta
+	var step := int(floor((DEATH_DURATION - _death_time) / 0.3))
+	if step > _death_step:
+		_death_step = step
+		var jitter := Vector2(randf_range(-10.0, 10.0), randf_range(-8.0, 8.0)).round()
+		if step % 2 == 0:
+			battlefield.vfx.kill_burst(global_position + jitter)
+		else:
+			battlefield.vfx.detonation(global_position + jitter)
+		battlefield.add_trauma(0.22)
+	## Ausbrennen: dunkler werdendes Wrack + letztes Zucken im Pixel-Raster.
+	modulate = Color(1.0, 1.0 - 0.5 * (1.0 - clampf(_death_time / DEATH_DURATION, 0.0, 1.0)), 1.0 - 0.7 * (1.0 - clampf(_death_time / DEATH_DURATION, 0.0, 1.0)))
+	offset = Vector2(randf_range(-2.0, 2.0), randf_range(-2.0, 2.0)).round() if _death_time > 0.0 else Vector2.ZERO
+	if _death_time <= 0.0 and not _death_emitted:
+		_death_emitted = true
+		visible = false
+		defeated.emit()
 
 
 func _try_fire(rt: WeaponRuntime) -> bool:

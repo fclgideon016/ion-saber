@@ -59,36 +59,44 @@ static func _build_groups() -> void:
 		{
 			"id": &"patrouille_a",
 			"name": "Patrouille A",
-			"composition": [{"id": &"schrott_drohne", "count": 2}, {"id": &"korsaren_fregatte", "count": 1}],
+			"composition": [{"id": &"schrott_drohne", "count": 3}, {"id": &"korsaren_fregatte", "count": 1}],
 		},
 		{
 			"id": &"schwarm_spaeher",
 			"name": "Schwarm-Späher",
-			"composition": [{"id": &"schrott_drohne", "count": 4}],
+			"composition": [{"id": &"schrott_drohne", "count": 5}],
 		},
 		{
 			"id": &"schild_konvoi",
 			"name": "Schild-Konvoi",
-			"composition": [{"id": &"schild_korvette", "count": 1}, {"id": &"korsaren_fregatte", "count": 2}],
+			"composition": [
+				{"id": &"schild_korvette", "count": 1},
+				{"id": &"korsaren_fregatte", "count": 1},
+				{"id": &"schrott_drohne", "count": 2},
+			],
 		},
 		{
 			"id": &"schwerer_stosstrupp",
 			"name": "Schwerer Stoßtrupp",
-			"composition": [{"id": &"artillerie_kreuzer", "count": 1}, {"id": &"schrott_drohne", "count": 2}],
+			"composition": [{"id": &"artillerie_kreuzer", "count": 1}, {"id": &"schrott_drohne", "count": 3}],
 		},
 		{
 			"id": &"vanguard_flottille",
 			"name": "Vanguard-Flottille",
 			"composition": [
 				{"id": &"artillerie_kreuzer", "count": 1},
-				{"id": &"schild_korvette", "count": 1},
 				{"id": &"korsaren_fregatte", "count": 2},
+				{"id": &"schrott_drohne", "count": 2},
 			],
 		},
 		{
 			"id": &"overlord_verband",
 			"name": "Overlord-Verband",
-			"composition": [{"id": &"overlord_kreuzer", "count": 1}, {"id": &"schild_korvette", "count": 2}],
+			"composition": [
+				{"id": &"overlord_kreuzer", "count": 1},
+				{"id": &"schild_korvette", "count": 1},
+				{"id": &"schrott_drohne", "count": 2},
+			],
 		},
 	]
 
