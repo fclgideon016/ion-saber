@@ -1,0 +1,48 @@
+class_name Stats
+extends RefCounted
+## Additive Stat-Berechnung nach Spec §2.8:
+##   Endwert = (Basis + Flat) * (1.0 + Prozent / 100)
+## Alle Systeme (HUD, Waffen, Kampf) lesen Stats ausschließlich über diese Klasse.
+
+## Basiswerte des Spielerschiffs. Schaden/Angriffstempo basieren auf 100 (= 100 %),
+## Hülle auf 100 (Spec §2.8). Feintuning zentral hier.
+const PLAYER_BASE_STATS := {
+	StatType.Type.DAMAGE: 100.0,
+	StatType.Type.CRIT_CHANCE: 5.0,
+	StatType.Type.CRIT_DAMAGE: 50.0,
+	StatType.Type.ATTACK_SPEED: 100.0,
+	StatType.Type.HULL: 100.0,
+	StatType.Type.SHIELD: 20.0,
+	StatType.Type.SHIELD_REGEN: 1.0,
+	StatType.Type.REFLECTOR: 0.0,
+	StatType.Type.HULL_REGEN: 0.5,
+}
+
+var _base: Dictionary
+var _flat: Dictionary = {}
+var _percent: Dictionary = {}
+
+
+func _init(base: Dictionary = PLAYER_BASE_STATS) -> void:
+	_base = base.duplicate()
+
+
+func reset() -> void:
+	_flat.clear()
+	_percent.clear()
+
+
+func add_modifier(mod: StatModifier) -> void:
+	_flat[mod.stat] = float(_flat.get(mod.stat, 0.0)) + mod.flat
+	_percent[mod.stat] = float(_percent.get(mod.stat, 0.0)) + mod.percent
+
+
+func get_value(stat: StatType.Type) -> float:
+	var base := float(_base.get(stat, 0.0))
+	var flat := float(_flat.get(stat, 0.0))
+	var percent := float(_percent.get(stat, 0.0))
+	return (base + flat) * (1.0 + percent / 100.0)
+
+
+func get_value_int(stat: StatType.Type) -> int:
+	return int(round(get_value(stat)))

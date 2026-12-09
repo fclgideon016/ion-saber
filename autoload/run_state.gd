@@ -1,0 +1,98 @@
+extends Node
+## Zentraler Run-Zustand (Autoload "RunState", Spec §1.1/§5).
+## Regel: Sämtlicher run-transienter Zustand lebt hier und wird AUSSCHLIESSLICH
+## über reset_run() zurückgesetzt — lückenlos, kein State-Leak zwischen Runs.
+## Neue Systeme MÜSSEN ihre Felder hier anlegen und in reset_run() leeren.
+
+const STARTING_CREDITS := 40
+const NODES_PER_ZONE := 10
+
+## Knotenstatus (Spec §2.6) — genau einer pro Knoten.
+enum NodeStatus { LOCKED, REACHABLE, CURRENT, VISITED }
+
+var run_active := false
+var credits := 0
+
+## Run-Verlauf / Sternenkarte
+var zone_index := 0
+var node_index := 0                      ## aktueller Knoten, 1-basiert; 0 = Run noch nicht gestartet
+var node_statuses: Dictionary = {}       ## int (1-basiert) -> NodeStatus
+
+## Tempo & Statistik (Spec §5: vollständige Durchlaufdaten)
+var speed := 1.0                         ## 1x / 2x / 4x — logische Stufe; Kampf setzt Engine.time_scale
+var run_time := 0.0
+var battle_count := 0
+var battles_won := 0
+var kills := 0
+
+## Stats
+var stats: Stats
+
+# TODO(phase-2): Chips inkl. Sockel-Belegung, Items, Artefakte — hier anlegen und in reset_run() leeren.
+# TODO(phase-3): Schmiede-Nutzungen & Gebührenstufe, Knotenwahl-Verlauf, Zonen.
+
+
+func _ready() -> void:
+	reset_run()
+
+
+func reset_run() -> void:
+	## Atomarer Run-Reset (Spec §1.1): deterministisch bei Null starten.
+	run_active = false
+	credits = STARTING_CREDITS
+	zone_index = 0
+	node_index = 0
+	node_statuses = {}
+	speed = 1.0
+	run_time = 0.0
+	battle_count = 0
+	battles_won = 0
+	kills = 0
+	stats = Stats.new()
+	Events.credits_changed.emit(credits)
+	Events.stats_changed.emit()
+
+
+func start_run() -> void:
+	reset_run()
+	run_active = true
+	node_index = 1
+	node_statuses = {1: NodeStatus.CURRENT}
+	for n in range(2, NODES_PER_ZONE + 1):
+		node_statuses[n] = NodeStatus.REACHABLE
+	Events.run_started.emit()
+
+
+func set_speed(multiplier: float) -> void:
+	speed = multiplier
+	Events.speed_changed.emit(multiplier)
+
+
+func add_credits(amount: int) -> void:
+	credits = maxi(0, credits + amount)
+	Events.credits_changed.emit(credits)
+
+
+func spend_credits(amount: int) -> bool:
+	if credits < amount:
+		return false
+	add_credits(-amount)
+	return true
+
+
+func get_stat(stat: StatType.Type) -> float:
+	return stats.get_value(stat)
+
+
+func get_stat_int(stat: StatType.Type) -> int:
+	return stats.get_value_int(stat)
+
+
+func advance_node() -> void:
+	## Atomarer Knoten-Übergang: aktueller Knoten wird besucht, nächster wird aktuell.
+	if node_statuses.get(node_index, NodeStatus.LOCKED) == NodeStatus.CURRENT:
+		node_statuses[node_index] = NodeStatus.VISITED
+	node_index = mini(node_index + 1, NODES_PER_ZONE + 1)
+	if node_index <= NODES_PER_ZONE:
+		node_statuses[node_index] = NodeStatus.CURRENT
+		Events.node_entered.emit(node_index)

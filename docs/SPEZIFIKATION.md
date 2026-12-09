@@ -1,0 +1,149 @@
+# Ion Saber — Gesamtspezifikation (Zusammenfassung)
+
+> Verbindliche Quelle: Google-Dokument „Ion Saber – Gesamtspezifikation (Neuaufbau ab Stand 0)“.
+> Diese Datei fasst die Spec zusammen und markiert den Umfang je Phase.
+
+## 1. Spielidentität & Grundprinzipien
+
+Sci-Fi-Roguelite-**Auto-Battler**: Ein Raumschiff (kleiner Kreuzer) als Einheit durch
+Zonen/Sektoren und Knoten; kein Danmaku-Skill-Test, sondern Build-Loop aus Waffen,
+Sockel-Chips, Items mit leichten Trade-offs und regelbrechenden Artefakten.
+
+Verbindliche Abgrenzungen:
+- **Auto-Gefechte** statt aktivem Kampf-Mikromanagement; Spieler entscheidet Build,
+  Tausch, Käufe, Reparaturen, Knotenwahl zwischen den Kämpfen.
+- **Keine taktische Pause:** Echtzeit mit Tempo-Stufen (1× / 2× / 4×).
+- **Keine simulierte Crew** (Schiff = geschlossene Einheit; Scars zurückgestellt).
+- **Keine linearen Wellen, kein Timer-Druck:** feste Gegnergruppen auf der Sternenkarte;
+  höchstens eine Notfall-Sicherung bei extremen Dauerkämpfen.
+- **Keine Schiffsbewegung / kein Einfliegen** (eigenes wie gegnerisch).
+- **Hitze & Venten** vorerst zurückgestellt.
+- **Simulations-Bot & JSONL-Gamelog von Anfang an** (F9, 4×), Log-Hygiene: alte
+  Log-Dateien werden vor jeder Messreihe verworfen.
+- **Sauberer Run-Reset:** `RunState.reset_run()` setzt lückenlos alles Transiente zurück
+  (Knotenfortschritt, Waffenslots, Tiers, Sockel/Chips, Items, Artefakte,
+  Schmiede-Nutzungen & Gebührenstufe, Geschwindigkeit, Kampf-Zähler).
+- **Atomare Knoten-Übergänge** ohne State-Leak.
+
+## 2. Kernsysteme
+
+### 2.1 Kampfknoten & Gegner
+Kampf läuft automatisch bis Sieg (alle Gegner tot) oder Niederlage (Hülle 0).
+Ziel: standardmäßig vorderstes/nächstes gültiges Ziel, außer Waffe wählt anders.
+Schaden trifft **zuerst Schild, dann Hülle**. Notfall-Limit: nach 90 s eskalierender
+Notfall-Schaden.
+
+Gegnertypen (Zone 1): Schrott-Drohne (~22 HP, 5 Schaden, Swarm/Flanke) ·
+Korsaren-Fregatte (~48/15, 9 Schaden) · Schild-Korvette (~40/35, 6 Schaden) ·
+Artillerie-Kreuzer (~65/10, 16 Schaden, selten aber hart) · **Overlord-Kreuzer**
+(Knoten 10, ~180/50, Ring-/Salven-Angriffe + Begleit-Drohnen).
+
+Feste Gegnergruppen (10-Knoten-Testzone):
+| Phase | Gruppe | Zusammensetzung |
+|---|---|---|
+| Früh (1–3) | Patrouille A | 2× Drohne + 1× Fregatte |
+| Früh (1–3) | Schwarm-Späher | 4× Drohne |
+| Mitte (4–7) | Schild-Konvoi | 1× Korvette + 2× Fregatte |
+| Mitte (4–7) | Schwerer Stoßtrupp | 1× Artillerie + 2× Drohne |
+| Spät (8–9) | Vanguard-Flottille | 1× Artillerie + 1× Korvette + 2× Fregatte |
+| Ende (10) | Overlord-Verband (Boss) | 1× Overlord + 2× Korvette |
+
+### 2.2 Hitze & Venten — zurückgestellt.
+
+### 2.3 Waffen, Tiers, Sockel & Auto-Merging
+- Run-Start ohne Chips, **1 Startwaffe aus 7** auf Tier I (1 Chip-Sockel).
+- Genau **4 Waffenslots** (Index 0..3).
+- Merge erfordert Kopie derselben Tierstufe. Freier Slot → Kauf ablegen. Alle Slots
+  belegt + Kopie vorhanden → **Auto-Merge** (Chips bleiben erhalten, neue Sockelplätze
+  nutzbar). Keine Kopie → klare **Slot-voll-Meldung**, Kauf abgelehnt.
+- Sockel-Progression: Tier I = 1, II = 2, III = 2, IV = 3.
+
+Die 7 Startwaffen (Tier I): Impuls-Repeater (12 · 1,2/s — Rhythmus-Salve) ·
+Bogen-Emitter (10 · 0,85/s — Ketten-Übersprung) · Schwerer Rail-Beschleuniger
+(36 · 0,4/s — Panzerbrecher-Impuls) · Streusalven-Werfer (4× 4 · 0,9/s — Splitter-Fokus) ·
+Phasen-Lanze (9 · 1,0/s — Fokus-Eskalation) · Siphon-Pulsar (9 · 0,95/s —
+Energie-Absaugung) · Taktischer Taktgeber (8 · 1,25/s — Impuls-Kaskade).
+
+### 2.4 Chips / Items / Artefakte *(Phase 2)*
+8 Chips (+Chip+-Varianten für die Ionenschmiede), 1-aus-3-Chip-Wahl nach jedem
+gewonnenen Kampf; 8 Items mit leichten Trade-offs; 5 Regelbrecher-Artefakte
+(Überladungs-Relais, Instabiler Resonanzkern, Aegis-Inverter, Schrott-Alchemist,
+Kaskaden-Kondensator).
+
+### 2.5 Tags & Synergien *(Platzhalter)*
+`# TODO(tags): [...]`-Konvention in WeaponDB, ChipDB, ItemDB, ArtifactDB und
+Mechanik-Hooks; finale Tag-Balance folgt separat.
+
+### 2.6 Sternenkarte *(Phase 3)*
+10-Knoten-Testzone (skalierbar auf Zonen). Knotentypen: Kampf (⚔), Werft (🔧: Handel +
+Reparatur + Reroll), Ionenschmiede (⚡, ab halber Zone), Elite/Boss (💀, Knoten 10).
+Jeder Knoten hat genau einen Status: aktuell / erreichbar / besucht / gesperrt.
+
+### 2.7 Ionenschmiede *(Phase 3)*
+2–3 Nutzungen pro Run; Chip in den Ofen, steigende Credit-Gebühr; Ergebnis:
+8 % Fehlschlag / 86 % Standard-Tausch / 6 % Chip+ (mit Resonanzkern 12 %, dafür
+Hüllenkosten statt Credits). Drag-and-Drop mit sauberen Edge-Cases.
+
+### 2.8 Statistiken & Ökonomie
+**9 additive Stats:** Schaden, Krit-Chance, Krit-Schaden, Angriffstempo, Hülle,
+Schild, Schildregen, Reflektor, Hüllenregen. Formel: `Endwert = (Basis + Flat) *
+(1.0 + Prozent)`, Basis-Hülle 100. Credits über Abschüsse und Knotenbelohnungen;
+Hüllen-Reparatur in der Werft (1 Credit / 2 HP); steigende Kosten/Inflation über
+Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
+
+## 3. Präsentation (1280×720)
+
+- Eigenes Schiff links unten (4 sichtbare Waffenslots), Gegner rechts oben, seitliches
+  HUD; **keine Schiffsbewegung** — Dynamik über Projektile, Strahlen, Muzzle-Flashes,
+  Einschlänge, Schilde, Partikel.
+- **Düster-dreckiger Art-Deco-Pixel-Stil:** festes Pixel-Raster, Nearest-Neighbor,
+  klare Konturen, Dithering, Ruß/Abrieb statt Glow/Blur (letzteres untersagt).
+  Palette: sehr dunkles Grün, Gunmetal, mattes Schiefergrau, verblasstes Messing/Gold,
+  klare Funktionsfarben.
+- Code-erzeugtes Pixel-UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
+- **Sound:** schwerer, rauher Industrial-Art-Deco-Sound; Rate-Limiting auf häufige
+  Trigger; akustische Priorisierung (Schildbruch, Kill, Boss-Salve, Schmiede, Sieg);
+  Audio-Schicht über Events-Signale + Player-Pool + Bus-Routing.
+- **VFX & Screenshake:** Projektile, gezackte Kettenblitze, Fokus-Strahlen, Muzzle-
+  Flashes, Schild-Impacts/-Bruch, Sekundär-Detonationen, Partikel-Bursts — alles im
+  Pixel-Raster. Screenshake auf Pixel-Ebene bei wuchtigen Ereignissen; bei 2×/4×
+  proportional gedämpft und zeitlich gerafft.
+
+## 4. Gameplay-Loop
+
+1. Run-Start: ohne Chips → 1 aus 7 Startwaffen (Tier I).
+2. Sternenkarte: erreichbaren Knoten wählen (Kampf / Werft / Ionenschmiede ab halber
+   Zone / Boss an Knoten 10).
+3. Knoten ausführen: Auto-Kampf (Belohnung: 1 aus 3 Chips + Credits) oder Werft oder
+   Ionenschmiede.
+4. Zum nächsten Knoten bzw. nach Knoten 10 in die nächste Zone; bei Hülle 0 Run-Ende
+   mit Endscreen-Statistik und Neustart.
+
+## 5. Technische Architektur, Bot & Gamelog
+
+- Autoloads `Events` + `RunState`; DB-Klassen mit `static var` + `_build()`;
+  konsequent „setup() vor add_child()“.
+- Simulations-Bot (F9, 4×): deterministische/heuristische Strategien in Blöcken,
+  strukturierte JSONL-Logs; **Log-Hygiene:** vor jeder Messreihe alte Log-Dateien
+  verwerfen.
+- Vollständige Durchlauf- & Build-Daten: Startkonfiguration, alle Waffen (inkl. Tier
+  und Sockel-Chips inkl. Chip+), Items, Artefakte, Credits/Wirtschaft, alle Statistiken
+  (Run- und Kampfdauern), zurückgelegter Weg (Knoten-IDs, node_type, Status-Übergänge,
+  Zonenwechsel), besiegte Gegner, Kampfausgänge.
+- Diagnose: `node_type`-Snapshots (Zustand unmittelbar vor/nach Knotenwechseln,
+  Werft-Käufen/Merges, Schmiede-Aktionen, Kampfende) gegen Softlocks, Slot-Sackgassen,
+  reset-Leaks, Endlosschleifen und Laufzeitfehler.
+
+## 6. Phasenplan
+
+1. **Phase 1:** Auto-Kampf ohne Timer, perspektivisches Kampffeld, 4 Waffenslots +
+   Startauswahl + Kauf/Auto-Merging/Slot-voll, erste Bot-Messreihe (4×) & Log-Auswertung.
+2. **Phase 2:** Sockel-Progression (1/2/2/3), 1-aus-3-Chip-Belohnung, 8 Chips + Chip+,
+   8 Items mit Trade-offs, 5 Regelbrecher-Artefakte, TODO(tags)-Platzhalter,
+   Bot-Validierung.
+3. **Phase 3:** Ionenschmiede (2–3 Nutzungen, Drag-and-Drop, 8/86/6 %),
+   10-Knoten-Karte + Skalierung/Boss, umfassende Bot- & Wirtschafts-Verifikation.
+
+## 7. Zurückgestellt
+
+Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression · Gamepad.
