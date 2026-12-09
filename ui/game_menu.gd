@@ -14,6 +14,7 @@ const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
 
 var _root: Control
+var _fullscreen_button: Button
 
 
 func setup() -> void:
@@ -66,18 +67,39 @@ func _ready() -> void:
 	box.add_child(hint)
 
 	_button(box, "Steuerung & Tastenbelegung", func(): controls_requested.emit())
+	_fullscreen_button = _button(box, "VOLLBILD (F11)", _toggle_fullscreen)
+	_refresh_fullscreen_label()
 	_button(box, "Zum Startbildschirm", func(): _close(); to_start_requested.emit())
 	_button(box, "Spiel beenden", func(): quit_requested.emit())
 	_button(box, "Zurück (Esc)", func(): _close())
 
 
-func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> void:
+func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = Vector2(320, 42)
 	button.add_theme_font_size_override("font_size", 15)
 	button.pressed.connect(on_pressed)
 	parent.add_child(button)
+	return button
+
+
+## Vollbild-Umschalter (F11 oder Menü-Button): behebt versetzte/große
+## Fenster auf kleinen Monitoren — das logische 1280x720-Raster skaliert
+## per canvas_items-Stretch automatisch auf die volle Bildschirmgröße.
+func _toggle_fullscreen() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_refresh_fullscreen_label()
+
+
+func _refresh_fullscreen_label() -> void:
+	if _fullscreen_button == null:
+		return
+	var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	_fullscreen_button.text = "FENSTERMODUS (F11)" if fs else "VOLLBILD (F11)"
 
 
 func toggle() -> void:

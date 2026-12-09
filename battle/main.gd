@@ -69,6 +69,8 @@ func _input(event: InputEvent) -> void:
 				_set_speed(4.0)
 			KEY_ESCAPE:
 				_toggle_menu()
+			KEY_F11:
+				game_menu._toggle_fullscreen()
 
 
 func _toggle_menu() -> void:

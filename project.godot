@@ -25,8 +25,9 @@ gdscript/warnings/unused_signal=0
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/size/window_width_override=2560
-window/size/window_height_override=1440
+; Standard: Vollbild — das 2560x1440-Fenster wirkte auf kleineren Monitoren
+; versetzt/abgeschnitten. Umschaltbar per F11 oder Spielmenü.
+window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 

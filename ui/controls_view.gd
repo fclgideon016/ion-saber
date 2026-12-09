@@ -72,6 +72,7 @@ func _ready() -> void:
 	_line(keys_box, "1 / 2 / 4", "Spieltempo 1x / 2x / 4x — nie erforderlich")
 	_line(keys_box, "F9", "Simulations-Bot an/aus (folgt mit der Messreihe, M6)")
 	_line(keys_box, "Esc", "Spielmenü öffnen/schließen — KEINE taktische Pause, der Kampf läuft weiter")
+	_line(keys_box, "F11", "Vollbild an/aus (auch als Button im Spielmenü)")
 
 	var close := Button.new()
 	close.text = "Schließen"
