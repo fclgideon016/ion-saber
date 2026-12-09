@@ -13,12 +13,12 @@ const PLAYER_BASE_STATS := {
 	StatType.Type.ATTACK_SPEED: 100.0,
 	StatType.Type.HULL: 100.0,
 	StatType.Type.SHIELD: 20.0,
-	## TODO(balancing): Schildregen bewusst über Spec-Basiswert (1,0) auf 2,5 —
-	## M4b-Nachjustierung: Knoten 1–3 waren ohne Werft-Besuch nicht überlebbar.
-	StatType.Type.SHIELD_REGEN: 2.5,
+	## TODO(balancing): Schildregen bewusst über Spec-Basiswert (1,0) auf 4,0 —
+	## M4b-Nachjustierung (2. Stufe): Sustain soll Schild-frontrunning tragfähig machen.
+	StatType.Type.SHIELD_REGEN: 4.0,
 	StatType.Type.REFLECTOR: 0.0,
-	## TODO(balancing): Hüllenregen bewusst über Spec-Basiswert (0,5) auf 1,5 (M4b).
-	StatType.Type.HULL_REGEN: 1.5,
+	## TODO(balancing): Hüllenregen bewusst über Spec-Basiswert (0,5) auf 2,5 (M4b, 2. Stufe).
+	StatType.Type.HULL_REGEN: 2.5,
 }
 
 var _base: Dictionary
