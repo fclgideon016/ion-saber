@@ -174,11 +174,20 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
 - Balancing-Stand nach Messreihe 1 (100 Bot-Runs, alles TODO(balancing)):
   Hülle 200, Schildregen 4,0/s, Hüllenregen 0 (nur Werft/Items);
   Gegner-Schaden-Rampe 0,30 → 0,48 (Anfang leicht angehoben, Ende gleich);
-  Overlord-DPS −20 % (11,2 statt 14); Item-Preise global −15 %;
-  Auto-Merge-Käufe −40 % Preis (Merge-Anreiz, Tier-Progression erlebbar)
+  Overlord-DPS −20 % (11,2 statt 14); Item-Preise global −15 %
 - Messreihe-1-Befunde: Sieg-Raten TEMPO-KAUF/SPAR 91 % vs. SUSTAIN 30 %;
   Hüllenverlust konzentriert auf Knoten 8–10 (vorher 1–7 ≈ 0); Notfall-
   Sicherung 0 Trigger in 100 Runs; Leak-Audit 100 % sauber; 0 Softlocks
+- Messreihe 2 (50 Runs, nach Balancing): SUSTAIN 66,7 % (Ziel 60–70 %
+  getroffen), TEMPO-KAUF 94 %, SPAR 80 %; Item-Käufe/Run 2,4 → 2,9;
+  Boss-Niederlagen halbiert; Hüllenverlust jetzt über alle Knoten verteilt.
+  Offen (bewusst auf Phase 2 verschoben): Credit-Hortung bei SPAR (⌀ 212)
+  und Zins-/Kauf-Senken entstehen mit Chips/Artefakten neu.
+- Messreihe-2-Beschluss: höhere Tierstufen DIREKT kaufbar — Werft-Karte
+  zeigt Tier+1 einer besessenen Waffe zum Aufpreis (volle Preisstaffelung);
+  Kauf wertet die vorhandene Kopie in place auf (Events.weapon_merged);
+  Waffen auf Max-Tier werden nicht mehr angeboten. Ersetzt den MR1-
+  Merge-Rabatt (−40 %), der nur selten griff.
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).

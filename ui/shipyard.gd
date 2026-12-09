@@ -2,7 +2,8 @@ class_name Shipyard
 extends CanvasLayer
 ## Werft (Spec §2.3/§2.4, M4b): Kauf-Station nach den Knoten 3, 6 und 9.
 ## 4 zufällige Karten aus dem 15er-Pool (7 Startwaffen + 8 Start-Items),
-## Preise +10 % pro Knoten, Auto-Merge bei vollem Slot, klare SLOT-VOLL-Meldung,
+## Preise +10 % pro Knoten, höhere Tierstufen direkt kaufbar (Karte zeigt
+## Tier+1 besessener Waffen, Messreihe 2), klare SLOT-VOLL-Meldung,
 ## Voll-Reparatur (1 Credit / 2 HP), Weiter-Button mit kostenlosem Schild-Füllung.
 ## Chips/Artefakte bleiben Phase 2 (TODO(phase-2): Angebots-Pool erweitern).
 
@@ -11,10 +12,8 @@ signal shipyard_done
 const CARD_COUNT := 4
 const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
 const REPAIR_HP_PER_CREDIT := 2.0   ## 1 Credit / 2 HP
-## TODO(balancing): Messreihe 1 (100 Bot-Runs) — nur 2× Tier 3 erreicht, SPAR
-## hortet ⌀ 208 Credits. Merge-Käufe −40 % als Anreiz, Tier-Progression
-## erlebbar zu machen.
-const MERGE_DISCOUNT := 0.6
+## Messreihe-2-Beschluss: höhere Tierstufen direkt kaufbar (Karte zeigt
+## Tier+1 besessener Waffen; Direkt-Upgrade zum Aufpreis statt Kopien-Sammeln).
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
 const PARCHMENT := Color(0.85, 0.87, 0.82)
@@ -110,27 +109,15 @@ func _price(base: int) -> int:
 	return int(round(float(base) * factor))
 
 
-## Waffen-Kartenpreis: wie _price, aber mit Merge-Rabatt, wenn der Kauf
-## garantiert zu einem Auto-Merge führt (TODO(balancing): Messreihe 1).
+## Waffen-Kartenpreis (Messreihe-2-Beschluss: höhere Tierstufen direkt
+## kaufbar): Karte zeigt die NÄCHSTE Tierstufe — unbesessen Tier 1, besessen
+## Direkt-Upgrade auf Tier+1 zum entsprechenden Aufpreis (volle Preisstaffel).
 func _weapon_card_price(weapon: WeaponData) -> int:
-	var tier: int = maxi(1, player.highest_tier_of(weapon.id))
-	var price := _price(weapon.price_for_tier(tier))
-	if _would_merge(weapon, tier):
-		price = int(round(float(price) * MERGE_DISCOUNT))
-	return price
-
-
-## Führt dieser Kauf zu einem Auto-Merge? Genau dann, wenn add_weapon nicht
-## ablegen kann: kein freier Slot, Kopie der Kauf-Stufe vorhanden, Tier < Max.
-func _would_merge(weapon: WeaponData, tier: int) -> bool:
-	if tier < 1 or tier >= WeaponData.MAX_TIER:
-		return false
-	if player.highest_tier_of(weapon.id) != tier:
-		return false
-	for info in player.get_slot_info():
-		if int(info["tier"]) == 0:
-			return false
-	return true
+	var owned_tier := player.highest_tier_of(weapon.id)
+	if owned_tier >= WeaponData.MAX_TIER:
+		return 0  # ausgebaut — wird im Angebots-Pool gefiltert
+	var tier: int = mini(owned_tier + 1, WeaponData.MAX_TIER) if owned_tier > 0 else 1
+	return _price(weapon.price_for_tier(tier))
 
 
 func _build_offers() -> void:
@@ -139,6 +126,8 @@ func _build_offers() -> void:
 		child.queue_free()
 	var pool: Array = []
 	for weapon in WeaponsDB.get_all():
+		if player.highest_tier_of(weapon.id) >= WeaponData.MAX_TIER:
+			continue  # ausgebaut — keine Karten für Max-Tier-Waffen
 		pool.append({"kind": &"weapon", "data": weapon})
 	for item in ItemsDB.get_all():
 		pool.append({"kind": &"item", "data": item})
@@ -189,17 +178,18 @@ func _make_card(offer: Dictionary) -> PanelContainer:
 
 	if offer["kind"] == &"weapon":
 		var weapon: WeaponData = offer["data"]
-		## Angebot zeigt die höchste besessene Tierstufe (Kauf = Kopie dieser
-		## Stufe; freier Slot -> ablegen, voller Slot + Kopie -> Auto-Merge).
-		var tier: int = maxi(1, player.highest_tier_of(weapon.id))
+		## Messreihe-2-Beschluss: Karte zeigt die NÄCHSTE Tierstufe —
+		## unbesessen Tier 1 (ablegen), besessen Direkt-Upgrade auf Tier+1.
+		var owned_tier := player.highest_tier_of(weapon.id)
+		var tier: int = mini(owned_tier + 1, WeaponData.MAX_TIER) if owned_tier > 0 else 1
 		var price := _weapon_card_price(weapon)
 		_bot_cards.append({"kind": &"weapon", "id": weapon.id, "data": weapon, "price": price, "button": buy})
 		title.text = "%s — Tier %d" % [weapon.display_name, tier]
 		price_label.text = "Preis: %d Credits" % price
-		if _would_merge(weapon, tier):
-			info.text = "AUTO-MERGE-Angebot (−40 %% Preis): Kauf merged sofort zu Tier %d." % (tier + 1)
+		if owned_tier > 0:
+			info.text = "DIREKT-UPGRADE: vorhandene Kopie wird zu Tier %d aufgewertet." % tier
 		else:
-			info.text = "Kauf legt eine Kopie ab oder merged automatisch (Slots voll)."
+			info.text = "Kauf legt die Waffe in einen freien Slot (Tier 1)."
 		Tooltip.instance.attach(panel, weapon.display_name, Tooltip.weapon_lines(weapon, tier))
 		buy.text = "Kaufen (%d)" % price
 		buy.pressed.connect(func(): _buy_weapon(offer, price, tier, status, buy, price_label))
@@ -221,6 +211,8 @@ func _buy_weapon(offer: Dictionary, price: int, tier: int, status: Label, buy: B
 	## Preis beim Klick neu berechnen: frühere Käufe in diesem Werft-Besuch
 	## können aus einem Normal-Kauf einen Auto-Merge (Rabatt) gemacht haben.
 	price = _weapon_card_price(weapon)
+	if price <= 0:
+		return  # Waffe ausgebaut (Max-Tier) — sollte nie angeboten werden
 	price_label.text = "Preis: %d Credits" % price
 	buy.text = "Kaufen (%d)" % price
 	if RunState.credits < price:

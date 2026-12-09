@@ -99,8 +99,25 @@ func _process(delta: float) -> void:
 
 
 func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
-	## Kauf-Regel (Spec §2.3): freier Slot -> ablegen; Slots voll + Kopie -> Auto-Merge;
-	## Slots voll ohne Kopie -> Slot-voll-Ablehnung.
+	## Kauf-Regel (Spec §2.3; Messreihe-2-Beschluss: höhere Tierstufen direkt
+	## kaufbar): Unbesessene Waffe -> ablegen. Bereits besessen -> die höchste
+	## Kopie wird DIREKT auf die gekaufte (nächsthöhere) Tierstufe aufgewertet
+	## — unabhängig von freien Slots. Slots voll + unbekannte Waffe ->
+	## Slot-voll-Ablehnung.
+	var owned_tier := highest_tier_of(weapon.id)
+	if owned_tier > 0:
+		if tier <= owned_tier:
+			Events.weapon_purchase_rejected.emit(weapon.id, &"tier_zu_niedrig")
+			return {"ok": false, "reason": &"tier_zu_niedrig"}
+		for i in MAX_SLOTS:
+			var rt = _slots[i]
+			if rt != null and rt.data.id == weapon.id and rt.tier == owned_tier:
+				rt.tier = tier
+				Events.weapon_merged.emit(weapon.id, owned_tier, tier)
+				battlefield.add_trauma(0.12)
+				return {"ok": true, "merged": true, "tier": tier}
+		Events.weapon_purchase_rejected.emit(weapon.id, &"slots_voll")
+		return {"ok": false, "reason": &"slots_voll"}
 	for i in MAX_SLOTS:
 		if _slots[i] == null:
 			var rt := WeaponRuntime.new()
@@ -109,13 +126,6 @@ func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
 			_slots[i] = rt
 			Events.weapon_acquired.emit(weapon.id, tier)
 			return {"ok": true, "merged": false, "slot": i}
-	if tier < WeaponData.MAX_TIER:
-		for rt in _slots:
-			if rt != null and rt.data.id == weapon.id and rt.tier == tier:
-				rt.tier += 1
-				Events.weapon_merged.emit(weapon.id, tier, rt.tier)
-				battlefield.add_trauma(0.12)
-				return {"ok": true, "merged": true, "tier": rt.tier}
 	Events.weapon_purchase_rejected.emit(weapon.id, &"slots_voll")
 	return {"ok": false, "reason": &"slots_voll"}
 

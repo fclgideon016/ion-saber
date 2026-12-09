@@ -7,7 +7,8 @@ Sci-Fi-Roguelite-**Auto-Battler** in **Godot 4** (GDScript, 2D) — Neuaufbau ab
 
 Kein präzises Bullet-Hell-Ausweichen: Waffen feuern selbstständig, Schiffe stehen fest,
 Spannung entsteht aus Build-Wahl, Synergien und Effekt-Dichte. Der Spieler entscheidet
-zwischen den Gefechten (Werft-Käufe, Merges, Reparatur).
+zwischen den Gefechten (Werft-Käufe, Direkt-Upgrades auf die nächste
+Tierstufe, Reparatur).
 
 ## Aktueller Umfang (Phase 1, Stand M4d)
 
@@ -52,7 +53,7 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 
 | Eingabe | Wirkung |
 |---|---|
-| Maus | Run starten, Waffe wählen, Werft-Käufe/Auto-Merge, Reparatur, Menü-Buttons |
+| Maus | Run starten, Waffe wählen, Werft-Käufe/Direkt-Upgrades, Reparatur, Menü-Buttons |
 | Hover | Pause-sichere Tooltips (Waffen, Items, Stats, Gegner, Knoten) |
 | 1 / 2 / 4 | Tempo 1× / 2× / 4× (optional) |
 | Esc | Spielmenü öffnen/schließen — pausiert zusätzlich, kein tree-pause |
