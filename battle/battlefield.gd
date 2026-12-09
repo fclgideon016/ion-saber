@@ -15,9 +15,9 @@ const ENEMY_SLOTS: Array[Vector2] = [
 ## M4b: Gegner deutlich präsenter im Pixel-Raster, gestaffelt per Slot-Tiefe.
 const ENEMY_BASE_SCALE := 2.6
 ## Zonen-Rampe für den Gegner-Schaden (M4b, TODO(balancing)): Spec-Basisprofile
-## gelten am Zonenende; Knoten 1 startet sanft bei 55 %, linear bis 110 %.
-const ENEMY_DAMAGE_START := 0.55
-const ENEMY_DAMAGE_END := 1.10
+## gelten als Obergrenze; Knoten 1 startet sanft bei 40 %, linear bis 80 %.
+const ENEMY_DAMAGE_START := 0.40
+const ENEMY_DAMAGE_END := 0.80
 const EMERGENCY_TIME := 90.0
 const EMERGENCY_STEP := 15.0
 const EMERGENCY_BONUS := 0.4
@@ -107,6 +107,9 @@ func _process(delta: float) -> void:
 			emergency_active = true
 		if player != null and not player.dead and living_enemy_count() == 0:
 			battle_active = false
+			## Sieg = sofortige Projektile-Räumung: Nachkommende Gegnerschüsse
+			## dürfen den Sieg nicht mehr in einen nachträglichen Tod kippen.
+			_clear_projectiles()
 			Events.battle_ended.emit(current_node, true, battle_time)
 			battle_over.emit(true, battle_time)
 	_update_shake(delta)
@@ -361,5 +364,12 @@ func _on_player_defeated() -> void:
 	if not battle_active:
 		return
 	battle_active = false
+	_clear_projectiles()
 	Events.battle_ended.emit(current_node, false, battle_time)
 	battle_over.emit(false, battle_time)
+
+
+## Räumt alle fliegenden Projektile (Sieg-/Niederlage-Schnitt, M4b-Fix).
+func _clear_projectiles() -> void:
+	for child in projectiles_node.get_children():
+		child.queue_free()

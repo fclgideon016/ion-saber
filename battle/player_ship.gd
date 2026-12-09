@@ -155,7 +155,9 @@ func add_shield(amount: float) -> void:
 ## source bewusst untypisiert (EnemyShip oder null/freed) — der Reflektor-
 ## Kanal prüft selbst auf Validität, bevor er zurückschlägt.
 func take_hit(amount: float, source = null) -> void:
-	if dead:
+	## Schaden zählt nur im aktiven Kampf — nach dem Sieg (Kampfende) treffen
+	## nachkommende Projektile nicht mehr (Fix: nachträgliche Tode/Hänger).
+	if dead or not battlefield.battle_active:
 		return
 	var remaining := amount
 	if shield > 0.0:
