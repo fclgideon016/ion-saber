@@ -138,6 +138,30 @@ func close() -> void:
 		if child is ControlsView:
 			child.queue_free()
 	visible = false
+	_bot_chosen = false
+
+
+## M6: Bot-Waffenwahl — erste verfügbare Präferenz (sonst Zufall), exakt
+## derselbe Pfad wie der Maus-Klick (run_started-Signal → main._start_run).
+func bot_choose(preferred: Array) -> void:
+	if _bot_chosen or not visible:
+		return
+	_bot_chosen = true
+	var all: Array = []
+	for weapon in WeaponsDB.get_all():
+		all.append(weapon.id)
+	var choice: StringName = &""
+	for pid in preferred:
+		if pid in all:
+			choice = pid
+			break
+	if choice == &"":
+		choice = all[randi() % all.size()]
+	print("[AutoPilot] Startwaffe: %s" % choice)
+	run_started.emit(choice)
+
+
+var _bot_chosen := false
 
 
 func _show_weapons() -> void:

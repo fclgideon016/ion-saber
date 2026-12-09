@@ -9,6 +9,7 @@ signal controls_requested
 signal to_start_requested
 signal quit_requested
 signal menu_toggled(open: bool)  ## M4c-Feedback: Öffnen/Schließen pausiert zusätzlich.
+signal bot_toggled  ## M6: Simulations-Bot umschalten (F9 parallel möglich).
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
@@ -69,6 +70,7 @@ func _ready() -> void:
 	_button(box, "Steuerung & Tastenbelegung", func(): controls_requested.emit())
 	_fullscreen_button = _button(box, "VOLLBILD (F11)", _toggle_fullscreen)
 	_refresh_fullscreen_label()
+	_button(box, "BOT (F9)", func(): bot_toggled.emit())  ## M6: Simulations-Bot
 	_button(box, "Zum Startbildschirm", func(): _close(); to_start_requested.emit())
 	_button(box, "Spiel beenden", func(): quit_requested.emit())
 	_button(box, "Zurück (Esc)", func(): _close())

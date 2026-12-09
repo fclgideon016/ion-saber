@@ -17,7 +17,10 @@ var player: PlayerShip = null
 var shipyard: Shipyard = null
 var game_menu: GameMenu = null
 var start_screen: StartScreen = null
+var autopilot: AutoPilot = null
 var _overlay: CanvasLayer = null
+var _overlay_kind: StringName = &""          ## &"victory" / &"end" (M6 Bot)
+var _overlay_action: Callable = Callable()   ## Bot-Continue (M6): gleicher Pfad wie Klick
 
 
 func _ready() -> void:
@@ -45,11 +48,16 @@ func _ready() -> void:
 	game_menu.to_start_requested.connect(_on_to_start)
 	game_menu.quit_requested.connect(func(): get_tree().quit())
 	game_menu.menu_toggled.connect(_on_menu_toggled)
+	game_menu.bot_toggled.connect(_toggle_bot)
 	add_child(game_menu)
 	# M4c: eigener Startbildschirm (Layer 40) statt Overlay — tooltip-fähig.
 	start_screen = StartScreen.new()
 	start_screen.run_started.connect(_start_run)
 	add_child(start_screen)
+	# M6: Simulations-Bot (F9 / MENÜ-Button) — statics überleben Szenen-Reloads.
+	autopilot = AutoPilot.new()
+	autopilot.setup(self)  # setup() vor add_child() — strikt (Spec §5)
+	add_child(autopilot)
 
 
 func _exit_tree() -> void:
@@ -74,6 +82,8 @@ func _input(event: InputEvent) -> void:
 				_toggle_menu()
 			KEY_F11:
 				game_menu._toggle_fullscreen()
+			KEY_F9:
+				_toggle_bot()
 
 
 ## M4d: Hover-Probe für Gegner-Tooltips — liefert {"title", "lines"} oder null.
@@ -101,6 +111,28 @@ const ENEMY_PATTERN_NAMES := {
 	&"ring": "Ring-Salve",
 	&"boss_salvo": "Boss-Salve",
 }
+
+
+## M6: Bot umschalten (F9 oder MENÜ-Button im Spielmenü).
+func _toggle_bot() -> void:
+	if autopilot != null:
+		autopilot.toggle()
+
+
+## M6 Bot-API: Overlay-Kind und Continue über denselben Pfad wie der Klick.
+func has_overlay() -> bool:
+	return _overlay != null
+
+
+func overlay_kind() -> StringName:
+	return _overlay_kind
+
+
+func bot_press_overlay() -> void:
+	if _overlay_action.is_valid():
+		var action := _overlay_action
+		_close_overlay()
+		action.call()
 
 
 func _toggle_menu() -> void:
@@ -259,6 +291,8 @@ func _make_overlay(title_text: String, lines: Array[String], button_text: String
 	button.custom_minimum_size = Vector2(280, 48)
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(on_pressed)
+	_overlay_action = on_pressed
+	_overlay_kind = &"victory" if title_text == "SIEG" else &"end"
 	var button_center := CenterContainer.new()
 	button_center.add_child(button)
 	box.add_child(button_center)
@@ -272,3 +306,5 @@ func _close_overlay() -> void:
 	if _overlay != null and is_instance_valid(_overlay):
 		_overlay.queue_free()
 	_overlay = null
+	_overlay_action = Callable()
+	_overlay_kind = &""

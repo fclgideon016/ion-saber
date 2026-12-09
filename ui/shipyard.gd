@@ -17,7 +17,10 @@ const PARCHMENT := Color(0.85, 0.87, 0.82)
 const DANGER := Color(0.85, 0.4, 0.3)
 
 var player: PlayerShip = null
-# TODO(m6): Bot-Hooks — Angebote/Käufe deterministisch fürs Gamelog bereitstellen.
+## M6 Bot-Hooks: aktuelle Karten-Angebote [{kind, id, data, price, button}].
+## Eine Karte ist genau 1x kaufbar (Button disabled nach Kauf) — der Bot
+## nutzt exakt denselben Pfad wie der Maus-Klick (button.pressed.emit()).
+var _bot_cards: Array = []
 
 var _layer_root: Control
 var _title_label: Label
@@ -104,6 +107,7 @@ func _price(base: int) -> int:
 
 
 func _build_offers() -> void:
+	_bot_cards.clear()
 	for child in _cards_row.get_children():
 		child.queue_free()
 	var pool: Array = []
@@ -162,6 +166,7 @@ func _make_card(offer: Dictionary) -> PanelContainer:
 		## Stufe; freier Slot -> ablegen, voller Slot + Kopie -> Auto-Merge).
 		var tier: int = maxi(1, player.highest_tier_of(weapon.id))
 		var price := _price(weapon.price_for_tier(tier))
+		_bot_cards.append({"kind": &"weapon", "id": weapon.id, "data": weapon, "price": price, "button": buy})
 		title.text = "%s — Tier %d" % [weapon.display_name, tier]
 		price_label.text = "Preis: %d Credits" % price
 		info.text = "Kauf legt eine Kopie ab oder merged automatisch (Slots voll)."
@@ -177,6 +182,7 @@ func _make_card(offer: Dictionary) -> PanelContainer:
 		Tooltip.instance.attach(panel, item.display_name, Tooltip.item_lines(item))
 		buy.text = "Kaufen (%d)" % price
 		buy.pressed.connect(func(): _buy_item(offer, price, status, buy, price_label, info))
+		_bot_cards.append({"kind": &"item", "id": item.id, "data": item, "price": price, "button": buy})
 	return panel
 
 
@@ -253,3 +259,32 @@ func _on_continue() -> void:
 		player.refill_shield()
 	visible = false
 	shipyard_done.emit()
+
+
+## ---- M6 Bot-Hooks (AutoPilot nutzt dieselben Pfade wie die Maus) ----
+
+func get_bot_cards() -> Array:
+	return _bot_cards
+
+
+func bot_hull_frac() -> float:
+	if player == null:
+		return 1.0
+	return player.hull / maxf(player.max_hull, 1.0)
+
+
+func bot_repair_cost() -> int:
+	if player == null:
+		return 0
+	var missing := player.max_hull - player.hull
+	if missing < 0.5:
+		return 0
+	return int(ceil(missing / REPAIR_HP_PER_CREDIT))
+
+
+func bot_repair() -> void:
+	_on_repair()
+
+
+func bot_continue() -> void:
+	_on_continue()
