@@ -202,8 +202,12 @@ func spawn_enemy_ring_shot(enemy: EnemyShip, damage: float, angle: float) -> voi
 
 func on_projectile_impact(proj: Projectile) -> void:
 	if proj.from_player:
-		var t := proj.target as EnemyShip
-		if t != null and is_instance_valid(t) and not t.dead:
+		# Ziel kann sterben und freigegeben werden, bevor das Projektil
+		# einschlägt — erst Validität, dann Cast (as-Cast schlägt bei
+		# freed-Objekten vorher auf).
+		var tgt = proj.target
+		if tgt != null and is_instance_valid(tgt) and not tgt.dead:
+			var t: EnemyShip = tgt
 			var res := hit_enemy(t, proj.damage, proj.opts)
 			if proj.weapon_runtime != null and (res["killed"] or res["shield_broken"]):
 				# Rail-Beschleuniger: Schildbruch oder Kill kürzt die laufende

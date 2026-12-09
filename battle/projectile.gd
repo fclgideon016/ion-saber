@@ -6,8 +6,10 @@ extends Sprite2D
 var battlefield: Battlefield
 var from_player := true
 var damage := 0.0
-## Gedachtes Ziel beim Abschuss; kann bis zum Aufprall sterben -> Fizzle.
-var target: Node2D = null
+## Gedachtes Ziel beim Abschuss; kann bis zum Aufprall sterben und
+## freigegeben werden -> Fizzle. Bewusst untypisiert (freed-Objekte dürfen
+## hier keine Typ-Checks auslösen).
+var target = null
 ## Bewusst untypisiert: der Schütze kann sterben/freigegeben werden, bevor
 ## das Projektil einschlägt — ein Typ-Check darf dann nicht aufschlagen.
 var source = null
