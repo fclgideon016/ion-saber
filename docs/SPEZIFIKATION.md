@@ -160,7 +160,8 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
 - M4d Tooltips an HUD-Waffen-Kacheln, Stats-Zeilen, Knoten-Label und Gegner-Hover
   (Live-Werte über Probe-Callable)
 - M6 Simulations-Bot (`debug/autopilot.gd`): F9 oder MENÜ-Button, 4× Tempo,
-  3 Strategien à 3 Runs (TEMPO-KAUF / SUSTAIN / SPAR), idempotente
+  4 Strategien à 3 Runs (TEMPO-KAUF / SUSTAIN / SPAR / ZUFALL — Zufalls-Käufe
+  mit 30 % Kauf-Verweigerung pro Karte und Zufalls-Reparatur-Schwelle), idempotente
   Zustandssteuerung über dieselben UI-Pfade wie ein menschlicher Spieler
   (Startwaffen-Wahl, Werft-Käufe/Auto-Merge/SLOT VOLL/Voll-Reparatur/Weiter),
   Watchdog gegen stille Kettenenden (Tempo-Korridor, verpasste Schritte,
@@ -188,6 +189,12 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Kauf wertet die vorhandene Kopie in place auf (Events.weapon_merged);
   Waffen auf Max-Tier werden nicht mehr angeboten. Ersetzt den MR1-
   Merge-Rabatt (−40 %), der nur selten griff.
+- Messreihe-2-Follow-up (Nutzerbeschluss): **16 Knoten** statt 10 für
+  umfassendere Testserien — Werften nach Knoten 3/6/9/12/15, Overlord-
+  Verband an Knoten 16; Gegner-Eskalation in `LINEAR_ZONE` mit leichteren
+  Zwischen-Knoten. TODO(balancing): Rampe 0,30 → 0,48 erstreckt sich jetzt
+  über 16 Knoten — Gesamteinkommen steigt (5 Werft-Besuche),
+  Preis-Inflation wirkt länger; in der nächsten Messreihe prüfen.
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).

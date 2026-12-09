@@ -5,7 +5,10 @@ extends Node
 ## Neue Systeme MÜSSEN ihre Felder hier anlegen und in reset_run() leeren.
 
 const STARTING_CREDITS := 40
-const NODES_PER_ZONE := 10
+## Messreihe-2-Follow-up: 16 Knoten für umfassendere Testserien (Werften nach
+## 3/6/9/12/15, Overlord-Verband an Knoten 16). TODO(balancing): Rampe/Pricing
+## für die längere Zone in der nächsten Messreihe prüfen.
+const NODES_PER_ZONE := 16
 
 ## Knotenstatus (Spec §2.6) — genau einer pro Knoten.
 enum NodeStatus { LOCKED, REACHABLE, CURRENT, VISITED }

@@ -102,8 +102,8 @@ func _attach_tooltips() -> void:
 		var stat: StatType.Type = STAT_ORDER[i]
 		Tooltip.instance.attach(_stat_rows[i], String(STAT_SHORT[stat]), [STAT_INFO[stat]])
 	Tooltip.instance.attach(_node_label, "Knoten", [
-		"Zone 1: 10 Knoten — Auto-Kampf gegen Gegner-Staffeln.",
-		"Werften nach Knoten 3, 6 und 9 — Boss-Verband an Knoten 10.",
+		"Zone 1: %d Knoten — Auto-Kampf gegen Gegner-Staffeln." % RunState.NODES_PER_ZONE,
+		"Werften nach Knoten 3/6/9/12/15 — Boss-Verband an Knoten %d." % RunState.NODES_PER_ZONE,
 	])
 
 

@@ -5,8 +5,9 @@ extends Node2D
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
-## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (statt Victory-Overlay).
-const SHIPYARD_AFTER_NODES := [3, 6, 9]
+## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (statt Victory-Overlay)
+## — bei 16 Knoten alle 3 Knoten, die 16 ist der Boss (Spec §2.6-Schema).
+const SHIPYARD_AFTER_NODES := [3, 6, 9, 12, 15]
 ## Knotenbelohnung (Spec §2.8: Credits über Abschüsse UND Knotenbelohnungen).
 ## TODO(balancing): Flachbetrag bis zur ersten Wirtschafts-Messreihe.
 const NODE_CREDIT_REWARD := 10

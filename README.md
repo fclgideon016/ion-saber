@@ -33,9 +33,9 @@ Tierstufe, Reparatur).
   mit Live-Werten direkt im Kampffeld
 - Tempo-Stufen 1× / 2× / 4×, Screenshake (bei 2×/4× gedämpft), Pixel-VFX
 
-- **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 3 Strategien à 3 Runs
-  (TEMPO-KAUF / SUSTAIN / SPAR), läuft über dieselben UI-Pfade wie ein
-  menschlicher Spieler, mit Watchdog gegen Hänger
+- **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 4 Strategien à 3 Runs
+  (TEMPO-KAUF / SUSTAIN / SPAR / ZUFALL mit zufälligen Käufen), läuft über
+  dieselben UI-Pfade wie ein menschlicher Spieler, mit Watchdog gegen Hänger
 - **JSONL-Gamelog** (`user://playtest_log.jsonl`): eine Zeile pro Run mit
   Startkonfiguration, Waffen/Items, `node_type`-Snapshots vor/nach
   Knotenwechseln und Werft-Aktionen, Kampfdaten, Dauern, Diagnosen und

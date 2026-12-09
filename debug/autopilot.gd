@@ -17,6 +17,7 @@ const POLICY_LABELS := {
 	&"tempo_kauf": "TEMPO-KAUF (Waffen-Kauf/Merge zuerst)",
 	&"sustain": "SUSTAIN (frühe Reparatur + Items)",
 	&"spar": "SPAR (minimale Käufe, Credits horten)",
+	&"zufall": "ZUFALL (zufällige Käufe/Auswahl — Varianz)",
 }
 const RUNS_PER_POLICY := 3
 const TIME_SCALE := 4.0
@@ -31,6 +32,7 @@ const WEAPON_PREFS := {
 	&"tempo_kauf": [&"impuls_repeater", &"taktischer_taktgeber", &"phasen_lanze"],
 	&"sustain": [&"siphon_pulsar", &"bogen_emitter", &"impuls_repeater"],
 	&"spar": [&"rail_beschleuniger", &"phasen_lanze", &"streusalven_werfer"],
+	&"zufall": [],  ## leere Präferenz → Zufalls-Startwaffe (Varianz)
 }
 
 ## Statics überleben Szenen-Reloads (Auto-Restart).
@@ -204,6 +206,8 @@ func _run_shipyard() -> void:
 			want_repair = frac < 0.5
 		&"spar":
 			want_repair = frac < 0.35
+		&"zufall":
+			want_repair = frac < randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
 	var cost: int = sy.bot_repair_cost()
 	if want_repair and cost > 0 and cost <= RunState.credits:
 		sy.bot_repair()
@@ -241,6 +245,8 @@ func _card_score(card: Dictionary) -> float:
 				return 4.0
 			&"spar":
 				return 6.0
+			&"zufall":
+				return _random_buy_score()
 	else:
 		var item = card["data"]
 		if RunState.item_stack_count(item.id) >= item.max_stacks:
@@ -252,4 +258,15 @@ func _card_score(card: Dictionary) -> float:
 				return 7.0
 			&"spar":
 				return 0.0
+			&"zufall":
+				return _random_buy_score()
 	return 0.0
+
+
+## Zufalls-Runden (Messreihe-2-Follow-up): 30 % Chance pro Karte, sie bewusst
+## NICHT zu kaufen, sonst zufälliger Kauf-Score — erzeugt Varianz in den
+## Messreihen (Manuelle Zufalls-Builds gegen die festen Strategien).
+func _random_buy_score() -> float:
+	if randf() < 0.3:
+		return 0.0
+	return randf() * 10.0

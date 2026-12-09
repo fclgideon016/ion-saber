@@ -1,14 +1,16 @@
 class_name EnemiesDB
 extends RefCounted
 ## Gegner-Datenbank (Spec §2.1): 5 Gegnertypen der Zone 1 und die 6 festen
-## Gegnergruppen der 10-Knoten-Testzone. static var + _build().
+## Gegnergruppen der 16-Knoten-Testzone. static var + _build().
 
 static var _enemies: Array[EnemyData] = []
 static var _groups: Array[Dictionary] = []
 
 ## Lineare Testzone Phase 1: Knoten (1-basiert) -> Gruppenname.
 ## Früh/Mitte/Spät-Phasen laut Spec-Tabelle; Wiederholungen verteilen die
-## 6 Gruppen auf 10 Knoten, Overlord-Verband fest auf Knoten 10.
+## 6 Gruppen auf 16 Knoten, Overlord-Verband fest auf Knoten 16.
+## 16-Knoten-Testzone (Messreihe-2-Follow-up): Eskalation mit leichteren
+## Zwischen-Knoten, Werften nach 3/6/9/12/15, Boss an 16.
 const LINEAR_ZONE := {
 	1: &"patrouille_a",
 	2: &"schwarm_spaeher",
@@ -16,10 +18,16 @@ const LINEAR_ZONE := {
 	4: &"schild_konvoi",
 	5: &"schwerer_stosstrupp",
 	6: &"schild_konvoi",
-	7: &"schwerer_stosstrupp",
+	7: &"schwarm_spaeher",
 	8: &"vanguard_flottille",
-	9: &"vanguard_flottille",
-	10: &"overlord_verband",
+	9: &"schwerer_stosstrupp",
+	10: &"schild_konvoi",
+	11: &"vanguard_flottille",
+	12: &"schwerer_stosstrupp",
+	13: &"vanguard_flottille",
+	14: &"schwerer_stosstrupp",
+	15: &"vanguard_flottille",
+	16: &"overlord_verband",
 }
 
 
@@ -47,7 +55,7 @@ static func get_group(group_id: StringName) -> Dictionary:
 	return {}
 
 
-## Feste Gegnergruppe eines linearen Knotens (Spec §2.1, 10-Knoten-Testzone).
+## Feste Gegnergruppe eines linearen Knotens (Spec §2.1, 16-Knoten-Testzone).
 static func get_group_for_node(node_index: int) -> Dictionary:
 	return get_group(LINEAR_ZONE.get(node_index, &"patrouille_a"))
 
