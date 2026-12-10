@@ -33,7 +33,11 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	## setup() vor add_child() — strikt (Spec §5).
 	data = p_data
 	battlefield = p_battlefield
-	max_hull = data.hull
+	## HP-Skalierung der zweiten Zonen-Hälfte (battlefield.enemy_hp_scale).
+	var hp_scale := 1.0
+	if p_battlefield != null:
+		hp_scale = p_battlefield.enemy_hp_scale()
+	max_hull = data.hull * hp_scale
 	hull = max_hull
 	max_shield = data.shield
 	shield = max_shield

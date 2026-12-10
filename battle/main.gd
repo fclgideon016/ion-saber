@@ -208,7 +208,9 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 		RunState.battles_won += 1
 		Events.node_completed.emit(node_index)  # M7-Hook: Snapshot vor Knotenwechsel
 		## Knotenbelohnung (Spec §2.8); Schrott-Alchemist (P2c): −50 %.
-		var node_reward := int(round(NODE_CREDIT_REWARD * (1.0 + RunState.artifact_effect(&"node_reward"))))
+		## Knotenbelohnung (Spec §2.8); einheitliche Skalierung (Messreihe-3-
+		## Beschluss): Schrott-Alchemist (−50 %) + Knoten-Manifest (+20 %/Stapel).
+		var node_reward := int(round(NODE_CREDIT_REWARD * (1.0 + RunState.effect_total(&"node_reward_mult") + RunState.effect_total(&"node_reward"))))
 		RunState.add_credits(maxi(node_reward, 0))
 	if victory and RunState.node_index >= RunState.NODES_PER_ZONE:
 		_show_end_overlay(true)

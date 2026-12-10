@@ -22,7 +22,7 @@ Tierstufe, Reparatur).
 - **Rechteck-Hitboxen exakt auf den Sprites**, Sub-Stepping gegen Tunneling bei 2×/4×
 - **Lineare 16-Knoten-Testzone** mit 6 festen Gegnergruppen (Spec §2.1);
   Knotenbelohnung +10 Credits pro Sieg
-- **Werften an Knoten 3/6/9/12/15:** 4 zufällige Karten aus 7 Waffen + 8 Items (15er-Pool),
+- **Werften an Knoten 3/6/9/12/15:** 4 zufällige Karten aus 7 Waffen + 10 Items (17er-Pool),
   Auto-Merging, „SLOT VOLL"-Meldung, Preis-Inflation +10 % pro Knoten,
   „Voll reparieren (X Credits)" = aufgerundet(fehlende HP ÷ 2)
 - **Startbildschirm** (Art-Deco) mit 1-aus-7-Waffenwahl inkl. Tooltips,

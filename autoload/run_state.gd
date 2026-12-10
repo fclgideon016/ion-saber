@@ -171,6 +171,15 @@ func artifact_effect(effect_id: StringName) -> float:
 	return total
 
 
+## Einheitliche Credit-/Effekt-Skalierung (Messreihe-3-Beschluss): Item-Effekte
+## (get_effect_total) und Artefakt-Effekte (artifact_effect) addieren sich in
+## EINEM Accessor — Kill-Credits, Knotenbelohnung etc. skalieren durch beide
+## Quellen mit derselben Formel.
+func effect_total(effect_id: StringName) -> float:
+	return get_effect_total(effect_id) + artifact_effect(effect_id)
+	return total
+
+
 func get_stat(stat: StatType.Type) -> float:
 	return stats.get_value(stat)
 

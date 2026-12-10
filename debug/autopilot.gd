@@ -40,6 +40,20 @@ const WATCHDOG_INTERVAL := 2.0
 const STUCK_TIMEOUT := 60.0
 ## Spar-Policy: Mindest-Credits, die nach einem Kauf übrig bleiben müssen.
 const SPAR_RESERVE := 40
+## Spar-Policy kauft jetzt gezielt Ökonomie-Items (Messreihe-3-Beschluss):
+## Kill-/Knoten-Credits steigern den Hort, Rest der Items bleibt Score 0.
+## TODO(balancing): Scores nach MR3 bewerten (End-Credits vs. Sieg-Rate).
+const SPAR_ITEM_SCORES := {
+	&"bergungs_scanner": 6.0,
+	&"fracht_gondel": 6.0,
+	&"knoten_manifest": 5.0,
+}
+## KRIT-DURCHSCHLAG (Nutzerbeschluss): dynamische Reparatur-Schwelle —
+## riskofreudig bis Knoten 8, konservativ ab Knoten 9 (Werft an Knoten 12
+## repariert dann rechtzeitig; 2× Tod an Knoten 15 mit ungenutzten Credits).
+const KRIT_REPAIR_EARLY := 0.45
+const KRIT_REPAIR_LATE := 0.70
+const KRIT_REPAIR_LATE_FROM := 9
 ## Build-Policies: Reserve für Sekundär-Käufe (werte-ähnliche Karten) — Kern-IDs
 ## werden immer gekauft (wenn bezahlbar), Sekundär nur, wenn die Reserve bleibt.
 ## TODO(balancing): Reserve nach Messreihe 4 prüfen.
@@ -127,9 +141,11 @@ const BUILDS := {
 }
 
 ## Reparatur-Schwellen (Hüllen-Anteil, unter dem voll repariert wird).
+## KRIT-DURCHSCHLAG wird dynamisch berechnet (KRIT_REPAIR_*), steht daher
+## nicht hier.
 const REPAIR_THRESHOLDS := {
 	&"tempo_kauf": 0.5, &"sustain": 0.85, &"spar": 0.35,
-	&"krit_durchschlag": 0.45, &"flaeche_schrott": 0.55,
+	&"flaeche_schrott": 0.55,
 	&"schild_spiegel": 0.85, &"tempo_kaskade": 0.6,
 	&"zufall": -1.0,  ## Zufall: Schwelle wird pro Werft gewürfelt
 }
@@ -360,6 +376,11 @@ func _run_shipyard() -> void:
 	var want_repair := false
 	if pol == &"zufall":
 		want_repair = frac < randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
+	elif pol == &"krit_durchschlag":
+		## Dynamisch (Nutzerbeschluss): Werft-Check läuft mit dem NÄCHSTEN
+		## Knoten-Index — ab Werft 9 (node_index 10) gilt die späte Schwelle.
+		var late := RunState.node_index >= KRIT_REPAIR_LATE_FROM
+		want_repair = frac < (KRIT_REPAIR_LATE if late else KRIT_REPAIR_EARLY)
 	else:
 		want_repair = frac < float(REPAIR_THRESHOLDS.get(pol, 0.5))
 	var cost: int = sy.bot_repair_cost()
@@ -428,6 +449,9 @@ func _card_score(card: Dictionary) -> float:
 			if core.has(card["id"]):
 				return float(core[card["id"]])
 			return float(build.get(&"items_soft", {}).get(card["id"], 0.0))
+		if pol == &"spar":
+			## SPAR: nur Ökonomie-Items (SPAR_RESERVE gilt weiter oben).
+			return float(SPAR_ITEM_SCORES.get(card["id"], 0.0))
 		match pol:
 			&"tempo_kauf":
 				return 2.0

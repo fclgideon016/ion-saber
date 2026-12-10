@@ -23,7 +23,15 @@ const ENEMY_BASE_SCALE := 2.6
 ## Messreihe 1 (100 Bot-Runs): Knoten 1–7 ≈ 0 Hüllenverlust (Klippe statt
 ## Rampe) — Anfang leicht angehoben (24 % → 30 %), Ende unverändert.
 const ENEMY_DAMAGE_START := 0.30
+## Damage-Rampe, Phase 1 (Knoten 1-10, linear) und Phase 2 (Knoten 10-16,
+## steiler — Nutzerbeschluss Messreihe 3: zweite Zonen-Hälfte soll Druck
+## aufbauen, auch gegen Zufalls-Builds). TODO(balancing): nach MR3 prüfen.
 const ENEMY_DAMAGE_END := 0.48
+const ENEMY_DAMAGE_LATE_END := 0.72
+const RAMP_LATE_FROM := 10
+## Gegner-HP-Skalierung ab der zweiten Zonen-Hälfte (×1,0 bei Knoten 10 →
+## ×1,5 bei Knoten 16) — Spät-Gegner werden spürbar zäher. TODO(balancing).
+const ENEMY_HP_LATE_MULT := 1.5
 const EMERGENCY_TIME := 90.0
 const EMERGENCY_STEP := 15.0
 const EMERGENCY_BONUS := 0.4
@@ -148,10 +156,25 @@ func _update_shake(delta: float) -> void:
 		position = FIELD_OFFSET
 
 
-## Linearer Schadens-Anstieg über die 10 Knoten der Testzone (0,55 -> 1,10).
+## Zweiphasige Schadens-Rampe: Knoten 1-10 linear 0,30 -> 0,48, ab Knoten 10
+## steiler 0,48 -> 0,72 (Nutzerbeschluss — zweite Zonen-Hälfte mit Druck).
 func enemy_damage_scale() -> float:
-	var t := float(clampi(current_node, 1, RunState.NODES_PER_ZONE) - 1) / float(RunState.NODES_PER_ZONE - 1)
-	return lerpf(ENEMY_DAMAGE_START, ENEMY_DAMAGE_END, t)
+	var node := float(clampi(current_node, 1, RunState.NODES_PER_ZONE))
+	if node <= float(RAMP_LATE_FROM):
+		var t := (node - 1.0) / float(RAMP_LATE_FROM - 1)
+		return lerpf(ENEMY_DAMAGE_START, ENEMY_DAMAGE_END, t)
+	var t_late := (node - float(RAMP_LATE_FROM)) / float(RunState.NODES_PER_ZONE - RAMP_LATE_FROM)
+	return lerpf(ENEMY_DAMAGE_END, ENEMY_DAMAGE_LATE_END, t_late)
+
+
+## Gegner-HP-Skalierung: ×1,0 bis Knoten RAMP_LATE_FROM, dann linear bis
+## ENEMY_HP_LATE_MULT am Zonen-Ende (Boss-Knoten inklusive).
+func enemy_hp_scale() -> float:
+	var node := float(clampi(current_node, 1, RunState.NODES_PER_ZONE))
+	if node <= float(RAMP_LATE_FROM):
+		return 1.0
+	var t_late := (node - float(RAMP_LATE_FROM)) / float(RunState.NODES_PER_ZONE - RAMP_LATE_FROM)
+	return lerpf(1.0, ENEMY_HP_LATE_MULT, t_late)
 
 
 func add_trauma(amount: float) -> void:
@@ -428,7 +451,9 @@ func _kill_enemy(enemy: EnemyShip) -> void:
 	## Schrott-Alchemist (P2c): +50 % Kill-Credits.
 	if enemy == boss:
 		boss = null  # Bossbalken im HUD blendet sich damit automatisch aus
-	var credits := int(round(float(enemy.data.credits) * (1.0 + RunState.get_effect_total(&"credits_mult")) * (1.0 + RunState.artifact_effect(&"kill_credits"))))
+	## Einheitliche Credit-Skalierung (Messreihe-3-Beschluss): Item- und
+	## Artefakt-Effekte addieren sich in RunState.effect_total.
+	var credits := int(round(float(enemy.data.credits) * (1.0 + RunState.effect_total(&"credits_mult") + RunState.effect_total(&"kill_credits"))))
 	RunState.add_credits(credits)
 	RunState.kills += 1
 	Events.enemy_killed.emit(enemy.data.id)

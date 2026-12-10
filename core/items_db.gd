@@ -68,6 +68,18 @@ static func _build() -> void:
 			"+1,2 Hüllenregen/s und +8 max. Hülle, aber −0,8 Schildregen/s.",
 			[StatModifier.new(StatType.Type.HULL_REGEN, 1.2, 0.0), StatModifier.new(StatType.Type.HULL, 8.0, 0.0), StatModifier.new(StatType.Type.SHIELD_REGEN, -0.8, 0.0)]
 		),
+		_make(
+			&"fracht_gondel", "Fracht-Gondel", 26,
+			"+15 % Credits nach Kämpfen (pro Stapel), aber −4 max. Schild.",
+			[StatModifier.new(StatType.Type.SHIELD, -4.0, 0.0)],
+			&"credits_mult", 0.15
+		),
+		_make(
+			&"knoten_manifest", "Knoten-Manifest", 30,
+			"+20 % Knotenbelohnung (pro Stapel), aber −6 max. Hülle.",
+			[StatModifier.new(StatType.Type.HULL, -6.0, 0.0)],
+			&"node_reward_mult", 0.20
+		),
 	]
 
 

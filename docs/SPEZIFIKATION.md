@@ -200,6 +200,18 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Zwischen-Knoten. TODO(balancing): Rampe 0,30 → 0,48 erstreckt sich jetzt
   über 16 Knoten — Gesamteinkommen steigt (5 Werft-Besuche),
   Preis-Inflation wirkt länger; in der nächsten Messreihe prüfen.
+- Messreihe-3-Beschlüsse (Nutzer): **Zweiphasige Rampe** — Damage linear
+  0,30 → 0,48 bis Knoten 10, dann steiler 0,48 → 0,72 bis Knoten 16; **Gegner-HP**
+  ab Knoten 10 linear ×1,0 → ×1,5 am Zonen-Ende (Boss inklusive). Preis-
+  wachstum bleibt +10 %/Knoten. **Einheitliche Credit-Skalierung:**
+  `RunState.effect_total()` addiert Item- und Artefakt-Effekte in einem
+  Accessor (Kill-Credits, Knotenbelohnung). **2 neue Ökonomie-Items mit
+  Trade-off:** Fracht-Gondel (+15 % Kampf-Credits/Stapel, −4 max. Schild),
+  Knoten-Manifest (+20 % Knotenbelohnung/Stapel, −6 max. Hülle) — Pool
+  15 → 17 Karten. **SPAR-Bot** kauft gezielt Ökonomie-Items (Bergungs-Scanner,
+  Fracht-Gondel, Knoten-Manifest; SPAR_RESERVE 40 gilt weiter). **KRIT-
+  DURCHSCHLAG** repariert dynamisch: Schwelle 0,45 bis Knoten 8, 0,70 ab
+  Knoten 9 (2× Tod an Knoten 15 mit ungenutzten Credits in MR3).
 
 ### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`, `000618d`)
 
