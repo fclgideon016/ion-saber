@@ -117,6 +117,13 @@ func free_sockets(slot_index: int, sockets_total: int) -> int:
 	return maxi(0, sockets_total - chips_in_slot(slot_index).size())
 
 
+## Chip einstecken (P2b1) — der Aufrufer prüft freie Sockel via free_sockets().
+func socket_chip(slot_index: int, chip_id: StringName) -> void:
+	if not socketed_chips.has(slot_index):
+		socketed_chips[slot_index] = []
+	socketed_chips[slot_index].append(chip_id)
+
+
 func item_stack_count(item_id: StringName) -> int:
 	var count := 0
 	for owned in owned_items:

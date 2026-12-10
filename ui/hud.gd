@@ -2,6 +2,9 @@ class_name Hud
 extends CanvasLayer
 ## signal menu_pressed — M4c: MENÜ-Button (Maus-Trigger fürs Spielmenü).
 signal menu_pressed
+## P2b1: Klick-Equipping — Klick auf Waffen-Kachel im Chip-Modus, Rechtsklick bricht ab.
+signal weapon_tile_clicked(slot: int)
+signal chip_mode_cancelled
 ## Geteilte HUD-Anordnung (Spec §3, HUD-Feedback): das 4:3-Kampffeld (960x720)
 ## sitzt zentriert bei x=160..1120 — Stats-HUD LINKS (x=8) mit den 9 additiven
 ## Stats in Live-Werten, Haupt-HUD RECHTS (x=1120) mit Status, Schiff,
@@ -78,6 +81,13 @@ const STAT_INFO := {
 
 var _stat_rows: Array = []
 var _weapon_tiles: Array = []
+var _tile_styles: Array = []       ## StyleBox je Kachel — Highlight im Chip-Modus
+## P2b1: Chip-Equipping-Modus (Banner + Kachel-Klicks), gesetzt von main.
+var chip_mode := false
+var _chip_banner: Panel
+var _chip_banner_label: Label
+var _chip_pending_name := ""
+var _chip_flash_id := 0
 
 
 func _ready() -> void:
@@ -117,6 +127,7 @@ func _build() -> void:
 	_build_main_panel()
 	_build_stats_panel()
 	_build_boss_bar()
+	_build_chip_banner()
 
 
 func _build_main_panel() -> void:
@@ -165,6 +176,10 @@ func _build_main_panel() -> void:
 		tile_style.set_content_margin_all(6)
 		tile.add_theme_stylebox_override("panel", tile_style)
 		_weapon_tiles.append(tile)
+		_tile_styles.append(tile_style)
+		## P2b1: Kacheln sind klickbar (Chip-Equipping), sonst reine Anzeige.
+		tile.mouse_filter = Control.MOUSE_FILTER_STOP
+		tile.gui_input.connect(_on_tile_gui_input.bind(i))
 		var tile_box := VBoxContainer.new()
 		tile_box.add_theme_constant_override("separation", 3)
 		tile.add_child(tile_box)
@@ -425,3 +440,91 @@ func _process(_delta: float) -> void:
 		var label: Label = _stat_labels[i]
 		label.text = _stat_text(STAT_ORDER[i])
 	_update_boss_bar()
+
+
+## --- Chip-Equipping (P2b1) -------------------------------------------------
+
+## Banner über dem Kampffeld: leitet den Klick-Equipping-Modus an.
+func _build_chip_banner() -> void:
+	_chip_banner = Panel.new()
+	_chip_banner.position = Vector2(380, 86)
+	_chip_banner.size = Vector2(520, 46)
+	_chip_banner.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_BG
+	style.border_color = Color(ION.r, ION.g, ION.b, 0.8)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(8)
+	_chip_banner.add_theme_stylebox_override("panel", style)
+	add_child(_chip_banner)
+	_chip_banner_label = Label.new()
+	_chip_banner_label.add_theme_font_size_override("font_size", 14)
+	_chip_banner_label.add_theme_color_override("font_color", ION)
+	_chip_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chip_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_chip_banner_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chip_banner.add_child(_chip_banner_label)
+
+
+## Chip-Modus betreten (nach Chip-Wahl im Picker): Banner + freie Sockel
+## hervorheben (Randfarbe ION statt gedämpftem Messing — kein Glow, Spec §3).
+func enter_chip_mode(chip_name: String) -> void:
+	chip_mode = true
+	_chip_pending_name = chip_name
+	_chip_banner_label.text = "CHIP BESTÜCKEN: %s — Waffen-Kachel anklicken · Rechtsklick = Abbrechen" % chip_name
+	_chip_banner_label.add_theme_color_override("font_color", ION)
+	_chip_banner.visible = true
+	_refresh_tile_highlights()
+
+
+## Chip-Modus verlassen (eingesteckt, abgebrochen oder Run-Ende).
+func exit_chip_mode() -> void:
+	chip_mode = false
+	_chip_pending_name = ""
+	_chip_banner.visible = false
+	for i in _tile_styles.size():
+		var style: StyleBoxFlat = _tile_styles[i]
+		style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.4)
+
+
+func _refresh_tile_highlights() -> void:
+	for i in _weapon_tiles.size():
+		var style: StyleBoxFlat = _tile_styles[i]
+		var free: bool = player != null and player.slot_has_free_socket(i)
+		style.border_color = ION if free else Color(BRASS.r, BRASS.g, BRASS.b, 0.4)
+
+
+## Klick auf Waffen-Kachel: Linksklick wählt den Slot (nur im Chip-Modus),
+## Rechtsklick bricht das Equipping ab (fixierter P2b1-Beschluss).
+func _on_tile_gui_input(event: InputEvent, slot: int) -> void:
+	if not chip_mode or not (event is InputEventMouseButton) or not event.pressed:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT:
+		weapon_tile_clicked.emit(slot)
+	elif event.button_index == MOUSE_BUTTON_RIGHT:
+		chip_mode_cancelled.emit()
+
+
+## Feedback bei ungültiger Kachel: Auswahl bleibt bestehen (fixierter Beschluss).
+func flash_socket_reject(slot: int) -> void:
+	if player == null:
+		return
+	var infos := player.get_slot_info()
+	var empty: bool = slot < 0 or slot >= infos.size() or int(infos[slot]["tier"]) == 0
+	if empty:
+		_flash("LEERER SLOT — keine Waffe zum Bestücken", RED)
+	else:
+		_flash("SOCKEL VOLL — Kachel mit freiem Sockel wählen", RED)
+
+
+## Kurzzeit-Feedback im Banner (ignoriert time_scale — auch bei 4x lesbar).
+func _flash(msg: String, color: Color) -> void:
+	_chip_flash_id += 1
+	var id := _chip_flash_id
+	_chip_banner_label.text = msg
+	_chip_banner_label.add_theme_color_override("font_color", color)
+	var timer := get_tree().create_timer(1.4, true, false, true)
+	timer.timeout.connect(func():
+		if id == _chip_flash_id and chip_mode:
+			_chip_banner_label.text = "CHIP BESTÜCKEN: %s — Waffen-Kachel anklicken · Rechtsklick = Abbrechen" % _chip_pending_name
+			_chip_banner_label.add_theme_color_override("font_color", ION))

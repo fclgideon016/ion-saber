@@ -141,6 +141,41 @@ func get_slot_tooltip(i: int):
 	return {"title": rt.data.display_name, "lines": lines}
 
 
+## Hat der Slot eine Waffe mit freiem Sockel? (P2b1)
+func slot_has_free_socket(slot_index: int) -> bool:
+	if slot_index < 0 or slot_index >= _slots.size() or _slots[slot_index] == null:
+		return false
+	var rt = _slots[slot_index]
+	return RunState.free_sockets(slot_index, rt.data.socket_count(rt.tier)) > 0
+
+
+## Freie Sockelplätze über alle belegten Slots (P2b1) — 0 = alle voll.
+func total_free_sockets() -> int:
+	var total := 0
+	for i in _slots.size():
+		if _slots[i] != null:
+			var rt = _slots[i]
+			total += RunState.free_sockets(i, rt.data.socket_count(rt.tier))
+	return total
+
+
+## Erster Slot mit freiem Sockel (P2b1) — -1, wenn kein Slot frei ist.
+func first_free_socket_slot() -> int:
+	for i in _slots.size():
+		if slot_has_free_socket(i):
+			return i
+	return -1
+
+
+## Chip einstecken (P2b1): Validierung + Event (Gamelog) + RunState-Buchung.
+func socket_chip(slot_index: int, chip_id: StringName) -> bool:
+	if not slot_has_free_socket(slot_index):
+		return false
+	RunState.socket_chip(slot_index, chip_id)
+	Events.chip_socketed.emit(chip_id, slot_index)
+	return true
+
+
 ## Sockel-Chip-Zeile (P2a): zeigt eingesteckte Chips bzw. „leer“-Platzhalter.
 ## Equipping folgt in P2b (Chip-Picker + Klick auf Waffen-Kachel).
 func _socket_chip_line(i: int, rt: WeaponRuntime) -> Dictionary:

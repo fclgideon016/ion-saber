@@ -167,6 +167,13 @@ func _drive() -> void:
 	if main.shipyard != null and main.shipyard.visible:
 		_later(&"shipyard", 0.5)
 		return
+	## 3b) Chip-Picker (P2b1): Angebot beantworten, ggf. Chip einstecken.
+	if main.chip_picker != null and main.chip_picker.visible:
+		_later(&"chip_pick", 0.4)
+		return
+	if main.pending_chip_active():
+		_later(&"chip_socket", 0.4)
+		return
 	## 4) Kampf läuft — nichts zu tun; Notfall-Sicherung garantiert ein Ende.
 
 
@@ -189,6 +196,10 @@ func _dispatch(action: StringName) -> void:
 		&"shipyard":
 			if main.shipyard != null and main.shipyard.visible:
 				_run_shipyard()
+		&"chip_pick":
+			main.bot_chip_pick()
+		&"chip_socket":
+			main.bot_chip_socket()
 		_:
 			add_diagnostic(&"unknown_action", "unbekannte Aktion '%s'" % action)
 

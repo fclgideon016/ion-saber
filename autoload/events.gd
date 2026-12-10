@@ -31,3 +31,8 @@ signal weapon_purchase_rejected(weapon_id: StringName, reason: StringName)
 
 ## Items (M7: Gamelog-Buchung)
 signal item_acquired(item_id: StringName)
+
+## Chips (P2b1: Picker + Klick-Equipping, Gamelog-Buchung)
+signal chip_offered(node_index: int, offer_ids: Array)
+signal chip_socketed(chip_id: StringName, slot_index: int)
+signal chip_credits_taken(amount: int)

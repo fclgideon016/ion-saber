@@ -24,6 +24,7 @@ var _current_node_rec: Dictionary = {}
 ## _on_shipyard_done, da der neue Knoten die Referenz nicht ersetzt).
 var _open_shipyard_rec: Dictionary = {}
 var _weapons: Array = []                    ## {id, tier} — aus Events geführt
+var _chips: Array = []                      ## {id, slot} — P2b1, aus Events geführt
 var _run_started_msec := 0
 var _battle_kills_start := 0
 var _emergency_in_battle := false
@@ -48,6 +49,9 @@ func _ready() -> void:
 	Events.weapon_merged.connect(_on_weapon_merged)
 	Events.weapon_purchase_rejected.connect(_on_weapon_rejected)
 	Events.item_acquired.connect(_on_item_acquired)
+	Events.chip_offered.connect(_on_chip_offered)
+	Events.chip_socketed.connect(_on_chip_socketed)
+	Events.chip_credits_taken.connect(_on_chip_credits_taken)
 	if main != null and main.get("autopilot") != null:
 		main.autopilot.state_changed.connect(_on_bot_state_changed)
 
@@ -108,6 +112,7 @@ func _on_run_started() -> void:
 		"nodes": [],
 	}
 	_weapons = []
+	_chips = []
 	_current_node_rec = {}
 	_open_shipyard_rec = {}
 	_run_started_msec = Time.get_ticks_msec()
@@ -179,6 +184,27 @@ func _on_item_acquired(item_id: StringName) -> void:
 	_shipyard_action({"kind": "item_kauf", "id": String(item_id)})
 
 
+## Chips (P2b1): Angebot, Auflösung (Chip/Sockel oder Credits) und Endbestand.
+func _on_chip_offered(node_index: int, offer_ids: Array) -> void:
+	if _current_node_rec.is_empty():
+		return
+	var ids: Array = []
+	for id in offer_ids:
+		ids.append(String(id))
+	_current_node_rec["chip"] = {"node": node_index, "offers": ids, "resolved": null}
+
+
+func _on_chip_socketed(chip_id: StringName, slot_index: int) -> void:
+	_chips.append({"id": String(chip_id), "slot": slot_index})
+	if not _current_node_rec.is_empty() and _current_node_rec.has("chip"):
+		_current_node_rec["chip"]["resolved"] = {"kind": "chip", "id": String(chip_id), "slot": slot_index}
+
+
+func _on_chip_credits_taken(amount: int) -> void:
+	if not _current_node_rec.is_empty() and _current_node_rec.has("chip"):
+		_current_node_rec["chip"]["resolved"] = {"kind": "credits", "amount": amount}
+
+
 ## Aktionen nur der Werft zuordnen, wenn sie gerade offen ist (Kaufpfad).
 func _shipyard_action(action: Dictionary) -> void:
 	if not _open_shipyard_rec.is_empty():
@@ -212,6 +238,7 @@ func _finalize_run(victory: bool) -> void:
 	}
 	_rec["weapons_final"] = _weapons.duplicate(true)
 	_rec["items_final"] = _item_counts()
+	_rec["chips_final"] = _chips.duplicate(true)
 	var p = main.get("player") if main != null else null
 	var hull := -1.0
 	var shield := -1.0
@@ -315,6 +342,8 @@ func _leak_audit() -> Dictionary:
 		issues.append("node_statuses.size=%d" % RunState.node_statuses.size())
 	if RunState.speed != 1.0:
 		issues.append("speed=%.1f" % RunState.speed)
+	if not RunState.socketed_chips.is_empty():
+		issues.append("socketed_chips nicht leer (%d)" % RunState.socketed_chips.size())
 	return {"ok": issues.is_empty(), "issues": issues}
 
 

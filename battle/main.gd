@@ -11,6 +11,13 @@ const SHIPYARD_AFTER_NODES := [3, 6, 9, 12, 15]
 ## Knotenbelohnung (Spec §2.8: Credits über Abschüsse UND Knotenbelohnungen).
 ## TODO(balancing): Flachbetrag bis zur ersten Wirtschafts-Messreihe.
 const NODE_CREDIT_REWARD := 10
+## P2b1: Nach diesen abgeschlossenen Knoten öffnet sich der Chip-Picker statt
+## des Victory-Overlays — gedrosselte Picks (fixierter Beschluss), dokumentierte
+## §8-Abweichung zu „nach jedem Kampf“.
+const CHIP_NODES := [2, 5, 8, 11, 14]
+## Credits-Ausweichoption, wenn alle Waffen-Sockel voll sind (fixierter
+## P2b1-Beschluss). TODO(balancing): Betrag gegen SPAR/TEMPO-KAUF-Bewertung prüfen.
+const CHIP_CREDITS_FALLBACK := 30
 
 var battlefield: Battlefield
 var hud: Hud
@@ -20,6 +27,10 @@ var game_menu: GameMenu = null
 var start_screen: StartScreen = null
 var autopilot: AutoPilot = null
 var gamelog: GameLog = null
+var chip_picker: ChipPicker = null       ## P2b1: 1-aus-3-Chip-Wahl
+var _pending_chip: ChipData = null       ## gewählter Chip im Equipping-Modus
+var _pending_offers: Array = []          ## Picker-Angebote (Rechtsklick-Abbruch zeigt sie erneut)
+var _pending_credits_fallback := 0
 var _overlay: CanvasLayer = null
 var _overlay_kind: StringName = &""          ## &"victory" / &"end" (M6 Bot)
 var _overlay_action: Callable = Callable()   ## Bot-Continue (M6): gleicher Pfad wie Klick
@@ -40,6 +51,9 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(battlefield, null)
 	hud.menu_pressed.connect(_toggle_menu)
+	## P2b1: Klick-Equipping an den Waffen-Kacheln des HUD.
+	hud.weapon_tile_clicked.connect(_on_weapon_tile_clicked)
+	hud.chip_mode_cancelled.connect(_on_chip_mode_cancelled)
 	## Kampf-UI/Kampffeld erst nach Run-Start zeigen (M4c-Fix: nichts vom
 	## Gefecht auf dem Startbildschirm sichtbar).
 	battlefield.visible = false
@@ -201,6 +215,10 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	if node_index in SHIPYARD_AFTER_NODES:
 		_show_shipyard()
 		return
+	# P2b1: Nach den Knoten 2/5/8/11/14 Chip-Picker statt Victory-Overlay.
+	if node_index in CHIP_NODES:
+		_show_chip_picker()
+		return
 	_show_victory_overlay(node_index, duration)
 
 
@@ -215,6 +233,99 @@ func _show_shipyard() -> void:
 
 func _on_shipyard_done() -> void:
 	battlefield.start_battle(RunState.node_index)
+
+
+## --- Chip-Picker & Equipping (P2b1) ----------------------------------------
+
+## 3 zufällige Chips aus den 8 (TODO(balancing): Pool-Gewichtung je
+## Knotenfortschritt); sind alle Sockel voll, rückt die Credits-Ausweichoption
+## an dritte Stelle (fester Betrag, fixierter P2b1-Beschluss).
+func _show_chip_picker() -> void:
+	if chip_picker == null:
+		chip_picker = ChipPicker.new()
+		chip_picker.chip_selected.connect(_on_chip_selected)
+		chip_picker.credits_selected.connect(_on_chip_credits)
+		add_child(chip_picker)
+	var offers: Array = ChipsDB.get_all().duplicate()
+	offers.shuffle()
+	_pending_credits_fallback = CHIP_CREDITS_FALLBACK if player != null and player.total_free_sockets() == 0 else 0
+	var offer_count := 2 if _pending_credits_fallback > 0 else 3
+	_pending_offers = offers.slice(0, offer_count)
+	chip_picker.show_picker(RunState.node_index - 1, _pending_offers, _pending_credits_fallback)
+	var ids: Array = []
+	for chip in _pending_offers:
+		ids.append(chip.id)
+	Events.chip_offered.emit(RunState.node_index - 1, ids)
+
+
+func _on_chip_selected(chip_id: StringName) -> void:
+	## Chip gewählt → Klick-Equipping-Modus (HUD-Banner, freie Sockel markiert).
+	_pending_chip = ChipsDB.get_by_id(chip_id)
+	if _pending_chip != null and player != null and player.total_free_sockets() > 0:
+		hud.enter_chip_mode(_pending_chip.display_name)
+	else:
+		_pending_chip = null
+		_continue_after_chips()  # defensiv: kein Equipping möglich → weiter
+
+
+func _on_chip_credits(amount: int) -> void:
+	## Credits-Ausweichoption (volle Sockel) — Gamelog-Buchung über das Event.
+	RunState.add_credits(amount)
+	Events.chip_credits_taken.emit(amount)
+	_continue_after_chips()
+
+
+func _on_weapon_tile_clicked(slot: int) -> void:
+	_equip_pending_chip(slot)
+
+
+func _equip_pending_chip(slot: int) -> bool:
+	if _pending_chip == null or player == null:
+		return false
+	if not player.socket_chip(slot, _pending_chip.id):
+		hud.flash_socket_reject(slot)  # „Sockel voll“/„leerer Slot“ — Auswahl bleibt
+		return false
+	_pending_chip = null
+	hud.exit_chip_mode()
+	_continue_after_chips()
+	return true
+
+
+func _on_chip_mode_cancelled() -> void:
+	## Rechtsklick-Abbruch (fixierter Beschluss): der Chip verfällt nicht —
+	## der Picker öffnet sich erneut mit denselben Angeboten.
+	_pending_chip = null
+	hud.exit_chip_mode()
+	if chip_picker != null:
+		chip_picker.show_picker(RunState.node_index - 1, _pending_offers, _pending_credits_fallback)
+
+
+func _continue_after_chips() -> void:
+	## Gleicher Übergang wie im Victory-Overlay: Schild gratis auffüllen,
+	## Hülle bleibt persistent, nächster Knoten startet.
+	if player == null:
+		return  # defensiv — kein Spieler (Run bereits beendet)
+	player.refill_shield()
+	battlefield.start_battle(RunState.node_index)
+
+
+## M6-Bot-Hooks (P2b1-Minimalpfad — volle Chip-Präferenzen folgen in P2b3).
+func pending_chip_active() -> bool:
+	return _pending_chip != null
+
+
+func bot_chip_pick() -> void:
+	if chip_picker != null and chip_picker.visible:
+		var can_chip: bool = player != null and player.total_free_sockets() > 0
+		chip_picker.bot_choose(can_chip)
+
+
+func bot_chip_socket() -> void:
+	if _pending_chip == null or player == null:
+		return
+	var slot: int = player.first_free_socket_slot()
+	if slot >= 0:
+		_equip_pending_chip(slot)
 
 
 func _show_victory_overlay(node_index: int, duration: float) -> void:
