@@ -177,7 +177,6 @@ func artifact_effect(effect_id: StringName) -> float:
 ## Quellen mit derselben Formel.
 func effect_total(effect_id: StringName) -> float:
 	return get_effect_total(effect_id) + artifact_effect(effect_id)
-	return total
 
 
 func get_stat(stat: StatType.Type) -> float:
