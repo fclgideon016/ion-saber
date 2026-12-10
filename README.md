@@ -53,9 +53,12 @@ Tierstufe, Reparatur).
   Startkonfiguration, Waffen/Items, `node_type`-Snapshots vor/nach
   Knotenwechseln und Werft-Aktionen, Kampfdaten, Dauern, Diagnosen und
   `reset_run()`-Leak-Audit; beim Einschalten des Bots wird das Log frisch
-  angelegt (Log-Hygiene)
+  angelegt (Log-Hygiene). Auswertung: `python3 tools/analyze_playtest.py
+  <pfad>/playtest_log.jsonl` (Sieg-Raten je Strategie/Filler, Kredit-Kurve,
+  Chip-Verteilung auf Kernwaffen, Artefakte, Diagnosen)
 
-**Noch offen in Phase 1/2:** Messreihe 3 (12 Bot-Runs über 16 Knoten) & Auswertung.
+**Noch offen in Phase 1/2:** Messreihe 3 (8 Strategien × 5 Runs über 16 Knoten)
+& Auswertung.
 
 Phase 3 (geplant): Ionenschmiede, Sternenkarte mit Knotenwahl.
 
