@@ -217,8 +217,9 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Kürzung, Resonanz-Stapel (Reset bei Kampfstart). Chip-Effekte gelten nur für
   Primärtreffer (Ketten-/Splash-Treffer ohne `chip_*`-Optionen)
 - P2b3 Bot: `CHIP_PREFS` je Strategie (Präferenz-Rangfolge, sonst Zufall);
-  Gamelog: Angebot + Auflösung je Knoten, `chips_final`, Leak-Audit umfasst
-  `socketed_chips`
+  Socketing bevorzugt die Kern-Waffen des Builds (Score-Rangfolge in
+  `weapon_socket_prefs()`), sonst erster freier Sockel; Gamelog: Angebot +
+  Auflösung je Knoten, `chips_final`, Leak-Audit umfasst `socketed_chips`
 
 **Bewusste Abweichungen (Nutzerwunsch, fixiert per Fragen-Runde):**
 - **Gedrosselte Chip-Picks:** Spec §2.4 sieht die Chip-Wahl „nach jedem Kampf“

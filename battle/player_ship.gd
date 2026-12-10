@@ -172,6 +172,17 @@ func first_free_socket_slot() -> int:
 	return -1
 
 
+## Bevorzugter Slot fürs Bot-Socketing (P2b3-Follow-up): erster Slot, dessen
+## Waffe in preferred_ids steht (Rangfolge, z. B. Build-Kernwaffen nach Score)
+## und einen freien Sockel hat; sonst erster freier Slot; sonst -1.
+func preferred_socket_slot(preferred_ids: Array) -> int:
+	for wid in preferred_ids:
+		for i in _slots.size():
+			if _slots[i] != null and _slots[i].data.id == wid and slot_has_free_socket(i):
+				return i
+	return first_free_socket_slot()
+
+
 ## Chip einstecken (P2b1): Validierung + Event (Gamelog) + RunState-Buchung.
 func socket_chip(slot_index: int, chip_id: StringName) -> bool:
 	if not slot_has_free_socket(slot_index):

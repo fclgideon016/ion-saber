@@ -180,6 +180,23 @@ static func chip_prefs() -> Array:
 	return CHIP_PREFS.get(effective_policy(), [])
 
 
+## Waffen-Präferenz fürs Chip-Socketing: Build-Kernwaffen nach Score
+## absteigend (Chip gehört auf die Kern-Waffe), sonst WEAPON_PREFS der
+## Policy; leere Liste = egal (erster freier Sockel).
+static func weapon_socket_prefs() -> Array:
+	var build: Dictionary = BUILDS.get(effective_policy(), {})
+	if not build.is_empty():
+		var entries: Array = []
+		for wid in build.get(&"weapons", {}):
+			entries.append({"id": wid, "score": float(build[&"weapons"][wid])})
+		entries.sort_custom(func(a, b): return a["score"] > b["score"])
+		var ids: Array = []
+		for e in entries:
+			ids.append(e["id"])
+		return ids
+	return WEAPON_PREFS.get(effective_policy(), [])
+
+
 ## Artefakt-Präferenz der aktiven Strategie (P2c) — leere Liste = Zufall.
 static func artifact_prefs() -> Array:
 	return ARTIFACT_PREFS.get(effective_policy(), [])

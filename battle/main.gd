@@ -376,7 +376,9 @@ func bot_chip_pick() -> void:
 func bot_chip_socket() -> void:
 	if _pending_chip == null or player == null:
 		return
-	var slot: int = player.first_free_socket_slot()
+	## Chip bevorzugt auf die Kern-Waffe des Builds sockeln (P2b3-Follow-up);
+	## preferred_socket_slot fällt auf den ersten freien Slot zurück.
+	var slot: int = player.preferred_socket_slot(AutoPilot.weapon_socket_prefs())
 	if slot >= 0:
 		_equip_pending_chip(slot)
 
