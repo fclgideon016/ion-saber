@@ -40,6 +40,12 @@ const WATCHDOG_INTERVAL := 2.0
 const STUCK_TIMEOUT := 60.0
 ## Spar-Policy: Mindest-Credits, die nach einem Kauf übrig bleiben müssen.
 const SPAR_RESERVE := 40
+## Build-Policies: Reserve für Sekundär-Käufe (werte-ähnliche Karten) — Kern-IDs
+## werden immer gekauft (wenn bezahlbar), Sekundär nur, wenn die Reserve bleibt.
+## TODO(balancing): Reserve nach Messreihe 4 prüfen.
+const BUILD_RESERVE := 30
+## Ab diesem Score gilt eine Karte als Kern-ID des Builds (immer kaufen).
+const CORE_SCORE_MIN := 8.0
 
 ## Startwaffen-Präferenzen je Strategie (erste verfügbare gewinnt, sonst Zufall).
 const WEAPON_PREFS := {
@@ -81,26 +87,42 @@ const ARTIFACT_PREFS := {
 }
 
 ## Synergie-Profile der 4 Build-Archetypen: Waffen-/Item-Scores je Build.
-## IDs, die im Profil fehlen, werden NICHT gekauft (Score 0) — gezielte
-## Builds statt Alles-Kauf ("wer irgendwas kauft, verliert schnell").
+## Zwei Stufen: Kern-IDs (&"weapons"/&"items", hohe Scores — Fokus des Builds,
+## werden immer gekauft, wenn bezahlbar) und Sekundär-IDs (&"weapons_soft"/
+## &"items_soft", moderate Scores — Karten, die ÄHNLICHE Werte verstärken;
+## nur kaufen, wenn danach die BUILD_RESERVE übrig bleibt). Alles andere
+## wird NICHT gekauft (Score 0) — gezielte Builds statt Alles-Kauf.
 ## Chips/Artefakte laufen über die Präferenz-Listen oben, Reparatur über
 ## REPAIR_THRESHOLDS. TODO(balancing): Gewichte nach Messreihe 4 prüfen.
 const BUILDS := {
 	&"krit_durchschlag": {
 		&"weapons": {&"rail_beschleuniger": 12.0, &"phasen_lanze": 11.0, &"impuls_repeater": 4.0},
 		&"items": {&"uebertaktete_zieloptik": 10.0, &"fokus_linse": 10.0, &"turbinen_injektor": 5.0},
+		## Sekundär: Bergungs-Scanner finanziert weitere Kern-Käufe (Ökonomie).
+		&"items_soft": {&"bergungs_scanner": 3.0},
 	},
 	&"flaeche_schrott": {
 		&"weapons": {&"streusalven_werfer": 12.0, &"impuls_repeater": 9.0, &"bogen_emitter": 4.0},
 		&"items": {&"bergungs_scanner": 10.0, &"turbinen_injektor": 8.0, &"reaktiv_panzerung": 4.0},
+		## Sekundär: Schaden (+Zieloptik) stärkt den Splash, Taktgeber kürzt
+		## Cooldowns für Dauerfeuer.
+		&"items_soft": {&"uebertaktete_zieloptik": 3.0},
+		&"weapons_soft": {&"taktischer_taktgeber": 3.0},
 	},
 	&"schild_spiegel": {
 		&"weapons": {&"siphon_pulsar": 12.0, &"bogen_emitter": 10.0, &"impuls_repeater": 4.0},
 		&"items": {&"reflektor_spiegelplatte": 10.0, &"kondensator_bank": 9.0, &"notfall_reparaturdrohne": 8.0},
+		## Sekundär: Reaktiv-Panzerung (+Hülle) passt zum Tank-Profil, Scanner
+		## finanziert Sustain-Käufe.
+		&"items_soft": {&"reaktiv_panzerung": 4.0, &"bergungs_scanner": 2.0},
+		&"weapons_soft": {&"taktischer_taktgeber": 2.0},
 	},
 	&"tempo_kaskade": {
 		&"weapons": {&"taktischer_taktgeber": 12.0, &"impuls_repeater": 9.0, &"streusalven_werfer": 4.0},
 		&"items": {&"turbinen_injektor": 10.0, &"uebertaktete_zieloptik": 6.0, &"kondensator_bank": 4.0},
+		## Sekundär: Siphon/Schrott-Ökonomie hält den Kaufdruck für Kern-IDs.
+		&"items_soft": {&"bergungs_scanner": 3.0},
+		&"weapons_soft": {&"siphon_pulsar": 2.0, &"bogen_emitter": 2.0},
 	},
 }
 
@@ -315,6 +337,7 @@ func _dispatch(action: StringName) -> void:
 func _run_shipyard() -> void:
 	var sy = main.shipyard
 	var pol := effective_policy()
+	var build: Dictionary = BUILDS.get(pol, {})
 	## 1) Voll-Reparatur (nur wenn nötig und bezahlbar).
 	var frac: float = sy.bot_hull_frac()
 	var want_repair := false
@@ -335,12 +358,21 @@ func _run_shipyard() -> void:
 			continue
 		if pol == &"spar" and RunState.credits - int(card["price"]) < SPAR_RESERVE:
 			continue
+		## Build-Policies: Sekundär-Käufe (werte-ähnliche Karten) nur, wenn die
+		## Kredit-Reserve bleibt; Kern-IDs (Score >= CORE_SCORE_MIN) immer.
+		if not build.is_empty() and score < CORE_SCORE_MIN \
+				and RunState.credits - int(card["price"]) < BUILD_RESERVE:
+			continue
 		candidates.append({"score": score, "card": card})
 	candidates.sort_custom(func(a, b): return a["score"] > b["score"])
 	for entry in candidates:
 		var card: Dictionary = entry["card"]
 		var button: Button = card["button"]
 		if not is_instance_valid(button) or button.disabled:
+			continue
+		## Reserve im Kauf-Loop erneut prüfen (Credits sinken mit jedem Kauf).
+		if not build.is_empty() and float(entry["score"]) < CORE_SCORE_MIN \
+				and RunState.credits - int(card["price"]) < BUILD_RESERVE:
 			continue
 		if int(card["price"]) > RunState.credits:
 			continue
@@ -357,7 +389,10 @@ func _card_score(card: Dictionary) -> float:
 	var build: Dictionary = BUILDS.get(pol, {})
 	if card["kind"] == &"weapon":
 		if not build.is_empty():
-			return float(build.get(&"weapons", {}).get(card["id"], 0.0))
+			var core: Dictionary = build.get(&"weapons", {})
+			if core.has(card["id"]):
+				return float(core[card["id"]])
+			return float(build.get(&"weapons_soft", {}).get(card["id"], 0.0))
 		match pol:
 			&"tempo_kauf":
 				return 10.0
@@ -372,7 +407,10 @@ func _card_score(card: Dictionary) -> float:
 		if RunState.item_stack_count(item.id) >= item.max_stacks:
 			return 0.0  # Stack voll — Kauf wäre Geldverbrennung
 		if not build.is_empty():
-			return float(build.get(&"items", {}).get(card["id"], 0.0))
+			var core: Dictionary = build.get(&"items", {})
+			if core.has(card["id"]):
+				return float(core[card["id"]])
+			return float(build.get(&"items_soft", {}).get(card["id"], 0.0))
 		match pol:
 			&"tempo_kauf":
 				return 2.0
