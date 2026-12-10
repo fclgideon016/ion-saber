@@ -102,6 +102,9 @@ func bot_choose(can_chip: bool, preferred: Array = []) -> bool:
 		if meta["kind"] == &"chip":
 			chip_ids.append(String(meta["id"]))
 	if can_chip and not chip_ids.is_empty():
+		## Wie _on_card: Picker schließen, BEVOR das Signal feuert — sonst bleibt
+		## er sichtbar, der Bot wählt im Watchdog-Takt erneut und socketiert nie.
+		visible = false
 		## Erst die Präferenz-Rangfolge der Strategie, sonst zufälliger Chip.
 		for pref in preferred:
 			if String(pref) in chip_ids:
@@ -111,6 +114,7 @@ func bot_choose(can_chip: bool, preferred: Array = []) -> bool:
 		return true
 	for meta in get_offers():
 		if meta["kind"] == &"credits":
+			visible = false
 			credits_selected.emit(int(meta["amount"]))
 			return true
 	return false

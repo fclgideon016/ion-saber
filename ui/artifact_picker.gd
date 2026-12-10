@@ -85,6 +85,10 @@ func bot_choose(preferred: Array = []) -> bool:
 	var ids := get_offer_ids()
 	if ids.is_empty():
 		return false
+	## Wie _on_card (manueller Klick): Picker schließen, BEVOR das Signal
+	## feuert — sonst bleibt er sichtbar und der Bot wählt im Watchdog-Takt
+	## erneut statt den Run fortzusetzen.
+	visible = false
 	for pref in preferred:
 		if String(pref) in ids:
 			artifact_selected.emit(StringName(pref))
