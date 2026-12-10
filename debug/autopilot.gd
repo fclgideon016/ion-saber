@@ -1,6 +1,6 @@
 class_name AutoPilot
 extends Node
-## Simulations-Bot (M6, Spec §5): F9 oder MENÜ-Button, 4× Tempo. Testet
+## Simulations-Bot (M6, Spec §5): F9 oder MENÜ-Button, 8× Tempo. Testet
 ## heuristische Strategien in Blöcken (3 Runs je Strategie + 2 Zufall-Runs)
 ## über dieselben UI-Pfade wie ein menschlicher Spieler: Startwaffen-Wahl
 ## (StartScreen), Werft-Käufe/Auto-Merges/„SLOT VOLL"/Voll-Reparatur/
@@ -34,7 +34,13 @@ const RUNS_PER_POLICY := 3
 ## Letzte Runs je Block laufen als ZUFALL (einzelne Runden mit Zufallskäufen).
 const FILLER_RUNS := 2
 const BLOCK_SIZE := RUNS_PER_POLICY + FILLER_RUNS
-const TIME_SCALE := 4.0
+## Bot-Tempo: 8× (Nutzerwunsch — schnellere Messreihen). Pro Physik-Tick
+## ändert sich die Bewegung NICHT (Tunneling-Risiko unverändert), aber pro
+## Real-Sekunde laufen 8× mehr Ticks → Max-Physik-Schritte pro Frame anheben,
+## sonst drosselt Godot (Standard-Cap 8) und der Bot läuft langsamer als 8×.
+## TODO(balancing): Bei Instabilität/Ruckeln auf 6× senken.
+const TIME_SCALE := 8.0
+const MAX_PHYSICS_STEPS := 16  ## Godot-Standard: 8
 const WATCHDOG_INTERVAL := 2.0
 ## Real-Sekunden ohne Knoten-Fortschritt, bevor neu gesteuert wird.
 const STUCK_TIMEOUT := 60.0
@@ -252,12 +258,14 @@ func toggle() -> void:
 	if active:
 		reset_series()
 		Engine.time_scale = TIME_SCALE
-		print("[AutoPilot] AN — 4x Tempo, Strategie %s (Run %d, Block: 3 Strategie + 2 Zufall)" % [POLICY_LABELS[policy], run_counter + 1])
+		Engine.max_physics_steps_per_frame = MAX_PHYSICS_STEPS
+		print("[AutoPilot] AN — 8x Tempo, Strategie %s (Run %d, Block: 3 Strategie + 2 Zufall)" % [POLICY_LABELS[policy], run_counter + 1])
 		_later(&"drive", 0.6)
 	else:
 		_pending = &""
 		_timer.stop()
 		Engine.time_scale = 1.0
+		Engine.max_physics_steps_per_frame = 8  ## Godot-Standard zurücksetzen
 		print("[AutoPilot] AUS — Messreihe: %d Runs, %d Diagnosen" % [run_counter, diagnostics.size()])
 	state_changed.emit()
 
@@ -278,7 +286,7 @@ func _on_timer() -> void:
 func _on_watchdog() -> void:
 	if not active or main == null:
 		return
-	## Tempo-Korridor: Wenn kein Menü offen ist, läuft der Bot bei 4x.
+	## Tempo-Korridor: Wenn kein Menü offen ist, läuft der Bot bei 8x.
 	if main.game_menu != null and not main.game_menu.visible and Engine.time_scale != 0.0 \
 			and Engine.time_scale != TIME_SCALE:
 		Engine.time_scale = TIME_SCALE

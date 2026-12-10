@@ -18,7 +18,7 @@ Verbindliche Abgrenzungen:
   höchstens eine Notfall-Sicherung bei extremen Dauerkämpfen.
 - **Keine Schiffsbewegung / kein Einfliegen** (eigenes wie gegnerisch).
 - **Hitze & Venten** vorerst zurückgestellt.
-- **Simulations-Bot & JSONL-Gamelog von Anfang an** (F9, 4×), Log-Hygiene: alte
+- **Simulations-Bot & JSONL-Gamelog von Anfang an** (F9, 8×), Log-Hygiene: alte
   Log-Dateien werden vor jeder Messreihe verworfen.
 - **Sauberer Run-Reset:** `RunState.reset_run()` setzt lückenlos alles Transiente zurück
   (Knotenfortschritt, Waffenslots, Tiers, Sockel/Chips, Items, Artefakte,
@@ -123,7 +123,8 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 
 - Autoloads `Events` + `RunState`; DB-Klassen mit `static var` + `_build()`;
   konsequent „setup() vor add_child()“.
-- Simulations-Bot (F9, 4×): deterministische/heuristische Strategien in Blöcken,
+- Simulations-Bot (F9, 8× — Bot-Tempo unabhängig von den Spiel-Stufen 1×/2×/4×;
+  `max_physics_steps_per_frame` 16 statt 8, damit Godot bei 8× nicht drosselt):
   strukturierte JSONL-Logs; **Log-Hygiene:** vor jeder Messreihe alte Log-Dateien
   verwerfen.
 - Vollständige Durchlauf- & Build-Daten: Startkonfiguration, alle Waffen (inkl. Tier

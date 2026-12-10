@@ -43,7 +43,7 @@ Tierstufe, Reparatur).
   Kondensator), **1 aus 3 nach den Knoten 5 und 11** — verkettet nach dem
   Chip-Picker; gilt für den gesamten Run
 
-- **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 8 Strategien in Blöcken
+- **Simulations-Bot (F9 oder MENÜ-Button, 8× Tempo)**: 8 Strategien in Blöcken
   à 5 Runs (3 Strategie + 2 Zufall = 40 Runs/Messreihe) — TEMPO-KAUF / SUSTAIN /
   SPAR plus 4 Synergie-Builds (KRIT-DURCHSCHLAG, FLÄCHEN-SCHROTT,
   SCHILD-SPIEGEL, TEMPO-KASKADE) mit gezielten Waffen-/Item-/Chip-/Artefakt-
