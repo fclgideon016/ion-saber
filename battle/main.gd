@@ -317,7 +317,7 @@ func pending_chip_active() -> bool:
 func bot_chip_pick() -> void:
 	if chip_picker != null and chip_picker.visible:
 		var can_chip: bool = player != null and player.total_free_sockets() > 0
-		chip_picker.bot_choose(can_chip)
+		chip_picker.bot_choose(can_chip, AutoPilot.chip_prefs())
 
 
 func bot_chip_socket() -> void:

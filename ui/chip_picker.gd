@@ -92,15 +92,23 @@ func get_offers() -> Array:
 	return metas
 
 
-## M6-Bot (P2b1-Minimalpfad): freier Sockel → erster Chip, sonst Credits-Karte.
-## Volle Chip-Präferenzen je Policy folgen in P2b3.
-func bot_choose(can_chip: bool) -> bool:
+## M6-Bot: freier Sockel → bevorzugter Chip der Policy, sonst Zufall aus dem
+## Angebot; Credits-Karte nur bei vollen Sockeln (P2b3-Präferenzen je Policy).
+func bot_choose(can_chip: bool, preferred: Array = []) -> bool:
 	if not visible:
 		return false
+	var chip_ids: Array = []
 	for meta in get_offers():
-		if meta["kind"] == &"chip" and can_chip:
-			chip_selected.emit(StringName(meta["id"]))
-			return true
+		if meta["kind"] == &"chip":
+			chip_ids.append(String(meta["id"]))
+	if can_chip and not chip_ids.is_empty():
+		## Erst die Präferenz-Rangfolge der Strategie, sonst zufälliger Chip.
+		for pref in preferred:
+			if String(pref) in chip_ids:
+				chip_selected.emit(StringName(pref))
+				return true
+		chip_selected.emit(StringName(chip_ids[randi() % chip_ids.size()]))
+		return true
 	for meta in get_offers():
 		if meta["kind"] == &"credits":
 			credits_selected.emit(int(meta["amount"]))

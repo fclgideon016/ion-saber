@@ -18,11 +18,11 @@ Tierstufe, Reparatur).
 - **Zentriertes 4:3-Kampffeld (960×720)** zwischen zwei HUD-Säulen: Stats links
   (9 additive Stats, live), Status/Waffen/Aktionen rechts — alles per Code erzeugt
 - **Lebens-/Schildbalken** über regulären Gegnern; großer Art-Deco-**Bossbalken**
-  (Name, HP-Zahlen, Schildleiste) beim Overlord-Verband an Knoten 10
+  (Name, HP-Zahlen, Schildleiste) beim Overlord-Verband an Knoten 16
 - **Rechteck-Hitboxen exakt auf den Sprites**, Sub-Stepping gegen Tunneling bei 2×/4×
-- **Lineare 10-Knoten-Testzone** mit 6 festen Gegnergruppen (Spec §2.1);
+- **Lineare 16-Knoten-Testzone** mit 6 festen Gegnergruppen (Spec §2.1);
   Knotenbelohnung +10 Credits pro Sieg
-- **Werft an Knoten 3/6/9:** 4 zufällige Karten aus 7 Waffen + 8 Items (15er-Pool),
+- **Werften an Knoten 3/6/9/12/15:** 4 zufällige Karten aus 7 Waffen + 8 Items (15er-Pool),
   Auto-Merging, „SLOT VOLL"-Meldung, Preis-Inflation +10 % pro Knoten,
   „Voll reparieren (X Credits)" = aufgerundet(fehlende HP ÷ 2)
 - **Startbildschirm** (Art-Deco) mit 1-aus-7-Waffenwahl inkl. Tooltips,
@@ -33,6 +33,12 @@ Tierstufe, Reparatur).
   mit Live-Werten direkt im Kampffeld
 - Tempo-Stufen 1× / 2× / 4×, Screenshake (bei 2×/4× gedämpft), Pixel-VFX
 
+- **Phase 2 — Chips & Sockel:** 8 Chips (Splitter/Kryo/Brecher/Saug/Krit/Turbo/
+  Kaskaden/Resonanz), Sockel-Progression je Waffentier (1/2/2/3), **1-aus-3-Chip-
+  Wahl nach den Knoten 2/5/8/11/14** — sind alle Sockel voll, gibt es stattdessen
+  +30 Credits; Equipping per Klick auf die HUD-Waffen-Kacheln, Rechtsklick bricht
+  ab; Chip-Effekte wirken im Kampf (nur Primärtreffer)
+
 - **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 4 Strategien à 3 Runs
   (TEMPO-KAUF / SUSTAIN / SPAR / ZUFALL mit zufälligen Käufen), läuft über
   dieselben UI-Pfade wie ein menschlicher Spieler, mit Watchdog gegen Hänger
@@ -42,10 +48,10 @@ Tierstufe, Reparatur).
   `reset_run()`-Leak-Audit; beim Einschalten des Bots wird das Log frisch
   angelegt (Log-Hygiene)
 
-**Noch offen in Phase 1:** erste Bot-Messreihe (9 Runs) & Auswertung.
+**Noch offen in Phase 1/2:** Messreihe 3 (12 Bot-Runs über 16 Knoten) & Auswertung.
 
-Phase 2 (geplant): Chips & Sockel-Progression (1/2/2/3), 1-aus-3-Chip-Belohnung.
-Phase 3 (geplant): Artefakte, Ionenschmiede, Sternenkarte mit Knotenwahl.
+Phase 2 (offen): Artefakte (Vergabe nach Knoten 5 + 9, verkettete Picker).
+Phase 3 (geplant): Ionenschmiede, Sternenkarte mit Knotenwahl.
 
 ## Steuerung
 

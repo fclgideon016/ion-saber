@@ -35,6 +35,16 @@ const WEAPON_PREFS := {
 	&"zufall": [],  ## leere Präferenz → Zufalls-Startwaffe (Varianz)
 }
 
+## Chip-Präferenzen je Strategie (P2b3): erste im Angebot enthaltene Chip-ID
+## gewinnt, sonst Zufall aus dem Angebot; leere Präferenz → Zufall.
+## TODO(balancing): Rangfolge nach Messreihe 3 prüfen.
+const CHIP_PREFS := {
+	&"tempo_kauf": [&"turbo_chip", &"kaskaden_chip", &"krit_chip", &"resonanz_chip", &"splitter_chip"],
+	&"sustain": [&"saug_chip", &"kryo_chip", &"krit_chip", &"resonanz_chip"],
+	&"spar": [&"brecher_chip", &"krit_chip", &"turbo_chip"],
+	&"zufall": [],  ## leere Präferenz → Zufalls-Chip (Varianz)
+}
+
 ## Statics überleben Szenen-Reloads (Auto-Restart).
 static var active := false
 static var run_counter := 0
@@ -63,6 +73,11 @@ static func add_diagnostic(kind: String, detail: String) -> void:
 
 static func policy_name() -> String:
 	return String(policy)
+
+
+## Chip-Präferenz der aktiven Strategie (P2b3) — leere Liste = Zufall.
+static func chip_prefs() -> Array:
+	return CHIP_PREFS.get(policy, [])
 
 
 ## Frische Messreihe: Zähler/Strategie zurücksetzen (beim Einschalten des Bots).

@@ -196,6 +196,38 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   über 16 Knoten — Gesamteinkommen steigt (5 Werft-Besuche),
   Preis-Inflation wirkt länger; in der nächsten Messreihe prüfen.
 
+### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`)
+
+**Umgesetzt:**
+- P2a Chip-Datenbasis: `ChipData`/`ChipsDB` (8 Chips mit `TODO(balancing)`-Werten),
+  `RunState.socketed_chips` (Slot 0..3 → `Array[StringName]`), lückenlos in
+  `reset_run()`, Sockel-Anzeige in den Waffen-Tooltips
+- P2b1 Chip-Picker (`ui/chip_picker.gd`): 1 aus 3 zufälligen Chips; Klick-
+  Equipping über die HUD-Waffen-Kacheln (freie Sockel markiert, „SOCKEL VOLL“/
+  „leerer Slot“-Feedback mit bleibender Auswahl), Rechtsklick bricht verlustfrei
+  ab (Picker erneut mit denselben Angeboten)
+- P2b2 Mechanik-Hooks aller 8 Effekte im Schadenspfad (`player_ship`/
+  `battlefield`/`enemy_ship`): Splash, Slow, Schild-Durchdringung, Lifesteal
+  (Cap pro Kampf), Waffen-lokaler Krit-Bonus, Tempo-Trade-off, Kaskaden-CD-
+  Kürzung, Resonanz-Stapel (Reset bei Kampfstart). Chip-Effekte gelten nur für
+  Primärtreffer (Ketten-/Splash-Treffer ohne `chip_*`-Optionen)
+- P2b3 Bot: `CHIP_PREFS` je Strategie (Präferenz-Rangfolge, sonst Zufall);
+  Gamelog: Angebot + Auflösung je Knoten, `chips_final`, Leak-Audit umfasst
+  `socketed_chips`
+
+**Bewusste Abweichungen (Nutzerwunsch, fixiert per Fragen-Runde):**
+- **Gedrosselte Chip-Picks:** Spec §2.4 sieht die Chip-Wahl „nach jedem Kampf“
+  vor — umgesetzt nach den Knoten 2/5/8/11/14 (~5 Picks/Run), damit die
+  Sockel-Progression (Tier I = 1 … Tier IV = 3) überhaupt relevant wird.
+- **„Credits statt Chip“:** Keine freien Sockel im Picker — sind ALLE Sockel
+  voll, wird die dritte Karte zur Credits-Ausweichoption (fest 30 Credits,
+  TODO(balancing)).
+- **Abbruch per Rechtsklick** im Klick-Equipping (Auswahl bleibt bis zur
+  gültigen Kachel bestehen).
+
+**Offen in Phase 2:** P2c Artefakte (5 Stück, Vergabe nach Knoten 5 + 9,
+verkettete Picker) und P2d Messreihe 3 (12 Bot-Runs über 16 Knoten inkl. ZUFALL).
+
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).
 
