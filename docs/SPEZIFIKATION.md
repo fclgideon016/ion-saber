@@ -196,7 +196,7 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   über 16 Knoten — Gesamteinkommen steigt (5 Werft-Besuche),
   Preis-Inflation wirkt länger; in der nächsten Messreihe prüfen.
 
-### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`)
+### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`, `000618d`)
 
 **Umgesetzt:**
 - P2a Chip-Datenbasis: `ChipData`/`ChipsDB` (8 Chips mit `TODO(balancing)`-Werten),
@@ -225,8 +225,27 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
 - **Abbruch per Rechtsklick** im Klick-Equipping (Auswahl bleibt bis zur
   gültigen Kachel bestehen).
 
-**Offen in Phase 2:** P2c Artefakte (5 Stück, Vergabe nach Knoten 5 + 9,
-verkettete Picker) und P2d Messreihe 3 (12 Bot-Runs über 16 Knoten inkl. ZUFALL).
+### Phase 2 — Artefakte (P2c)
+
+**Umgesetzt:**
+- `ArtifactData`/`ArtifactsDB` (5 Artefakte mit Trade-offs, alles TODO(balancing)):
+  Überladungs-Relais (+40 % Tempo/−25 % max. Hülle), Instabiler Resonanzkern
+  (+100 % Schaden/10 % Chance auf 3 Hülle Selbstschaden je eigenem Treffer —
+  Nutzerbeschluss: „vielleicht ist 10 % zu viel, die Testruns zeigen es“;
+  Build für kräftige Kanonen mit geringer Feuerrate), Aegis-Inverter (Reflektor
+  +100 %/Schildregen 0 — negativer Regenerator wird an der Nutzung geklemmt),
+  Schrott-Alchemist (+50 % Kill-Credits/−50 % Knotenbelohnung), Kaskaden-
+  Kondensator (Splash-Radius +80 %/−10 % Tempo)
+- `RunState.owned_artifacts` mit `add_artifact`/`has_artifact`/`artifact_effect`,
+  lückenlos in `reset_run()`, Leak-Audit erweitert
+- Vergabe: 1 aus 3 noch nicht besessener Artefakte, **verkettete Picker nach
+  den Knoten 5 und 11** (erst Chip-Picker, dann Artefakt-Picker) — Nutzer-
+  beschluss 5 + 11 ersetzt die ursprünglichen 5 + 9 (Kollision mit Werft-Knoten 9);
+  keine Credits-Ausweichoption im Artefakt-Picker
+- Bot: `ARTIFACT_PREFS` je Strategie (Präferenz, sonst Zufall); Gamelog:
+  Angebot + Erwerb je Knoten, `artifacts_final`
+
+**Offen in Phase 2:** P2d Messreihe 3 (12 Bot-Runs über 16 Knoten inkl. ZUFALL).
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).

@@ -38,6 +38,10 @@ Tierstufe, Reparatur).
   Wahl nach den Knoten 2/5/8/11/14** — sind alle Sockel voll, gibt es stattdessen
   +30 Credits; Equipping per Klick auf die HUD-Waffen-Kacheln, Rechtsklick bricht
   ab; Chip-Effekte wirken im Kampf (nur Primärtreffer)
+- **Phase 2 — Artefakte:** 5 Artefakte mit Trade-offs (Überladungs-Relais,
+  Instabiler Resonanzkern, Aegis-Inverter, Schrott-Alchemist, Kaskaden-
+  Kondensator), **1 aus 3 nach den Knoten 5 und 11** — verkettet nach dem
+  Chip-Picker; gilt für den gesamten Run
 
 - **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 4 Strategien à 3 Runs
   (TEMPO-KAUF / SUSTAIN / SPAR / ZUFALL mit zufälligen Käufen), läuft über
@@ -50,7 +54,6 @@ Tierstufe, Reparatur).
 
 **Noch offen in Phase 1/2:** Messreihe 3 (12 Bot-Runs über 16 Knoten) & Auswertung.
 
-Phase 2 (offen): Artefakte (Vergabe nach Knoten 5 + 9, verkettete Picker).
 Phase 3 (geplant): Ionenschmiede, Sternenkarte mit Knotenwahl.
 
 ## Steuerung

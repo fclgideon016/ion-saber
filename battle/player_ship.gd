@@ -87,7 +87,10 @@ func _process(delta: float) -> void:
 			offset = _stutter
 	# Regeneration läuft kontinuierlich (Spec §2.8).
 	hull = minf(hull + RunState.get_stat(StatType.Type.HULL_REGEN) * delta, max_hull)
-	shield = minf(shield + RunState.get_stat(StatType.Type.SHIELD_REGEN) * delta, max_shield)
+	## Aegis-Inverter (P2c): Schildregen 0 via Flat-Modifier — negativ klemmen,
+	## damit der Schild nicht ABBAUT.
+	var regen := maxf(RunState.get_stat(StatType.Type.SHIELD_REGEN), 0.0)
+	shield = minf(shield + regen * delta, max_shield)
 	if not battlefield.battle_active:
 		return
 	var attack_speed := RunState.get_stat(StatType.Type.ATTACK_SPEED) / 100.0

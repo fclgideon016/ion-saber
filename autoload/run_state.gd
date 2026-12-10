@@ -39,7 +39,9 @@ var shipyard_visits := 0
 ## Belegung (Equipping) folgt in P2b; hier liegen Datenbasis, Reset und Helper.
 var socketed_chips: Dictionary = {}
 
-# TODO(phase-2): Artefakte — hier anlegen und in reset_run() leeren.
+## Phase 2 (P2c): besessene Artefakte (je 1x pro Run).
+var owned_artifacts: Array[ArtifactData] = []
+
 # TODO(phase-3): Schmiede-Nutzungen & Gebührenstufe, Knotenwahl-Verlauf, Zonen.
 
 
@@ -62,6 +64,7 @@ func reset_run() -> void:
 	owned_items = []
 	shipyard_visits = 0
 	socketed_chips = {}
+	owned_artifacts = []
 	stats = Stats.new()
 	Events.credits_changed.emit(credits)
 	Events.stats_changed.emit()
@@ -138,6 +141,33 @@ func get_effect_total(effect_id: StringName) -> float:
 	for owned in owned_items:
 		if owned.effect_id == effect_id:
 			total += owned.effect_value
+	return total
+
+
+## Artefakt kaufen/annehmen (P2c): einmalig, Modifier direkt in die Stats.
+func add_artifact(artifact: ArtifactData) -> void:
+	if has_artifact(artifact.id):
+		return
+	owned_artifacts.append(artifact)
+	for mod in artifact.modifiers:
+		stats.add_modifier(mod)
+	Events.artifact_acquired.emit(artifact.id)
+	Events.stats_changed.emit()
+
+
+func has_artifact(artifact_id: StringName) -> bool:
+	for owned in owned_artifacts:
+		if owned.id == artifact_id:
+			return true
+	return false
+
+
+## Verhaltens-Effekt über alle besessenen Artefakte summieren (P2c),
+## z. B. &"kill_credits", &"self_damage_chance", &"splash_radius". 0 ohne Artefakt.
+func artifact_effect(effect_id: StringName) -> float:
+	var total := 0.0
+	for owned in owned_artifacts:
+		total += float(owned.effects.get(effect_id, 0.0))
 	return total
 
 

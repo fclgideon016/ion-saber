@@ -45,6 +45,15 @@ const CHIP_PREFS := {
 	&"zufall": [],  ## leere Präferenz → Zufalls-Chip (Varianz)
 }
 
+## Artefakt-Präferenzen je Strategie (P2c): erste im Angebot enthaltene ID
+## gewinnt, sonst Zufall. TODO(balancing): Rangfolge nach Messreihe 3 prüfen.
+const ARTIFACT_PREFS := {
+	&"tempo_kauf": [&"instabiler_resonanzkern", &"ueberladungs_relais", &"kaskaden_kondensator"],
+	&"sustain": [&"schrott_alchemist", &"kaskaden_kondensator", &"aegis_inverter"],
+	&"spar": [&"schrott_alchemist", &"instabiler_resonanzkern", &"kaskaden_kondensator"],
+	&"zufall": [],  ## leere Präferenz → Zufalls-Artefakt (Varianz)
+}
+
 ## Statics überleben Szenen-Reloads (Auto-Restart).
 static var active := false
 static var run_counter := 0
@@ -78,6 +87,11 @@ static func policy_name() -> String:
 ## Chip-Präferenz der aktiven Strategie (P2b3) — leere Liste = Zufall.
 static func chip_prefs() -> Array:
 	return CHIP_PREFS.get(policy, [])
+
+
+## Artefakt-Präferenz der aktiven Strategie (P2c) — leere Liste = Zufall.
+static func artifact_prefs() -> Array:
+	return ARTIFACT_PREFS.get(policy, [])
 
 
 ## Frische Messreihe: Zähler/Strategie zurücksetzen (beim Einschalten des Bots).
@@ -189,6 +203,10 @@ func _drive() -> void:
 	if main.pending_chip_active():
 		_later(&"chip_socket", 0.4)
 		return
+	## 3c) Artefakt-Picker (P2c): verkettet nach dem Chip-Picker an Knoten 5/11.
+	if main.artifact_picker != null and main.artifact_picker.visible:
+		_later(&"artifact_pick", 0.4)
+		return
 	## 4) Kampf läuft — nichts zu tun; Notfall-Sicherung garantiert ein Ende.
 
 
@@ -215,6 +233,8 @@ func _dispatch(action: StringName) -> void:
 			main.bot_chip_pick()
 		&"chip_socket":
 			main.bot_chip_socket()
+		&"artifact_pick":
+			main.bot_artifact_pick()
 		_:
 			add_diagnostic(&"unknown_action", "unbekannte Aktion '%s'" % action)
 

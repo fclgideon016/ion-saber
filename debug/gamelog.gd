@@ -25,6 +25,7 @@ var _current_node_rec: Dictionary = {}
 var _open_shipyard_rec: Dictionary = {}
 var _weapons: Array = []                    ## {id, tier} — aus Events geführt
 var _chips: Array = []                      ## {id, slot} — P2b1, aus Events geführt
+var _artifacts: Array = []                  ## [id] — P2c, aus Events geführt
 var _run_started_msec := 0
 var _battle_kills_start := 0
 var _emergency_in_battle := false
@@ -52,6 +53,8 @@ func _ready() -> void:
 	Events.chip_offered.connect(_on_chip_offered)
 	Events.chip_socketed.connect(_on_chip_socketed)
 	Events.chip_credits_taken.connect(_on_chip_credits_taken)
+	Events.artifact_offered.connect(_on_artifact_offered)
+	Events.artifact_acquired.connect(_on_artifact_acquired)
 	if main != null and main.get("autopilot") != null:
 		main.autopilot.state_changed.connect(_on_bot_state_changed)
 
@@ -113,6 +116,7 @@ func _on_run_started() -> void:
 	}
 	_weapons = []
 	_chips = []
+	_artifacts = []
 	_current_node_rec = {}
 	_open_shipyard_rec = {}
 	_run_started_msec = Time.get_ticks_msec()
@@ -205,6 +209,22 @@ func _on_chip_credits_taken(amount: int) -> void:
 		_current_node_rec["chip"]["resolved"] = {"kind": "credits", "amount": amount}
 
 
+## Artefakte (P2c): Angebot + Erwerb je Knoten, Endbestand, Leak-Audit.
+func _on_artifact_offered(node_index: int, offer_ids: Array) -> void:
+	if _current_node_rec.is_empty():
+		return
+	var ids: Array = []
+	for id in offer_ids:
+		ids.append(String(id))
+	_current_node_rec["artifact"] = {"node": node_index, "offers": ids, "resolved": null}
+
+
+func _on_artifact_acquired(artifact_id: StringName) -> void:
+	_artifacts.append(String(artifact_id))
+	if not _current_node_rec.is_empty() and _current_node_rec.has("artifact"):
+		_current_node_rec["artifact"]["resolved"] = String(artifact_id)
+
+
 ## Aktionen nur der Werft zuordnen, wenn sie gerade offen ist (Kaufpfad).
 func _shipyard_action(action: Dictionary) -> void:
 	if not _open_shipyard_rec.is_empty():
@@ -239,6 +259,7 @@ func _finalize_run(victory: bool) -> void:
 	_rec["weapons_final"] = _weapons.duplicate(true)
 	_rec["items_final"] = _item_counts()
 	_rec["chips_final"] = _chips.duplicate(true)
+	_rec["artifacts_final"] = _artifacts.duplicate(true)
 	var p = main.get("player") if main != null else null
 	var hull := -1.0
 	var shield := -1.0
@@ -344,6 +365,8 @@ func _leak_audit() -> Dictionary:
 		issues.append("speed=%.1f" % RunState.speed)
 	if not RunState.socketed_chips.is_empty():
 		issues.append("socketed_chips nicht leer (%d)" % RunState.socketed_chips.size())
+	if not RunState.owned_artifacts.is_empty():
+		issues.append("owned_artifacts nicht leer (%d)" % RunState.owned_artifacts.size())
 	return {"ok": issues.is_empty(), "issues": issues}
 
 

@@ -36,3 +36,7 @@ signal item_acquired(item_id: StringName)
 signal chip_offered(node_index: int, offer_ids: Array)
 signal chip_socketed(chip_id: StringName, slot_index: int)
 signal chip_credits_taken(amount: int)
+
+## Artefakte (P2c: 1-aus-3 nach Knoten 5/11, Gamelog-Buchung)
+signal artifact_offered(node_index: int, offer_ids: Array)
+signal artifact_acquired(artifact_id: StringName)

@@ -15,6 +15,10 @@ const NODE_CREDIT_REWARD := 10
 ## des Victory-Overlays — gedrosselte Picks (fixierter Beschluss), dokumentierte
 ## §8-Abweichung zu „nach jedem Kampf“.
 const CHIP_NODES := [2, 5, 8, 11, 14]
+## P2c: Nach diesen abgeschlossenen Knoten folgt NACH dem Chip-Picker der
+## Artefakt-Picker (verkettete Picker). Nutzerbeschluss 5 + 11 (ersetzt 5 + 9,
+## weil Knoten 9 Werft-Knoten ist) — dokumentierte §8-Abweichung.
+const ARTIFACT_NODES := [5, 11]
 ## Credits-Ausweichoption, wenn alle Waffen-Sockel voll sind (fixierter
 ## P2b1-Beschluss). TODO(balancing): Betrag gegen SPAR/TEMPO-KAUF-Bewertung prüfen.
 const CHIP_CREDITS_FALLBACK := 30
@@ -28,9 +32,11 @@ var start_screen: StartScreen = null
 var autopilot: AutoPilot = null
 var gamelog: GameLog = null
 var chip_picker: ChipPicker = null       ## P2b1: 1-aus-3-Chip-Wahl
+var artifact_picker: ArtifactPicker = null  ## P2c: 1-aus-3-Artefakt-Wahl
 var _pending_chip: ChipData = null       ## gewählter Chip im Equipping-Modus
 var _pending_offers: Array = []          ## Picker-Angebote (Rechtsklick-Abbruch zeigt sie erneut)
 var _pending_credits_fallback := 0
+var _artifact_after_chip := false        ## P2c: verkettete Picker an Knoten 5/11
 var _overlay: CanvasLayer = null
 var _overlay_kind: StringName = &""          ## &"victory" / &"end" (M6 Bot)
 var _overlay_action: Callable = Callable()   ## Bot-Continue (M6): gleicher Pfad wie Klick
@@ -201,7 +207,9 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	if victory:
 		RunState.battles_won += 1
 		Events.node_completed.emit(node_index)  # M7-Hook: Snapshot vor Knotenwechsel
-		RunState.add_credits(NODE_CREDIT_REWARD)  # Knotenbelohnung (Spec §2.8)
+		## Knotenbelohnung (Spec §2.8); Schrott-Alchemist (P2c): −50 %.
+		var node_reward := int(round(NODE_CREDIT_REWARD * (1.0 + RunState.artifact_effect(&"node_reward"))))
+		RunState.add_credits(maxi(node_reward, 0))
 	if victory and RunState.node_index >= RunState.NODES_PER_ZONE:
 		_show_end_overlay(true)
 		return
@@ -215,8 +223,10 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	if node_index in SHIPYARD_AFTER_NODES:
 		_show_shipyard()
 		return
-	# P2b1: Nach den Knoten 2/5/8/11/14 Chip-Picker statt Victory-Overlay.
+	# P2b1: Nach den Knoten 2/5/8/11/14 Chip-Picker statt Victory-Overlay;
+	# an den Knoten 5/11 folgt danach verkettet der Artefakt-Picker (P2c).
 	if node_index in CHIP_NODES:
+		_artifact_after_chip = node_index in ARTIFACT_NODES
 		_show_chip_picker()
 		return
 	_show_victory_overlay(node_index, duration)
@@ -301,10 +311,53 @@ func _on_chip_mode_cancelled() -> void:
 
 
 func _continue_after_chips() -> void:
+	if player == null:
+		return  # defensiv — kein Spieler (Run bereits beendet)
+	## P2c: an den Knoten 5/11 verkettet — erst Artefakt-Picker, dann weiter.
+	if _artifact_after_chip:
+		_artifact_after_chip = false
+		_show_artifact_picker()
+		return
+	_finish_pickers()
+
+
+## 3 zufällige, noch nicht besessene Artefakte (P2c); keine Credits-Option —
+## Artefakte sind einmalige Build-Entscheidungen.
+func _show_artifact_picker() -> void:
+	if artifact_picker == null:
+		artifact_picker = ArtifactPicker.new()
+		artifact_picker.artifact_selected.connect(_on_artifact_selected)
+		add_child(artifact_picker)
+	var offers: Array = []
+	for artifact in ArtifactsDB.get_all():
+		if not RunState.has_artifact(artifact.id):
+			offers.append(artifact)
+	if offers.is_empty():  # defensiv: alle 5 bereits besessen
+		_finish_pickers()
+		return
+	offers.shuffle()
+	offers = offers.slice(0, 3)
+	artifact_picker.show_picker(RunState.node_index - 1, offers)
+	var ids: Array = []
+	for artifact in offers:
+		ids.append(artifact.id)
+	Events.artifact_offered.emit(RunState.node_index - 1, ids)
+
+
+func _on_artifact_selected(artifact_id: StringName) -> void:
+	var artifact: ArtifactData = ArtifactsDB.get_by_id(artifact_id)
+	if artifact != null:
+		RunState.add_artifact(artifact)
+		if player != null:
+			player.refresh_maxes()  # z. B. Überladungs-Relais: max. Hülle −25 %
+	_finish_pickers()
+
+
+func _finish_pickers() -> void:
 	## Gleicher Übergang wie im Victory-Overlay: Schild gratis auffüllen,
 	## Hülle bleibt persistent, nächster Knoten startet.
 	if player == null:
-		return  # defensiv — kein Spieler (Run bereits beendet)
+		return
 	player.refill_shield()
 	battlefield.start_battle(RunState.node_index)
 
@@ -326,6 +379,11 @@ func bot_chip_socket() -> void:
 	var slot: int = player.first_free_socket_slot()
 	if slot >= 0:
 		_equip_pending_chip(slot)
+
+
+func bot_artifact_pick() -> void:
+	if artifact_picker != null and artifact_picker.visible:
+		artifact_picker.bot_choose(AutoPilot.artifact_prefs())
 
 
 func _show_victory_overlay(node_index: int, duration: float) -> void:
