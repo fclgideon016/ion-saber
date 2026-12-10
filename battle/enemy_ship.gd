@@ -23,6 +23,10 @@ var _stutter: Vector2 = Vector2.ZERO
 var _salvo_counter: int = 0
 var _shield_rim: ShieldRim
 var _bars: MiniBars = null
+## Kryo-Chip (P2b2): aktiver Slow auf diesem Ziel — Cap EIN Slow pro Ziel,
+## der Faktor stapelt nicht, nur die Dauer wird aufgefrischt.
+var chip_slow_factor := 1.0
+var chip_slow_left := 0.0
 
 
 func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_factor: float) -> void:
@@ -66,10 +70,23 @@ func _process(delta: float) -> void:
 			offset = _stutter
 	if not battlefield.battle_active:
 		return
-	attack_timer -= delta
+	## Kryo-Chip (P2b2): solange der Slow aktiv ist, tickt der Angriffs-Timer
+	## langsamer (Faktor < 1) — stapelt nicht, läuft einfach ab.
+	if chip_slow_left > 0.0:
+		chip_slow_left -= delta
+		attack_timer -= delta * chip_slow_factor
+	else:
+		attack_timer -= delta
 	if attack_timer <= 0.0:
 		attack_timer = data.attack_interval
 		_fire()
+
+
+## Kryo-Chip (P2b2): Slow setzen bzw. Dauer auffrischen — Faktor bleibt
+## unverändert (Cap: ein Slow pro Ziel, kein Stacking).
+func apply_chip_slow(pct: float, duration: float) -> void:
+	chip_slow_factor = 1.0 - pct / 100.0
+	chip_slow_left = maxf(chip_slow_left, duration)
 
 
 func _fire() -> void:

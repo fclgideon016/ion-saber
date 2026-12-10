@@ -38,6 +38,8 @@ class WeaponRuntime:
 	## Phasen-Lanze: Fokus-Eskalation auf dasselbe Ziel.
 	var focus_stacks := 0
 	var focus_target: EnemyShip = null
+	## Resonanz-Chip (P2b2): +Schaden je Treffer, Reset bei Kampfstart.
+	var resonance_stacks := 0
 
 
 ## Sichtbare Trefferzone (Spec §3, Hitbox-Fix): Rechteck exakt passend zur
@@ -92,7 +94,7 @@ func _process(delta: float) -> void:
 	for rt in _slots:
 		if rt == null:
 			continue
-		rt.cooldown_left -= delta * attack_speed * (1.0 + rt.tempo_bonus / 100.0)
+		rt.cooldown_left -= delta * attack_speed * (1.0 + rt.tempo_bonus / 100.0) * (1.0 + _chip_tempo_pct(rt) / 100.0)
 		if rt.cooldown_left <= 0.0:
 			if _try_fire(rt):
 				rt.cooldown_left = rt.data.cooldown(rt.tier)
@@ -325,6 +327,15 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 	var dmg := rt.data.damage(rt.tier) * (RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
 	var opts: Dictionary = {}
 	rt.shot_counter += 1
+	## --- Chip-Mechanik (P2b2) -------------------------------------------
+	## Turbo-Chip: Trade-off sofort spürbar — Schadens-Malus auf dieselbe Waffe
+	## (Tempo-Bonus wirkt im Abklingzeit-Tick über _chip_tempo_pct).
+	if &"turbo_chip" in _chip_ids(rt):
+		dmg *= 1.0 - ChipsDB.TEMPO_DMG_PENALTY / 100.0
+	## Resonanz-Chip: +X % Schaden je Stapel (Stapel wachsen in hit_enemy).
+	dmg *= 1.0 + float(rt.resonance_stacks) * ChipsDB.RESONANCE_PER_HIT / 100.0
+	## Treffer-Effekte (Splash/Slow/Pierce/Saug/Krit) in die Optionen übersetzen.
+	_apply_chip_opts(rt, opts)
 	match rt.data.mechanic_id:
 		&"rhythm_salvo":
 			# Jeder 4. Schuss: Doppelsalve (2x 80 %), +3 % Waffentempo bis max. +30 %.
@@ -378,6 +389,12 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
 		_:
 			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
+	## Kaskaden-Chip: jeder N-te Schuss kürzt die laufende Abklingzeit ALLER
+	## anderen Waffen — einmal pro Schuss, kein Selbst-Trigger, keine Kette.
+	if rt.shot_counter % ChipsDB.CASCADE_EVERY_N == 0 and &"kaskaden_chip" in _chip_ids(rt):
+		for other in _slots:
+			if other != null and other != rt and other.cooldown_left > 0.0:
+				other.cooldown_left *= 1.0 - ChipsDB.CASCADE_CUT_PCT / 100.0
 	battlefield.vfx.muzzle(muzzle, true)
 	return true
 
@@ -389,3 +406,50 @@ func _next_runtime(rt: WeaponRuntime) -> WeaponRuntime:
 		if cand != null:
 			return cand
 	return null
+
+
+## --- Chip-Mechanik (P2b2) ---------------------------------------------------
+
+## Chip-IDs des Slots einer Waffe (leer bei leerem/unbekanntem Slot).
+func _chip_ids(rt: WeaponRuntime) -> Array:
+	var idx := _slots.find(rt)
+	return RunState.chips_in_slot(idx) if idx >= 0 else []
+
+
+## Turbo-Chip: +X %% Angriffstempo für genau diese Waffe (Abklingzeit-Tick).
+func _chip_tempo_pct(rt: WeaponRuntime) -> float:
+	return ChipsDB.TEMPO_BONUS if &"turbo_chip" in _chip_ids(rt) else 0.0
+
+
+## Kampf-Gedächtnis der Waffen zurücksetzen — Resonanz stapelt nur pro Kampf.
+func reset_battle_memory() -> void:
+	for rt in _slots:
+		if rt != null:
+			rt.resonance_stacks = 0
+
+
+## Treffer-Effekte der Chips in die Optionen übersetzen (Schadenspfad in
+## battlefield.hit_enemy). Tempo/Kaskade/Resonanz wirken stattdessen in
+## _try_fire; weapon_runtime wandert mit, damit Resonanz-Stapel wachsen können.
+func _apply_chip_opts(rt: WeaponRuntime, opts: Dictionary) -> void:
+	opts["weapon_runtime"] = rt
+	for chip_id in _chip_ids(rt):
+		var chip: ChipData = ChipsDB.get_by_id(chip_id)
+		if chip == null:
+			continue
+		match chip.effect_id:
+			&"splash":
+				opts["chip_splash_pct"] = chip.value_a
+			&"slow":
+				opts["chip_slow_pct"] = chip.value_a
+				opts["chip_slow_duration"] = chip.value_b
+			&"shield_pierce":
+				opts["chip_pierce_pct"] = chip.value_a
+			&"lifesteal":
+				opts["chip_lifesteal_pct"] = chip.value_a
+				opts["chip_lifesteal_cap"] = chip.value_b
+			&"crit":
+				opts["chip_crit_bonus"] = chip.value_a
+				opts["chip_crit_dmg_bonus"] = chip.value_b
+			_:
+				pass  # tempo/cascade/resonance sind Waffen-lokal (s. _try_fire)

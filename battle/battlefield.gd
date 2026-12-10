@@ -36,6 +36,8 @@ var battle_active := false
 var battle_time := 0.0
 var emergency_mult: float = 1.0
 var emergency_active := false
+## Saug-Chip (P2b2): bereits geheilte Hülle im laufenden Kampf (Cap pro Kampf).
+var _chip_lifesteal_used := 0.0
 var current_node := 0
 ## Aktiver Boss (§3): keine Mini-Balken über dem Boss-Sprite — das HUD zeigt
 ## stattdessen den großen Bossbalken (Name, HP-Zahlen, Schildleiste).
@@ -83,6 +85,10 @@ func start_battle(node_index: int) -> void:
 	battle_time = 0.0
 	emergency_mult = 1.0
 	emergency_active = false
+	## Chip-Gedächtnis (P2b2): Saug-Cap pro Kampf, Resonanz-Stapel je Waffe.
+	_chip_lifesteal_used = 0.0
+	if player != null and is_instance_valid(player):
+		player.reset_battle_memory()
 	var group := EnemiesDB.get_group_for_node(node_index)
 	var idx := 0
 	for entry in group["composition"]:
@@ -279,12 +285,19 @@ func hit_enemy(enemy: EnemyShip, base_damage: float, opts: Dictionary = {}) -> D
 			dmg += float(opts.get("siphon_bonus", 6.0))
 		else:
 			player.add_shield(float(opts.get("siphon_gain", 2.0)))
-	if not opts.get("no_crit", false):
-		if _rng.randf() * 100.0 < RunState.get_stat(StatType.Type.CRIT_CHANCE):
-			dmg *= 1.0 + RunState.get_stat(StatType.Type.CRIT_DAMAGE) / 100.0
+	## Krit-Chip (P2b2): Waffen-lokale Bonus-Chance/-Schaden im globalen Roll.
+	var crit_chance := RunState.get_stat(StatType.Type.CRIT_CHANCE) + float(opts.get("chip_crit_bonus", 0.0))
+	if not opts.get("no_crit", false) and _rng.randf() * 100.0 < crit_chance:
+		dmg *= 1.0 + (RunState.get_stat(StatType.Type.CRIT_DAMAGE) + float(opts.get("chip_crit_dmg_bonus", 0.0))) / 100.0
+	var dealt := dmg  # tatsächlicher Schaden vor Schild-Absorption (Saug/Splash-Basis)
+	## Brecher-Chip (P2b2): der Schild absorbiert X % weniger — der Rest
+	## durchdringt direkt zur Hülle.
+	var pierce := float(opts.get("chip_pierce_pct", 0.0)) / 100.0
 	var shield_broken := false
 	if enemy.shield > 0.0:
 		var absorbed := minf(enemy.shield, dmg)
+		if pierce > 0.0:
+			absorbed *= 1.0 - pierce
 		enemy.shield -= absorbed
 		dmg -= absorbed
 		if enemy.shield <= 0.0:
@@ -305,9 +318,43 @@ func hit_enemy(enemy: EnemyShip, base_damage: float, opts: Dictionary = {}) -> D
 		result["killed"] = true
 	elif shield_broken:
 		result["shield_broken"] = true
+	## --- Chip-on-Hit (P2b2) — nur Primärtreffer, keine Kettenreaktionen ------
+	if not opts.get("chip_secondary", false):
+		var rt = opts.get("weapon_runtime")
+		## Resonanz-Chip: +1 Stapel je Treffer dieser Waffe (Cap, Reset bei Kampfstart).
+		if rt != null and is_instance_valid(rt) and not enemy.dead:
+			rt.resonance_stacks = mini(int(rt.resonance_stacks) + 1, ChipsDB.RESONANCE_MAX)
+		## Saug-Chip: X %% des Schadens heilen die Hülle (Cap pro Kampf).
+		var ls_pct := float(opts.get("chip_lifesteal_pct", 0.0))
+		if ls_pct > 0.0 and player != null and is_instance_valid(player) and not player.dead:
+			var cap := float(opts.get("chip_lifesteal_cap", 0.0))
+			var heal := minf(dealt * ls_pct / 100.0, maxf(cap - _chip_lifesteal_used, 0.0))
+			if heal > 0.0:
+				_chip_lifesteal_used += heal
+				player.repair(heal)
+		## Kryo-Chip: Ziel-Angriffstempo langsamer (Cap: ein Slow pro Ziel —
+		## Dauer wird aufgefrischt, Faktor stapelt NICHT).
+		var slow_pct := float(opts.get("chip_slow_pct", 0.0))
+		if slow_pct > 0.0 and not enemy.dead:
+			enemy.apply_chip_slow(slow_pct, float(opts.get("chip_slow_duration", 2.0)))
+		## Splitter-Chip: Splash an angrenzende Gegner.
+		var splash_pct := float(opts.get("chip_splash_pct", 0.0))
+		if splash_pct > 0.0 and not enemy.dead:
+			_chip_splash(enemy, dealt, splash_pct)
 	_chain_jump(enemy, base_damage, opts)
 	_splitter_check(enemy, opts)
 	return result
+
+
+## Splitter-Chip (P2b2): X %% des Schadens als Splash auf angrenzende Gegner
+## (Radius 120 px, kein Crit, chip_secondary — damit kein Splash/Saug/Slow
+## aus dem Splash selbst entsteht).
+func _chip_splash(source: EnemyShip, dealt: float, pct: float) -> void:
+	for e in enemies_node.get_children():
+		if e == source or not (e is EnemyShip) or e.dead or e.is_queued_for_deletion():
+			continue
+		if e.global_position.distance_to(source.global_position) <= 120.0:
+			hit_enemy(e, dealt * pct / 100.0, {"no_crit": true, "chip_secondary": true})
 
 
 ## Bogen-Emitter: Ketten-Übersprung auf bis zu 2 weitere Gegner (je 65 %),
@@ -323,6 +370,11 @@ func _chain_jump(source_enemy: EnemyShip, base_damage: float, opts: Dictionary) 
 	var chain_opts := opts.duplicate()
 	chain_opts["chain_left"] = jumps - 1
 	chain_opts.erase("weapon_runtime")  # Rail-Rückkanal gilt nur für den Primärschuss
+	## Chip-Effekte (P2b2) gelten nur für den Primärtreffer — der Ketten-
+	## Übersprung erzeugt keinen Splash/Saug/Slow und keine Resonanz-Stapel.
+	for key in chain_opts.keys():
+		if String(key).begins_with("chip_"):
+			chain_opts.erase(key)
 	vfx.beam(source_enemy.global_position, next.global_position, PixelArt.PAL["slate"], true)
 	var res := hit_enemy(next, base_damage * chain_mult, chain_opts)
 	if not res["killed"]:
