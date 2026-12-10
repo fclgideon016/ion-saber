@@ -1,25 +1,39 @@
 class_name AutoPilot
 extends Node
 ## Simulations-Bot (M6, Spec §5): F9 oder MENÜ-Button, 4× Tempo. Testet
-## heuristische Strategien in Blöcken (3 Runs je Strategie) über dieselben
-## UI-Pfade wie ein menschlicher Spieler: Startwaffen-Wahl (StartScreen),
-## Werft-Käufe/Auto-Merges/„SLOT VOLL"/Voll-Reparatur/„Weiter → Knoten X",
-## Overlay-Continue und Auto-Restart (inkl. RunState.reset_run()).
+## heuristische Strategien in Blöcken (3 Runs je Strategie + 2 Zufall-Runs)
+## über dieselben UI-Pfade wie ein menschlicher Spieler: Startwaffen-Wahl
+## (StartScreen), Werft-Käufe/Auto-Merges/„SLOT VOLL"/Voll-Reparatur/
+## „Weiter → Knoten X", Overlay-Continue und Auto-Restart (inkl. reset_run()).
+## 4 Build-Archetypen mit Synergie-Profilen (BUILDS: Waffen-/Item-Scores,
+## Chip-/Artefakt-Präferenzen, Reparatur-Schwelle) + 3 Policy-Strategien.
 ##
 ## Robustheit: Aktions-Queue + Watchdog gegen stille Kettenenden; Diagnosen
 ## landen in diagnostics[] (M7 schreibt sie ins JSONL). TODO(m7): Log-Anbindung.
 
 signal state_changed  ## M7-Hook: Bot-Statuswechsel (an/aus, Run-Nummer, Strategie)
 
-## Strategie-Blöcke: 3 Runs je Strategie, dann Rotation.
-const POLICIES: Array[StringName] = [&"tempo_kauf", &"sustain", &"spar"]
+## Strategie-Blöcke: 3 Runs je Strategie + 2 Zufall-Runs (Varianz-Baseline),
+## dann Rotation. 8 Strategien × 5 Runs = 40 Runs pro Messreihe.
+const POLICIES: Array[StringName] = [
+	&"tempo_kauf", &"sustain", &"spar",
+	&"krit_durchschlag", &"flaeche_schrott", &"schild_spiegel", &"tempo_kaskade",
+	&"zufall",
+]
 const POLICY_LABELS := {
 	&"tempo_kauf": "TEMPO-KAUF (Waffen-Kauf/Merge zuerst)",
 	&"sustain": "SUSTAIN (frühe Reparatur + Items)",
 	&"spar": "SPAR (minimale Käufe, Credits horten)",
+	&"krit_durchschlag": "KRIT-DURCHSCHLAG (Krit-Burst, Rail/Lanze)",
+	&"flaeche_schrott": "FLÄCHEN-SCHROTT (Splash-Ökonomie, Streusalven)",
+	&"schild_spiegel": "SCHILD-SPIEGEL (Reflektor-Sustain, Siphon/Bogen)",
+	&"tempo_kaskade": "TEMPO-KASKADE (Cooldown-Rotation, Taktgeber)",
 	&"zufall": "ZUFALL (zufällige Käufe/Auswahl — Varianz)",
 }
 const RUNS_PER_POLICY := 3
+## Letzte Runs je Block laufen als ZUFALL (einzelne Runden mit Zufallskäufen).
+const FILLER_RUNS := 2
+const BLOCK_SIZE := RUNS_PER_POLICY + FILLER_RUNS
 const TIME_SCALE := 4.0
 const WATCHDOG_INTERVAL := 2.0
 ## Real-Sekunden ohne Knoten-Fortschritt, bevor neu gesteuert wird.
@@ -32,6 +46,10 @@ const WEAPON_PREFS := {
 	&"tempo_kauf": [&"impuls_repeater", &"taktischer_taktgeber", &"phasen_lanze"],
 	&"sustain": [&"siphon_pulsar", &"bogen_emitter", &"impuls_repeater"],
 	&"spar": [&"rail_beschleuniger", &"phasen_lanze", &"streusalven_werfer"],
+	&"krit_durchschlag": [&"rail_beschleuniger", &"phasen_lanze"],
+	&"flaeche_schrott": [&"streusalven_werfer", &"impuls_repeater"],
+	&"schild_spiegel": [&"siphon_pulsar", &"bogen_emitter"],
+	&"tempo_kaskade": [&"taktischer_taktgeber", &"impuls_repeater"],
 	&"zufall": [],  ## leere Präferenz → Zufalls-Startwaffe (Varianz)
 }
 
@@ -42,6 +60,10 @@ const CHIP_PREFS := {
 	&"tempo_kauf": [&"turbo_chip", &"kaskaden_chip", &"krit_chip", &"resonanz_chip", &"splitter_chip"],
 	&"sustain": [&"saug_chip", &"kryo_chip", &"krit_chip", &"resonanz_chip"],
 	&"spar": [&"brecher_chip", &"krit_chip", &"turbo_chip"],
+	&"krit_durchschlag": [&"krit_chip", &"brecher_chip", &"turbo_chip"],
+	&"flaeche_schrott": [&"splitter_chip", &"kaskaden_chip", &"kryo_chip"],
+	&"schild_spiegel": [&"saug_chip", &"kryo_chip", &"resonanz_chip"],
+	&"tempo_kaskade": [&"kaskaden_chip", &"turbo_chip", &"resonanz_chip"],
 	&"zufall": [],  ## leere Präferenz → Zufalls-Chip (Varianz)
 }
 
@@ -51,7 +73,43 @@ const ARTIFACT_PREFS := {
 	&"tempo_kauf": [&"instabiler_resonanzkern", &"ueberladungs_relais", &"kaskaden_kondensator"],
 	&"sustain": [&"schrott_alchemist", &"kaskaden_kondensator", &"aegis_inverter"],
 	&"spar": [&"schrott_alchemist", &"instabiler_resonanzkern", &"kaskaden_kondensator"],
+	&"krit_durchschlag": [&"instabiler_resonanzkern", &"ueberladungs_relais"],
+	&"flaeche_schrott": [&"kaskaden_kondensator", &"schrott_alchemist"],
+	&"schild_spiegel": [&"aegis_inverter", &"schrott_alchemist"],
+	&"tempo_kaskade": [&"ueberladungs_relais", &"kaskaden_kondensator"],
 	&"zufall": [],  ## leere Präferenz → Zufalls-Artefakt (Varianz)
+}
+
+## Synergie-Profile der 4 Build-Archetypen: Waffen-/Item-Scores je Build.
+## IDs, die im Profil fehlen, werden NICHT gekauft (Score 0) — gezielte
+## Builds statt Alles-Kauf ("wer irgendwas kauft, verliert schnell").
+## Chips/Artefakte laufen über die Präferenz-Listen oben, Reparatur über
+## REPAIR_THRESHOLDS. TODO(balancing): Gewichte nach Messreihe 4 prüfen.
+const BUILDS := {
+	&"krit_durchschlag": {
+		&"weapons": {&"rail_beschleuniger": 12.0, &"phasen_lanze": 11.0, &"impuls_repeater": 4.0},
+		&"items": {&"uebertaktete_zieloptik": 10.0, &"fokus_linse": 10.0, &"turbinen_injektor": 5.0},
+	},
+	&"flaeche_schrott": {
+		&"weapons": {&"streusalven_werfer": 12.0, &"impuls_repeater": 9.0, &"bogen_emitter": 4.0},
+		&"items": {&"bergungs_scanner": 10.0, &"turbinen_injektor": 8.0, &"reaktiv_panzerung": 4.0},
+	},
+	&"schild_spiegel": {
+		&"weapons": {&"siphon_pulsar": 12.0, &"bogen_emitter": 10.0, &"impuls_repeater": 4.0},
+		&"items": {&"reflektor_spiegelplatte": 10.0, &"kondensator_bank": 9.0, &"notfall_reparaturdrohne": 8.0},
+	},
+	&"tempo_kaskade": {
+		&"weapons": {&"taktischer_taktgeber": 12.0, &"impuls_repeater": 9.0, &"streusalven_werfer": 4.0},
+		&"items": {&"turbinen_injektor": 10.0, &"uebertaktete_zieloptik": 6.0, &"kondensator_bank": 4.0},
+	},
+}
+
+## Reparatur-Schwellen (Hüllen-Anteil, unter dem voll repariert wird).
+const REPAIR_THRESHOLDS := {
+	&"tempo_kauf": 0.5, &"sustain": 0.85, &"spar": 0.35,
+	&"krit_durchschlag": 0.45, &"flaeche_schrott": 0.55,
+	&"schild_spiegel": 0.85, &"tempo_kaskade": 0.6,
+	&"zufall": -1.0,  ## Zufall: Schwelle wird pro Werft gewürfelt
 }
 
 ## Statics überleben Szenen-Reloads (Auto-Restart).
@@ -84,14 +142,25 @@ static func policy_name() -> String:
 	return String(policy)
 
 
+## True, wenn der aktuelle Run innerhalb eines Blocks ein Zufall-Run ist
+## (letzte FILLER_RUNS Runs laufen als ZUFALL — Varianz-Baseline).
+static func filler_active() -> bool:
+	return (run_counter % BLOCK_SIZE) >= RUNS_PER_POLICY
+
+
+## Effektiv aktive Strategie: im Filler-Teil des Blocks immer ZUFALL.
+static func effective_policy() -> StringName:
+	return &"zufall" if filler_active() else policy
+
+
 ## Chip-Präferenz der aktiven Strategie (P2b3) — leere Liste = Zufall.
 static func chip_prefs() -> Array:
-	return CHIP_PREFS.get(policy, [])
+	return CHIP_PREFS.get(effective_policy(), [])
 
 
 ## Artefakt-Präferenz der aktiven Strategie (P2c) — leere Liste = Zufall.
 static func artifact_prefs() -> Array:
-	return ARTIFACT_PREFS.get(policy, [])
+	return ARTIFACT_PREFS.get(effective_policy(), [])
 
 
 ## Frische Messreihe: Zähler/Strategie zurücksetzen (beim Einschalten des Bots).
@@ -128,7 +197,7 @@ func toggle() -> void:
 	if active:
 		reset_series()
 		Engine.time_scale = TIME_SCALE
-		print("[AutoPilot] AN — 4x Tempo, Strategie %s (Run %d)" % [POLICY_LABELS[policy], run_counter + 1])
+		print("[AutoPilot] AN — 4x Tempo, Strategie %s (Run %d, Block: 3 Strategie + 2 Zufall)" % [POLICY_LABELS[policy], run_counter + 1])
 		_later(&"drive", 0.6)
 	else:
 		_pending = &""
@@ -218,13 +287,16 @@ func _dispatch(action: StringName) -> void:
 			_drive()
 		&"choose_weapon":
 			if main.start_screen != null and main.start_screen.visible:
-				main.start_screen.bot_choose(WEAPON_PREFS.get(policy, []))
+				main.start_screen.bot_choose(WEAPON_PREFS.get(effective_policy(), []))
 		&"press_overlay":
 			if main.has_overlay():
 				if main.overlay_kind() == &"end":
 					run_counter += 1
-					policy = POLICIES[int(run_counter / float(RUNS_PER_POLICY)) % POLICIES.size()]
-					print("[AutoPilot] Run %d beendet — nächster Run: %s" % [run_counter, POLICY_LABELS[policy]])
+					policy = POLICIES[int(run_counter / float(BLOCK_SIZE)) % POLICIES.size()]
+					var label: String = POLICY_LABELS[policy]
+					if filler_active():
+						label += " — Zufall-Run %d/%d" % [run_counter % BLOCK_SIZE - RUNS_PER_POLICY + 1, FILLER_RUNS]
+					print("[AutoPilot] Run %d beendet — nächster Run: %s" % [run_counter, label])
 				main.bot_press_overlay()
 		&"shipyard":
 			if main.shipyard != null and main.shipyard.visible:
@@ -242,18 +314,14 @@ func _dispatch(action: StringName) -> void:
 ## Werft-Durchlauf: Reparatur nach Policy-Schwelle, Käufe nach Score, dann Weiter.
 func _run_shipyard() -> void:
 	var sy = main.shipyard
+	var pol := effective_policy()
 	## 1) Voll-Reparatur (nur wenn nötig und bezahlbar).
 	var frac: float = sy.bot_hull_frac()
 	var want_repair := false
-	match policy:
-		&"sustain":
-			want_repair = frac < 0.85
-		&"tempo_kauf":
-			want_repair = frac < 0.5
-		&"spar":
-			want_repair = frac < 0.35
-		&"zufall":
-			want_repair = frac < randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
+	if pol == &"zufall":
+		want_repair = frac < randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
+	else:
+		want_repair = frac < float(REPAIR_THRESHOLDS.get(pol, 0.5))
 	var cost: int = sy.bot_repair_cost()
 	if want_repair and cost > 0 and cost <= RunState.credits:
 		sy.bot_repair()
@@ -265,7 +333,7 @@ func _run_shipyard() -> void:
 			continue
 		if int(card["price"]) > RunState.credits:
 			continue
-		if policy == &"spar" and RunState.credits - int(card["price"]) < SPAR_RESERVE:
+		if pol == &"spar" and RunState.credits - int(card["price"]) < SPAR_RESERVE:
 			continue
 		candidates.append({"score": score, "card": card})
 	candidates.sort_custom(func(a, b): return a["score"] > b["score"])
@@ -282,9 +350,15 @@ func _run_shipyard() -> void:
 
 
 ## Strategie-Score einer Werft-Karte (<= 0 = nie kaufen).
+## Build-Archetypen scoren über ihr Synergie-Profil (BUILDS) — alles andere
+## bleibt ungekauft; die 3 Policy-Strategien behalten ihre flachen Scores.
 func _card_score(card: Dictionary) -> float:
+	var pol := effective_policy()
+	var build: Dictionary = BUILDS.get(pol, {})
 	if card["kind"] == &"weapon":
-		match policy:
+		if not build.is_empty():
+			return float(build.get(&"weapons", {}).get(card["id"], 0.0))
+		match pol:
 			&"tempo_kauf":
 				return 10.0
 			&"sustain":
@@ -297,7 +371,9 @@ func _card_score(card: Dictionary) -> float:
 		var item = card["data"]
 		if RunState.item_stack_count(item.id) >= item.max_stacks:
 			return 0.0  # Stack voll — Kauf wäre Geldverbrennung
-		match policy:
+		if not build.is_empty():
+			return float(build.get(&"items", {}).get(card["id"], 0.0))
+		match pol:
 			&"tempo_kauf":
 				return 2.0
 			&"sustain":
@@ -309,9 +385,9 @@ func _card_score(card: Dictionary) -> float:
 	return 0.0
 
 
-## Zufalls-Runden (Messreihe-2-Follow-up): 30 % Chance pro Karte, sie bewusst
-## NICHT zu kaufen, sonst zufälliger Kauf-Score — erzeugt Varianz in den
-## Messreihen (Manuelle Zufalls-Builds gegen die festen Strategien).
+## Zufalls-Runs (letzte 2 Runs je Block + ZUFALL-Strategie): 30 % Chance pro
+## Karte, sie bewusst NICHT zu kaufen, sonst zufälliger Kauf-Score — erzeugt
+## Varianz in den Messreihen (Manuelle Zufalls-Builds gegen die festen Builds).
 func _random_buy_score() -> float:
 	if randf() < 0.3:
 		return 0.0

@@ -160,12 +160,17 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
 - M4d Tooltips an HUD-Waffen-Kacheln, Stats-Zeilen, Knoten-Label und Gegner-Hover
   (Live-Werte über Probe-Callable)
 - M6 Simulations-Bot (`debug/autopilot.gd`): F9 oder MENÜ-Button, 4× Tempo,
-  4 Strategien à 3 Runs (TEMPO-KAUF / SUSTAIN / SPAR / ZUFALL — Zufalls-Käufe
-  mit 30 % Kauf-Verweigerung pro Karte und Zufalls-Reparatur-Schwelle), idempotente
-  Zustandssteuerung über dieselben UI-Pfade wie ein menschlicher Spieler
-  (Startwaffen-Wahl, Werft-Käufe/Auto-Merge/SLOT VOLL/Voll-Reparatur/Weiter),
-  Watchdog gegen stille Kettenenden (Tempo-Korridor, verpasste Schritte,
-  Stuck-Erkennung), Diagnose-Array als M7-Hook
+  8 Strategien in Blöcken à 5 Runs (3 Strategie-Runs + 2 Zufall-Runs als
+  Varianz-Baseline = 40 Runs pro Messreihe): TEMPO-KAUF / SUSTAIN / SPAR /
+  **KRIT-DURCHSCHLAG / FLÄCHEN-SCHROTT / SCHILD-SPIEGEL / TEMPO-KASKADE** /
+  ZUFALL (Zufalls-Käufe mit 30 % Kauf-Verweigerung pro Karte und
+  Zufalls-Reparatur-Schwelle). Die 4 Build-Archetypen spielen Synergie-Profile
+  (`BUILDS`: Waffen-/Item-Scores — nicht profilierende IDs werden nicht gekauft,
+  Chip-/Artefakt-Präferenzen, Reparatur-Schwelle in `REPAIR_THRESHOLDS`),
+  idempotente Zustandssteuerung über dieselben UI-Pfade wie ein menschlicher
+  Spieler (Startwaffen-Wahl, Werft-Käufe/Auto-Merge/SLOT VOLL/Voll-Reparatur/
+  Weiter), Watchdog gegen stille Kettenenden (Tempo-Korridor, verpasste
+  Schritte, Stuck-Erkennung), Diagnose-Array als M7-Hook
 - M7 JSONL-Gamelog (`debug/gamelog.gd`): `user://playtest_log.jsonl`, eine
   JSON-Zeile pro Run mit Startkonfiguration, Waffen (inkl. Tier)/Items,
   `node_type`-Snapshots vor/nach Knotenwechseln und Werft-Aktionen,
@@ -245,7 +250,8 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
 - Bot: `ARTIFACT_PREFS` je Strategie (Präferenz, sonst Zufall); Gamelog:
   Angebot + Erwerb je Knoten, `artifacts_final`
 
-**Offen in Phase 2:** P2d Messreihe 3 (12 Bot-Runs über 16 Knoten inkl. ZUFALL).
+**Offen in Phase 2:** P2d Messreihe 3 (8 Strategien × 5 Runs über 16 Knoten,
+davon je Block 2 Zufall-Runs; Gamelog-Meta mit `filler`-Flag).
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).

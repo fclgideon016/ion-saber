@@ -43,9 +43,12 @@ Tierstufe, Reparatur).
   Kondensator), **1 aus 3 nach den Knoten 5 und 11** — verkettet nach dem
   Chip-Picker; gilt für den gesamten Run
 
-- **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 4 Strategien à 3 Runs
-  (TEMPO-KAUF / SUSTAIN / SPAR / ZUFALL mit zufälligen Käufen), läuft über
-  dieselben UI-Pfade wie ein menschlicher Spieler, mit Watchdog gegen Hänger
+- **Simulations-Bot (F9 oder MENÜ-Button, 4× Tempo)**: 8 Strategien in Blöcken
+  à 5 Runs (3 Strategie + 2 Zufall = 40 Runs/Messreihe) — TEMPO-KAUF / SUSTAIN /
+  SPAR plus 4 Synergie-Builds (KRIT-DURCHSCHLAG, FLÄCHEN-SCHROTT,
+  SCHILD-SPIEGEL, TEMPO-KASKADE) mit gezielten Waffen-/Item-/Chip-/Artefakt-
+  Präferenzen; läuft über dieselben UI-Pfade wie ein menschlicher Spieler, mit
+  Watchdog gegen Hänger
 - **JSONL-Gamelog** (`user://playtest_log.jsonl`): eine Zeile pro Run mit
   Startkonfiguration, Waffen/Items, `node_type`-Snapshots vor/nach
   Knotenwechseln und Werft-Aktionen, Kampfdaten, Dauern, Diagnosen und

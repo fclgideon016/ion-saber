@@ -104,6 +104,7 @@ func _on_run_started() -> void:
 			"timestamp": Time.get_datetime_string_from_system(true),
 			"bot": AutoPilot.is_active(),
 			"policy": AutoPilot.policy_name(),
+			"filler": AutoPilot.filler_active(),
 			"run": AutoPilot.run_counter,
 		},
 		"start_config": {
