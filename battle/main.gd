@@ -1,13 +1,14 @@
 extends Node2D
 ## Hauptszene (Phase 1): Run-Start mit Waffenwahl 1 aus 7, linearer Kampf-Loop
 ## über die 10-Knoten-Testzone, Sieg/Niederlage-Overlays, Tempo 1x/2x/4x.
-## Werft (M4b) nach den Knoten 3/6/9: Kauf/Auto-Merge/SLOT VOLL, Voll-Reparatur.
+## Werft (M4b) nach den Knoten 3/8/14: Kauf/Auto-Merge/SLOT VOLL, Chunk-Reparatur.
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
-## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (statt Victory-Overlay)
-## — bei 16 Knoten alle 3 Knoten, die 16 ist der Boss (Spec §2.6-Schema).
-const SHIPYARD_AFTER_NODES := [3, 6, 9, 12, 15]
+## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (Raumstation) statt
+## Victory-Overlay — Nutzerbeschluss: nur noch nach den Knoten **3, 8 und 14**
+## (statt bisher nach jedem dritten Knoten); Knoten 16 ist der Boss.
+const SHIPYARD_AFTER_NODES := [3, 8, 14]
 ## Knotenbelohnung (Spec §2.8: Credits über Abschüsse UND Knotenbelohnungen).
 ## TODO(balancing): Flachbetrag bis zur ersten Wirtschafts-Messreihe.
 const NODE_CREDIT_REWARD := 10
@@ -37,6 +38,7 @@ var _pending_chip: ChipData = null       ## gewählter Chip im Equipping-Modus
 var _pending_offers: Array = []          ## Picker-Angebote (Rechtsklick-Abbruch zeigt sie erneut)
 var _pending_credits_fallback := 0
 var _artifact_after_chip := false        ## P2c: verkettete Picker an Knoten 5/11
+var _shipyard_after_pickers := false     ## Werft NACH dem Chip-Picker (Knoten 8/14)
 var _overlay: CanvasLayer = null
 var _overlay_kind: StringName = &""          ## &"victory" / &"end" (M6 Bot)
 var _overlay_action: Callable = Callable()   ## Bot-Continue (M6): gleicher Pfad wie Klick
@@ -219,16 +221,19 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 		_show_end_overlay(false)
 		return
 	RunState.advance_node()
-	# M4b: Nach den Werft-Knoten 3/6/9 direkt in die Werft statt Victory-Overlay.
+	# M4b: Nach den Werft-Knoten direkt in die Werft statt Victory-Overlay.
 	# TEMP(M4) abgelöst: keine Zufallswaffe mehr, keine Vollheilung — die Hülle
 	# bleibt persistent, das Schild füllt sich beim Weitergehen kostenlos.
-	if node_index in SHIPYARD_AFTER_NODES:
+	# Nutzerbeschluss: Werften nur noch an Knoten 3/8/14; an 8/14 (auch
+	# Chip-Knoten) öffnet sich die Werft erst NACH dem Chip-Picker.
+	if node_index in SHIPYARD_AFTER_NODES and not node_index in CHIP_NODES:
 		_show_shipyard()
 		return
 	# P2b1: Nach den Knoten 2/5/8/11/14 Chip-Picker statt Victory-Overlay;
 	# an den Knoten 5/11 folgt danach verkettet der Artefakt-Picker (P2c).
 	if node_index in CHIP_NODES:
 		_artifact_after_chip = node_index in ARTIFACT_NODES
+		_shipyard_after_pickers = node_index in SHIPYARD_AFTER_NODES
 		_show_chip_picker()
 		return
 	_show_victory_overlay(node_index, duration)
@@ -358,7 +363,12 @@ func _on_artifact_selected(artifact_id: StringName) -> void:
 func _finish_pickers() -> void:
 	## Gleicher Übergang wie im Victory-Overlay: Schild gratis auffüllen,
 	## Hülle bleibt persistent, nächster Knoten startet.
+	## Nutzerbeschluss: an Knoten 8/14 schließt sich die Werft an die Picker an.
 	if player == null:
+		return
+	if _shipyard_after_pickers:
+		_shipyard_after_pickers = false
+		_show_shipyard()
 		return
 	player.refill_shield()
 	battlefield.start_battle(RunState.node_index)

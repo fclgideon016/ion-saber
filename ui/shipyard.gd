@@ -1,17 +1,23 @@
 class_name Shipyard
 extends CanvasLayer
-## Werft (Spec §2.3/§2.4, M4b): Kauf-Station nach den Knoten 3, 6 und 9.
-## 4 zufällige Karten aus dem 15er-Pool (7 Startwaffen + 8 Start-Items),
+## Werft (Spec §2.3/§2.4, M4b): Kauf-Station (Raumstation) nach den Knoten 3, 8 und 14.
+## 4 zufällige Karten aus dem 17er-Pool (7 Waffen + 10 Items),
 ## Preise +10 % pro Knoten, höhere Tierstufen direkt kaufbar (Karte zeigt
 ## Tier+1 besessener Waffen, Messreihe 2), klare SLOT-VOLL-Meldung,
-## Voll-Reparatur (1 Credit / 2 HP), Weiter-Button mit kostenlosem Schild-Füllung.
-## Chips/Artefakte bleiben Phase 2 (TODO(phase-2): Angebots-Pool erweitern).
+## Chunk-Reparatur (Nutzerbeschluss: 30 HP für fixen Preis, wiederholbar —
+## fehlen weniger als 30 HP, wird voll geheilt), Weiter-Button mit
+## kostenlosem Schild-Füllung.
 
 signal shipyard_done
 
 const CARD_COUNT := 4
 const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
-const REPAIR_HP_PER_CREDIT := 2.0   ## 1 Credit / 2 HP
+## Nutzerbeschluss: feste Reparatur-Chunks statt skaliertem 1-Credit/2-HP —
+## pro Klick werden 30 Hülle für einen FIXEN Preis repariert (wiederholbar,
+## solange Hülle fehlt und bezahlbar); fehlen weniger als 30 HP, wird die
+## Hülle einfach voll geheilt. TODO(balancing): Betrag/Preis nach MR4 prüfen.
+const REPAIR_AMOUNT := 30.0
+const REPAIR_COST := 15
 ## Messreihe-2-Beschluss: höhere Tierstufen direkt kaufbar (Karte zeigt
 ## Tier+1 besessener Waffen; Direkt-Upgrade zum Aufpreis statt Kopien-Sammeln).
 const BRASS := Color(0.72, 0.63, 0.36)
@@ -262,9 +268,8 @@ func _refresh_repair() -> void:
 		_repair_button.text = "Hülle vollständig"
 		_repair_button.disabled = true
 		return
-	var cost := int(ceil(missing / REPAIR_HP_PER_CREDIT))
-	_repair_button.text = "Voll reparieren — %d HP (%d Credits)" % [int(ceil(missing)), cost]
-	_repair_button.disabled = RunState.credits < cost
+	_repair_button.text = "Reparieren +%d HP (%d Credits)" % [int(REPAIR_AMOUNT), REPAIR_COST]
+	_repair_button.disabled = RunState.credits < REPAIR_COST
 
 
 func _on_repair() -> void:
@@ -273,10 +278,9 @@ func _on_repair() -> void:
 	var missing := player.max_hull - player.hull
 	if missing < 0.5:
 		return
-	var cost := int(ceil(missing / REPAIR_HP_PER_CREDIT))
-	if not RunState.spend_credits(cost):
+	if not RunState.spend_credits(REPAIR_COST):
 		return
-	player.repair(missing)
+	player.repair(minf(REPAIR_AMOUNT, missing))
 	_refresh_repair()
 
 
@@ -301,12 +305,13 @@ func bot_hull_frac() -> float:
 
 
 func bot_repair_cost() -> int:
+	## Fixer Preis pro Reparatur-Chunk (Nutzerbeschluss); 0 = Hülle vollständig.
 	if player == null:
 		return 0
 	var missing := player.max_hull - player.hull
 	if missing < 0.5:
 		return 0
-	return int(ceil(missing / REPAIR_HP_PER_CREDIT))
+	return REPAIR_COST
 
 
 func bot_repair() -> void:

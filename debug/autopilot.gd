@@ -3,7 +3,7 @@ extends Node
 ## Simulations-Bot (M6, Spec §5): F9 oder MENÜ-Button, 8× Tempo. Testet
 ## heuristische Strategien in Blöcken (3 Runs je Strategie + 2 Zufall-Runs)
 ## über dieselben UI-Pfade wie ein menschlicher Spieler: Startwaffen-Wahl
-## (StartScreen), Werft-Käufe/Auto-Merges/„SLOT VOLL"/Voll-Reparatur/
+## (StartScreen), Werft-Käufe/Auto-Merges/„SLOT VOLL"/Chunk-Reparatur/
 ## „Weiter → Knoten X", Overlay-Continue und Auto-Restart (inkl. reset_run()).
 ## 4 Build-Archetypen mit Synergie-Profilen (BUILDS: Waffen-/Item-Scores,
 ## Chip-/Artefakt-Präferenzen, Reparatur-Schwelle) + 3 Policy-Strategien.
@@ -146,7 +146,8 @@ const BUILDS := {
 	},
 }
 
-## Reparatur-Schwellen (Hüllen-Anteil, unter dem voll repariert wird).
+## Reparatur-Schwellen (Hüllen-Anteil, unter dem repariert wird — in fixen
+## 30-HP-Chunks à REPAIR_COST, siehe Shipyard).
 ## KRIT-DURCHSCHLAG wird dynamisch berechnet (KRIT_REPAIR_*), steht daher
 ## nicht hier.
 const REPAIR_THRESHOLDS := {
@@ -379,21 +380,27 @@ func _run_shipyard() -> void:
 	var sy = main.shipyard
 	var pol := effective_policy()
 	var build: Dictionary = BUILDS.get(pol, {})
-	## 1) Voll-Reparatur (nur wenn nötig und bezahlbar).
-	var frac: float = sy.bot_hull_frac()
-	var want_repair := false
+	## 1) Chunk-Reparatur (Nutzerbeschluss: 30 HP pro Klick, fixer Preis) —
+	## wiederholen, bis die Policy-Schwelle erreicht ist oder es nicht mehr
+	## bezahlbar ist (fehlende < 30 HP → voller Heilabschluss im Chunk).
+	var threshold := -1.0
 	if pol == &"zufall":
-		want_repair = frac < randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
+		threshold = randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
 	elif pol == &"krit_durchschlag":
 		## Dynamisch (Nutzerbeschluss): Werft-Check läuft mit dem NÄCHSTEN
-		## Knoten-Index — ab Werft 9 (node_index 10) gilt die späte Schwelle.
-		var late := RunState.node_index >= KRIT_REPAIR_LATE_FROM
-		want_repair = frac < (KRIT_REPAIR_LATE if late else KRIT_REPAIR_EARLY)
+		## Knoten-Index — an den Stationen 3/8/14 (node_index 4/9/15) gilt die
+		## späte Schwelle ab node_index 9, d. h. erstmals an der Station nach Knoten 8.
+		threshold = KRIT_REPAIR_LATE if RunState.node_index >= KRIT_REPAIR_LATE_FROM else KRIT_REPAIR_EARLY
 	else:
-		want_repair = frac < float(REPAIR_THRESHOLDS.get(pol, 0.5))
-	var cost: int = sy.bot_repair_cost()
-	if want_repair and cost > 0 and cost <= RunState.credits:
-		sy.bot_repair()
+		threshold = float(REPAIR_THRESHOLDS.get(pol, 0.5))
+	if sy.bot_hull_frac() < threshold:
+		var guard := 0
+		while guard < 12 and sy.bot_hull_frac() < threshold:
+			guard += 1
+			var cost: int = sy.bot_repair_cost()
+			if cost <= 0 or cost > RunState.credits:
+				break
+			sy.bot_repair()
 	## 2) Käufe: Karten nach Strategie-Score, eine Karte max. 1x, Budget-Grenzen.
 	var candidates: Array = []
 	for card in sy.get_bot_cards():
@@ -443,7 +450,10 @@ func _card_score(card: Dictionary) -> float:
 			&"tempo_kauf":
 				return 10.0
 			&"sustain":
-				return 4.0
+				## Leichtbuff (Nutzerbeschluss, MR3: Sustain kollabierte auf 11 %):
+				## Waffen-Score 4.0 -> 5.5, damit die Baseline ohne Build-Strategie
+				## nicht mehr am Schadensmangel stirbt. TODO(balancing): MR4.
+				return 5.5
 			&"spar":
 				return 6.0
 			&"zufall":

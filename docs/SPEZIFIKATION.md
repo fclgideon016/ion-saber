@@ -88,7 +88,9 @@ Hüllenkosten statt Credits). Drag-and-Drop mit sauberen Edge-Cases.
 **9 additive Stats:** Schaden, Krit-Chance, Krit-Schaden, Angriffstempo, Hülle,
 Schild, Schildregen, Reflektor, Hüllenregen. Formel: `Endwert = (Basis + Flat) *
 (1.0 + Prozent)`, Basis-Hülle 100. Credits über Abschüsse und Knotenbelohnungen;
-Hüllen-Reparatur in der Werft (1 Credit / 2 HP); steigende Kosten/Inflation über
+Hüllen-Reparatur in der Werft als feste Chunks (Nutzerbeschluss: **30 HP für
+fixe 15 Credits**, wiederholbar — fehlen weniger als 30 HP, wird voll
+geheilt; TODO(balancing)); steigende Kosten/Inflation über
 Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 
 ## 3. Präsentation (1280×720)
@@ -169,7 +171,7 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   (`BUILDS`: Waffen-/Item-Scores — nicht profilierende IDs werden nicht gekauft,
   Chip-/Artefakt-Präferenzen, Reparatur-Schwelle in `REPAIR_THRESHOLDS`),
   idempotente Zustandssteuerung über dieselben UI-Pfade wie ein menschlicher
-  Spieler (Startwaffen-Wahl, Werft-Käufe/Auto-Merge/SLOT VOLL/Voll-Reparatur/
+  Spieler (Startwaffen-Wahl, Werft-Käufe/Auto-Merge/SLOT VOLL/Chunk-Reparatur/
   Weiter), Watchdog gegen stille Kettenenden (Tempo-Korridor, verpasste
   Schritte, Stuck-Erkennung), Diagnose-Array als M7-Hook
 - M7 JSONL-Gamelog (`debug/gamelog.gd`): `user://playtest_log.jsonl`, eine
@@ -213,6 +215,19 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Fracht-Gondel, Knoten-Manifest; SPAR_RESERVE 40 gilt weiter). **KRIT-
   DURCHSCHLAG** repariert dynamisch: Schwelle 0,45 bis Knoten 8, 0,70 ab
   Knoten 9 (2× Tod an Knoten 15 mit ungenutzten Credits in MR3).
+- Nutzerbeschlüsse nach MR3 (Umsetzung vor MR4): **Raumstationen (Werften)**
+  nur noch nach den Knoten **3, 8 und 14** (statt 3/6/9/12/15) — an den
+  Chip-Knoten 8/14 öffnet sich die Werft erst NACH dem Chip-Picker, an
+  Knoten 3 direkt. **Chunk-Reparatur:** pro Klick 30 Hülle für fixe
+  15 Credits (TODO(balancing)), wiederholbar solange Hülle fehlt und
+  bezahlbar; fehlen weniger als 30 HP, wird voll geheilt — ersetzt die
+  skalierte 1-Credit/2-HP-Reparatur (gleicher Satz 0,5 Credits/HP, aber
+  planbare Fixkosten statt Kleinstbeträgen). **SUSTAIN leicht stärken**
+  (Vergleichsbaseline ohne Build-Strategie): Waffen-Kauf-Score 4,0 → 5,5
+  (MR3: Kollaps auf 11 % Sieg-Rate). Der Bot repariert in Chunks bis zur
+  Policy-Schwelle; die KRIT-Dynamik (0,45/0,70) greift an den Stationen
+  3/8/14 unverändert — die späte Schwelle gilt erstmals an der Station
+  nach Knoten 8.
 
 ### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`, `000618d`)
 
