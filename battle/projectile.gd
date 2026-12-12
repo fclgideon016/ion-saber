@@ -1,7 +1,9 @@
 class_name Projectile
 extends Sprite2D
-## Geradeaus fliegendes Pixel-Projektil. Schiffe stehen fest (Spec §1.1), daher
+## Geradeaus fliegendes Projektil. Schiffe stehen fest (Spec §1.1), daher
 ## genügt eine ballistische Bahn mit Aufprallpunkt — keine Homing-Logik.
+## Art-Déco-Umbau: kein Textur-Bild mehr — gezeichnet wird eine spitze
+## geometrische Form (Diamond mit hellem Kern) per _draw() in ArtDeco.
 
 var battlefield: Battlefield
 var from_player := true
@@ -21,12 +23,11 @@ var _life := 1.0
 var _dead := false
 
 
-func setup(dir: Vector2, speed: float, start: Vector2, dist: float, tex: ImageTexture) -> void:
+func setup(dir: Vector2, speed: float, start: Vector2, dist: float) -> void:
 	position = start.round()
 	_velocity = dir.normalized() * speed
 	_life = dist / maxf(speed, 1.0)
 	rotation = _velocity.angle()
-	texture = tex
 
 
 func _process(delta: float) -> void:
@@ -68,6 +69,12 @@ func _first_enemy_hit() -> EnemyShip:
 		if enemy != null and not enemy.dead and enemy.contains_point(global_position):
 			return enemy
 	return null
+
+
+## Geometrische Projektilform (lokale Achse +X = Flugrichtung, Rotation sitzt
+## am Node) — Ion-Grün für Spieler, Kinetik-Orange für Gegner.
+func _draw() -> void:
+	ArtDeco.draw_projectile(self, from_player)
 
 
 func _impact() -> void:

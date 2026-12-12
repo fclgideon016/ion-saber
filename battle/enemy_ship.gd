@@ -44,7 +44,10 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	grid_scale = scale_factor
 	position = pos.round()
 	scale = Vector2(scale_factor, scale_factor)
-	texture = PixelArt.enemy_ship(data.id)
+	## Art-Déco-Umbau: transparente Platzhalter-Textur in den früheren
+	## Texturmaßen (Hitbox-Mechanik texture.get_size() bleibt exakt identisch),
+	## gezeichnet wird die geometrische Silhouette per _draw().
+	texture = ArtDeco.transparent_texture(ArtDeco.enemy_frame_size(data.id))
 	attack_timer = data.attack_interval * randf_range(0.4, 1.0)
 	## §3: Kompakte Lebens-/Schildbalken über REGULÄREN Gegnern — der Boss
 	## bekommt stattdessen den großen Bossbalken im HUD (battlefield.boss).
@@ -118,9 +121,14 @@ func _fire() -> void:
 			battlefield.add_trauma(0.18)
 
 
+## Art-Déco-Silhouette des Gegnertyps (gestufte Deco-Umrisse, Bug links).
+func _draw() -> void:
+	ArtDeco.draw_enemy(self, data.id)
+
+
 ## Sichtbare Trefferzone (Hitbox-Fix): Rechteck exakt passend zur skalierten
-## Schiffstextur, 2 px eingezogen — Spieler-Schüsse detonieren an der
-## sichtbaren Sprite-Kante statt zwangsläufig im Schiffszentrum.
+## Schiffs-Silhouette, 2 px eingezogen — Spieler-Schüsse detonieren an der
+## sichtbaren Kante statt zwangsläufig im Schiffszentrum.
 func contains_point(p: Vector2) -> bool:
 	if texture == null or dead:
 		return false
@@ -144,7 +152,8 @@ func kill() -> void:
 	queue_free()
 
 
-## Kleiner flackernder Schild-Ring (Spec §3: flackernde Schild-Barrieren).
+## Kleiner flackernder Schild-Ring (Spec §3): Art-Déco-Sechseck statt Kreis —
+## hart kantige geometrische Barriere, flackernder Alpha unverändert.
 class ShieldRim:
 	extends Node2D
 	var radius: float = 12.0
@@ -156,12 +165,13 @@ class ShieldRim:
 
 	func _draw() -> void:
 		var alpha: float = 0.18 + 0.14 * sin(_time * 11.0)
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 22, Color(0.44, 0.65, 0.78, alpha), 1.0)
+		var col := Color(ArtDeco.SHIELD.r, ArtDeco.SHIELD.g, ArtDeco.SHIELD.b, alpha)
+		ArtDeco.draw_hex_ring(self, Vector2.ZERO, radius, col, 1.0)
 
 
-## Kompakter Pixel-Balken über regulären Gegnern (§3): Hülle in der
-## Art-Deco-Funktionsfarbe Grün, darüber (falls max_shield > 0) ein schmaler
-## cyanfarbener Schildbalken. Live-Update, verschwindet mit dem Schiff.
+## Kompakter Balken über regulären Gegnern (§3): Hülle in der Art-Déco-
+## Funktionsfarbe Grün, darüber (falls max_shield > 0) ein schmaler cyan-
+## farbener Schildbalken. Live-Update, verschwindet mit dem Schiff.
 class MiniBars:
 	extends Node2D
 
@@ -169,8 +179,8 @@ class MiniBars:
 	const HULL_H := 3.0
 	const SHIELD_H := 2.0
 	const BG := Color(0.05, 0.07, 0.05)
-	const HULL := Color(0.45, 0.62, 0.47)
-	const SHIELD := Color(0.44, 0.65, 0.78)
+	const HULL := ArtDeco.HULL
+	const SHIELD := ArtDeco.SHIELD
 
 	var _enemy: EnemyShip
 

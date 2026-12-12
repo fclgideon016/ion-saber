@@ -9,10 +9,11 @@ extends CanvasLayer
 signal chip_selected(chip_id: StringName)
 signal credits_selected(amount: int)
 
-const BRASS := Color(0.72, 0.63, 0.36)
-const ION := Color(0.62, 0.85, 0.69)
-const PANEL_BG := Color(0.06, 0.08, 0.06, 0.94)
-const CARD_BG := Color(0.09, 0.12, 0.09)
+## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
+const BRASS := ArtDeco.BRASS
+const ION := ArtDeco.ION
+const PANEL_BG := ArtDeco.PANEL_BG
+const CARD_BG := ArtDeco.CARD_BG
 
 var _title: Label
 var _cards_box: HBoxContainer
@@ -57,7 +58,7 @@ func _build() -> void:
 	var hint := Label.new()
 	hint.text = "Chip wählen — er wird per Klick auf eine Waffen-Kachel eingesetzt (Rechtsklick bricht ab)."
 	hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", Color(0.6, 0.62, 0.58))
+	hint.add_theme_color_override("font_color", ArtDeco.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
 
@@ -163,7 +164,7 @@ func _make_card(title_text: String, desc: String, meta: Dictionary) -> void:
 	var desc_label := Label.new()
 	desc_label.text = desc
 	desc_label.add_theme_font_size_override("font_size", 12)
-	desc_label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	desc_label.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile_box.add_child(desc_label)

@@ -43,9 +43,11 @@ class WeaponRuntime:
 
 
 ## Sichtbare Trefferzone (Spec §3, Hitbox-Fix): Rechteck exakt passend zur
-## skalierten Schiffstextur (36x22 x PLAYER_SCALE = 108x66 px), nur 4 px
-## eingezogen — die Hitbox liegt damit präzise AUF dem sichtbaren Sprite
-## (Pixel-Sprites sind rechteckig; eine Ellipse ließ die Ecken untreffen).
+## skalierten Schiffs-Silhouette (36x22 x PLAYER_SCALE = 108x66 px), nur 4 px
+## eingezogen — die Hitbox liegt damit präzise AUF dem sichtbaren Schiff.
+## Art-Déco-Umbau: der Sprite2D trägt eine TRANSPARENTE Platzhalter-Textur in
+## den früheren Texturmaßen — Hitbox-Mechanik (texture.get_size()) bleibt
+## exakt identisch; gezeichnet wird als Vektor-Polygon in _draw().
 func contains_point(p: Vector2) -> bool:
 	if texture == null:
 		return false
@@ -56,6 +58,12 @@ func contains_point(p: Vector2) -> bool:
 	return d.x <= half.x and d.y <= half.y
 
 
+## Art-Déco-Silhouette (gestufte Flügel, Messing-Zierleisten, Bug-Medallion),
+## gezeichnet in den lokalen Textur-Koordinaten (36x22, Bug oben).
+func _draw() -> void:
+	ArtDeco.draw_player_cruiser(self)
+
+
 func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 	## setup() vor add_child() — strikt (Spec §5).
 	battlefield = p_battlefield
@@ -64,7 +72,7 @@ func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 	hull = max_hull
 	max_shield = RunState.get_stat(StatType.Type.SHIELD)
 	shield = max_shield
-	texture = PixelArt.player_cruiser()
+	texture = ArtDeco.transparent_texture(Vector2i(36, 22))
 	scale = Vector2(PLAYER_SCALE, PLAYER_SCALE)
 	_slots = []
 	for i in MAX_SLOTS:
@@ -202,7 +210,7 @@ func _socket_chip_line(i: int, rt: WeaponRuntime) -> Dictionary:
 	var total: int = rt.data.socket_count(rt.tier)
 	while names.size() < total:
 		names.append("leer")
-	return {"text": "Chips: %s" % " / ".join(names), "color": Color(0.6, 0.62, 0.58)}
+	return {"text": "Chips: %s" % " / ".join(names), "color": ArtDeco.MUTED}
 
 
 func get_slot_info() -> Array:

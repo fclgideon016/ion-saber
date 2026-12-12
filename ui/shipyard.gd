@@ -20,10 +20,11 @@ const REPAIR_AMOUNT := 30.0
 const REPAIR_COST := 15
 ## Messreihe-2-Beschluss: höhere Tierstufen direkt kaufbar (Karte zeigt
 ## Tier+1 besessener Waffen; Direkt-Upgrade zum Aufpreis statt Kopien-Sammeln).
-const BRASS := Color(0.72, 0.63, 0.36)
-const ION := Color(0.62, 0.85, 0.69)
-const PARCHMENT := Color(0.85, 0.87, 0.82)
-const DANGER := Color(0.85, 0.4, 0.3)
+## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
+const BRASS := ArtDeco.BRASS
+const ION := ArtDeco.ION
+const PARCHMENT := ArtDeco.PARCHMENT
+const DANGER := ArtDeco.DANGER
 
 var player: PlayerShip = null
 ## M6 Bot-Hooks: aktuelle Karten-Angebote [{kind, id, data, price, button}].
@@ -51,7 +52,7 @@ func _ready() -> void:
 	_layer_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_layer_root)
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.03, 0.94)
+	dim.color = ArtDeco.DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_layer_root.add_child(dim)
 	var center := CenterContainer.new()
@@ -80,13 +81,13 @@ func _ready() -> void:
 
 	_repair_button = Button.new()
 	_repair_button.custom_minimum_size = Vector2(360, 44)
-	_repair_button.add_theme_font_size_override("font_size", 15)
+	ArtDeco.style_button(_repair_button, 15)
 	_repair_button.pressed.connect(_on_repair)
 	box.add_child(_repair_button)
 
 	_continue_button = Button.new()
 	_continue_button.custom_minimum_size = Vector2(360, 44)
-	_continue_button.add_theme_font_size_override("font_size", 15)
+	ArtDeco.style_button(_continue_button, 15)
 	_continue_button.pressed.connect(_on_continue)
 	box.add_child(_continue_button)
 
@@ -148,12 +149,8 @@ func _build_offers() -> void:
 func _make_card(offer: Dictionary) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(250, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.06, 0.98)
-	style.border_color = Color(0.72, 0.63, 0.36, 0.9)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", ArtDeco.card_style())
+	ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
@@ -179,7 +176,7 @@ func _make_card(offer: Dictionary) -> PanelContainer:
 
 	var buy := Button.new()
 	buy.custom_minimum_size = Vector2(0, 34)
-	buy.add_theme_font_size_override("font_size", 13)
+	ArtDeco.style_button(buy, 13)
 	box.add_child(buy)
 
 	if offer["kind"] == &"weapon":

@@ -32,7 +32,13 @@ Tierstufe, Reparatur).
 - **Pause-sichere Hover-Tooltips** (Layer 50): Waffen (Tier/Werte/Mechanik) auf
   Startbildschirm/Werft/HUD-Kacheln, Items, Stats, Knoten-Label und **Gegner-Hover**
   mit Live-Werten direkt im Kampffeld
-- Tempo-Stufen 1× / 2× / 4×, Screenshake (bei 2×/4× gedämpft), Pixel-VFX
+- Tempo-Stufen 1× / 2× / 4×, Screenshake (bei 2×/4× gedämpft), geometrische VFX
+- **Geometrischer Art-Déco-Stil (Stil-Umbau):** scharfe Vektor-/Polygon-Formen
+  statt Pixel-Art — Schiffe/Gegner als gestufte Deco-Silhouetten mit Messing-
+  Zierleisten (per `_draw()` in `ui/artdeco.gd`), sternförmige Muzzle-Flashes,
+  sechseckige Schild-Ringe, dreieckige Trümmer, dunkle Sternkarte mit Radar-
+  Zirkeln und Messing-Doppelrahmen als Kampffeld-Hintergrund; zentrale Palette
+  + Rahmen-/Button-Styles im Style-Helper `ui/artdeco.gd`
 
 - **Phase 2 — Chips & Sockel:** 8 Chips (Splitter/Kryo/Brecher/Saug/Krit/Turbo/
   Kaskaden/Resonanz), Sockel-Progression je Waffentier (1/2/2/3), **1-aus-3-Chip-
@@ -78,8 +84,9 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 
 ## Technik
 
-- Logisch 1280×720, `canvas_items`-Stretch + `keep`-Aspect, Nearest-Neighbor,
-  komplett code-erzeugtes UI, Vollbild als Fenster-Standard
+- Logisch 1280×720, `canvas_items`-Stretch + `keep`-Aspect, Linear-Filter
+  (Vektor-Stil, sauberes Rendering auch bei 2560×1440), komplett code-erzeugtes
+  UI, Vollbild als Fenster-Standard
 - Autoloads: `Events` (Signal-Bus), `RunState` (zentraler Run-Zustand, atomarer
   `reset_run()`)
 - Datenbanken als `static var` + `_build()` (`core/`), strikt `setup()` vor `add_child()`
@@ -91,8 +98,9 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 ```
 autoload/   Events, RunState
 core/       Stat-/Waffen-/Gegner-/Item-Datenbanken und Datenklassen
-battle/     Kampffeld, Schiffe, Projektile, VFX, Pixel-Art
-ui/         Code-erzeugte Ansichten (Start, Steuerung, Menü, Werft, HUD, Tooltip)
+battle/     Kampffeld, Schiffe, Projektile, VFX
+ui/         Art-Déco-Theme-Helper + Code-erzeugte Ansichten (Start, Steuerung,
+            Menü, Werft, HUD, Tooltip)
 docs/       Zusammenfassung der Gesamtspezifikation
 ```
 

@@ -1,11 +1,12 @@
 class_name VfxLayer
 extends Node2D
-## Pixel-VFX-Schicht (Spec §3): kurze, scharfe Effekte im Pixel-Raster —
-## Muzzle-Flashes, Treffer-Blitze, Detonationsringe, Ketten-Blitze, Trümmer.
+## Art-Déco-VFX-Schicht (Spec §3): kurze, scharfe geometrische Effekte —
+## sternförmige Muzzle-Flashes, sechseckige Detonations-/Schildringe,
+## Ketten-Blitze, dreieckige Trümmer. Kein Blur/Glow — nur harte Kanten.
 ## Standzeiten sind bewusst kurz und raffen sich mit dem Spieltempo (delta ist skaliert).
 
-var flash_color := Color(0.62, 0.85, 0.69)
-var enemy_color := Color(0.75, 0.45, 0.3)
+var flash_color := ArtDeco.ION
+var enemy_color := ArtDeco.KINETIC
 
 ## Koordinaten-Fix (4:3-Feld): Die Schicht hängt als Kind unter dem Battlefield
 ## (Feld-Offset x=160 + Screenshake) — die API nimmt jetzt durchgehend GLOBALE
@@ -30,23 +31,23 @@ func impact(pos: Vector2, from_player: bool) -> void:
 
 
 func shield_impact(pos: Vector2) -> void:
-	add_child(Flash.new(_local(pos), 6.0, Color(0.44, 0.65, 0.78), 0.12))
+	add_child(Flash.new(_local(pos), 6.0, ArtDeco.SHIELD, 0.12))
 
 
 func shield_break(pos: Vector2) -> void:
-	add_child(Ring.new(_local(pos), 18.0, Color(0.44, 0.65, 0.78), 0.22))
+	add_child(Ring.new(_local(pos), 18.0, ArtDeco.SHIELD, 0.22))
 
 
 func kill_burst(pos: Vector2) -> void:
 	var center := _local(pos)
-	add_child(Ring.new(center, 26.0, Color(0.95, 0.8, 0.5), 0.25))
-	add_child(Flash.new(center, 7.0, Color(0.95, 0.85, 0.55), 0.14))
+	add_child(Ring.new(center, 26.0, ArtDeco.CREDITS, 0.25))
+	add_child(Flash.new(center, 7.0, ArtDeco.CRIT, 0.14))
 	add_child(Shards.new(center, 8, enemy_color))
 
 
 func detonation(pos: Vector2) -> void:
-	add_child(Ring.new(_local(pos), 34.0, Color(0.95, 0.7, 0.4), 0.28))
-	add_child(Flash.new(_local(pos), 6.0, Color(0.95, 0.75, 0.45), 0.12))
+	add_child(Ring.new(_local(pos), 34.0, ArtDeco.KINETIC, 0.28))
+	add_child(Flash.new(_local(pos), 6.0, ArtDeco.KINETIC, 0.12))
 
 
 func beam(from: Vector2, to: Vector2, color: Color, jagged: bool = false) -> void:
@@ -75,12 +76,15 @@ class Flash:
 		queue_redraw()
 
 	func _draw() -> void:
+		## Art-Déco: sternförmiger Flash (vierstrahliger Stern) + feines
+		## kreuzförmiges Sekundärkreuz — harte Kanten, keine Flächenrechtecke.
 		var t: float = clampf(_life / _max_life, 0.0, 1.0)
 		var s: float = _size * (0.6 + 0.4 * (1.0 - t))
 		var c := Color(_color.r, _color.g, _color.b, t)
-		draw_rect(Rect2(-s, -s, s * 2.0, s * 2.0), c)
-		draw_rect(Rect2(-s * 1.8, -s * 0.4, s * 3.6, s * 0.8), Color(c.r, c.g, c.b, t * 0.5))
-		draw_rect(Rect2(-s * 0.4, -s * 1.8, s * 0.8, s * 3.6), Color(c.r, c.g, c.b, t * 0.5))
+		ArtDeco.draw_star(self, s, c)
+		var dim := Color(c.r, c.g, c.b, t * 0.5)
+		draw_line(Vector2(-s * 1.8, 0), Vector2(s * 1.8, 0), dim, 1.0)
+		draw_line(Vector2(0, -s * 1.8), Vector2(0, s * 1.8), dim, 1.0)
 
 
 class Ring:
@@ -105,9 +109,12 @@ class Ring:
 		queue_redraw()
 
 	func _draw() -> void:
+		## Art-Déco: schrumpfender Sechseck-Ring + konzentrischer Innenkreis.
 		var t: float = clampf(_life / _max_life, 0.0, 1.0)
 		var r: float = _radius * (1.2 - 0.5 * t)
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 20, Color(_color.r, _color.g, _color.b, t), 2.0)
+		var c := Color(_color.r, _color.g, _color.b, t)
+		ArtDeco.draw_hex_ring(self, Vector2.ZERO, r, c, 2.0)
+		draw_arc(Vector2.ZERO, r * 0.55, 0.0, TAU, 24, Color(c.r, c.g, c.b, t * 0.6), 1.0)
 
 
 class BeamLine:
@@ -160,10 +167,14 @@ class Shards:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(pos.x) * 7 + int(pos.y) * 13
 		for i in count:
+			## Art-Déco: Trümmer als kleine Dreiecke mit eigener Rotation.
 			_parts.append({
 				"pos": Vector2.ZERO,
 				"vel": Vector2(rng.randf_range(-60.0, 60.0), rng.randf_range(-60.0, 60.0)),
 				"color": color,
+				"ang": rng.randf_range(0.0, TAU),
+				"spin": rng.randf_range(-7.0, 7.0),
+				"size": rng.randf_range(2.0, 4.0),
 			})
 
 	func _process(delta: float) -> void:
@@ -173,11 +184,20 @@ class Shards:
 			return
 		for part in _parts:
 			part["pos"] = (part["pos"] as Vector2) + (part["vel"] as Vector2) * delta
+			part["ang"] = (part["ang"] as float) + (part["spin"] as float) * delta
 		queue_redraw()
 
 	func _draw() -> void:
+		## Trümmer als scharfe Dreiecks-Polygone (statt 2x2-Pixel-Rects).
 		var t: float = clampf(_life / _max_life, 0.0, 1.0)
 		for part in _parts:
-			var p: Vector2 = (part["pos"] as Vector2).round()
+			var p: Vector2 = part["pos"]
+			var ang: float = part["ang"]
+			var s: float = part["size"]
 			var c: Color = part["color"]
-			draw_rect(Rect2(p.x, p.y, 2.0, 2.0), Color(c.r, c.g, c.b, t))
+			var tri := PackedVector2Array([
+				p + Vector2.from_angle(ang) * s,
+				p + Vector2.from_angle(ang + TAU / 3.0) * s,
+				p + Vector2.from_angle(ang + 2.0 * TAU / 3.0) * s,
+			])
+			draw_colored_polygon(tri, Color(c.r, c.g, c.b, t))

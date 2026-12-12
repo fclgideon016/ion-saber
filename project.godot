@@ -33,5 +33,6 @@ window/stretch/aspect="keep"
 
 [rendering]
 
-; Nearest-Neighbor: festes Pixel-Raster, kein weiches Filtern (Spec §3).
-textures/canvas_textures/default_texture_filter=0
+; Linear-Filter: geometrischer Art-Déco-Vektorstil — sauberes Rendering ohne
+; Pixel-Treppchen, auch bei Skalierung von 1280x720 auf 2560x1440 (Spec §3).
+textures/canvas_textures/default_texture_filter=1

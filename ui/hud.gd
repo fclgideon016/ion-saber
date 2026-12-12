@@ -12,10 +12,11 @@ signal chip_mode_cancelled
 
 const PANEL_W := 152
 
-const BRASS := Color(0.72, 0.63, 0.36)
-const ION := Color(0.62, 0.85, 0.69)
-const PANEL_BG := Color(0.06, 0.08, 0.06, 0.92)
-const RED := Color(0.78, 0.36, 0.25)
+## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
+const BRASS := ArtDeco.BRASS
+const ION := ArtDeco.ION
+const PANEL_BG := ArtDeco.PANEL_BG
+const RED := ArtDeco.DANGER
 
 var battlefield: Battlefield
 var player: PlayerShip
@@ -113,7 +114,7 @@ func _attach_tooltips() -> void:
 		Tooltip.instance.attach(_stat_rows[i], String(STAT_SHORT[stat]), [STAT_INFO[stat]])
 	Tooltip.instance.attach(_node_label, "Knoten", [
 		"Zone 1: %d Knoten — Auto-Kampf gegen Gegner-Staffeln." % RunState.NODES_PER_ZONE,
-		"Werften nach Knoten 3/6/9/12/15 — Boss-Verband an Knoten %d." % RunState.NODES_PER_ZONE,
+		"Werften nach Knoten 3/8/14 — Boss-Verband an Knoten %d." % RunState.NODES_PER_ZONE,
 	])
 
 
@@ -142,9 +143,15 @@ func _build_main_panel() -> void:
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
+	ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 12
+	box.offset_top = 12
+	box.offset_right = -12
+	box.offset_bottom = -12
 	panel.add_child(box)
 
 	var title := Label.new()
@@ -161,9 +168,9 @@ func _build_main_panel() -> void:
 
 	box.add_child(_spacer(6))
 	_hull_text = _stat_header(box, "HÜLLE")
-	_hull_fill = _bar(box, Color(0.45, 0.62, 0.47))
+	_hull_fill = _bar(box, ArtDeco.HULL)
 	_shield_text = _stat_header(box, "SCHILD")
-	_shield_fill = _bar(box, Color(0.44, 0.65, 0.78))
+	_shield_fill = _bar(box, ArtDeco.SHIELD)
 
 	box.add_child(_spacer(6))
 	_label_static(box, "WAFFEN", 12, true)
@@ -219,7 +226,7 @@ func _build_main_panel() -> void:
 	var menu_button := Button.new()
 	menu_button.text = "MENÜ (Esc)"
 	menu_button.custom_minimum_size = Vector2(0, 36)
-	menu_button.add_theme_font_size_override("font_size", 14)
+	ArtDeco.style_button(menu_button, 14)
 	menu_button.pressed.connect(func(): menu_pressed.emit())
 	box.add_child(menu_button)
 
@@ -236,8 +243,14 @@ func _build_stats_panel() -> void:
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
+	ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 7)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 12
+	box.offset_top = 12
+	box.offset_right = -12
+	box.offset_bottom = -12
 	panel.add_child(box)
 	var title := Label.new()
 	title.text = "STATS"
@@ -261,7 +274,7 @@ func _build_stats_panel() -> void:
 		var value_label := Label.new()
 		value_label.text = "—"
 		value_label.add_theme_font_size_override("font_size", 13)
-		value_label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+		value_label.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(value_label)
 		_stat_labels.append(value_label)
@@ -305,7 +318,7 @@ func _build_boss_bar() -> void:
 	_boss_shield_bg.custom_minimum_size = Vector2(0, 6)
 	box.add_child(_boss_shield_bg)
 	_boss_shield_fill = ColorRect.new()
-	_boss_shield_fill.color = Color(0.44, 0.65, 0.78)
+	_boss_shield_fill.color = ArtDeco.SHIELD
 	_boss_shield_bg.add_child(_boss_shield_fill)
 
 	var hull_bg := ColorRect.new()
@@ -313,7 +326,7 @@ func _build_boss_bar() -> void:
 	hull_bg.custom_minimum_size = Vector2(0, 12)
 	box.add_child(hull_bg)
 	_boss_hull_fill = ColorRect.new()
-	_boss_hull_fill.color = Color(0.45, 0.62, 0.47)
+	_boss_hull_fill.color = ArtDeco.HULL
 	hull_bg.add_child(_boss_hull_fill)
 
 
@@ -347,7 +360,7 @@ func _stat_text(stat: StatType.Type) -> String:
 func _label(parent: Control, size: int) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	label.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parent.add_child(label)
 	return label
@@ -364,7 +377,7 @@ func _stat_header(parent: Control, text: String) -> Label:
 	var value := Label.new()
 	value.text = "—"
 	value.add_theme_font_size_override("font_size", 12)
-	value.add_theme_color_override("font_color", Color(0.85, 0.87, 0.82))
+	value.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
 	row.add_child(value)
 	return value
 

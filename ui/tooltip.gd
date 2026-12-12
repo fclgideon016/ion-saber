@@ -24,8 +24,8 @@ func _ready() -> void:
 	layer = 50
 	_panel = PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.07, 0.05, 0.96)
-	style.border_color = Color(0.72, 0.63, 0.36, 0.9)
+	style.bg_color = ArtDeco.PANEL_BG
+	style.border_color = Color(ArtDeco.BRASS.r, ArtDeco.BRASS.g, ArtDeco.BRASS.b, 0.9)
 	style.set_border_width_all(1)
 	style.set_content_margin_all(10)
 	_panel.add_theme_stylebox_override("panel", style)
@@ -37,7 +37,7 @@ func _ready() -> void:
 	_panel.add_child(box)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 15)
-	_title.add_theme_color_override("font_color", Color(0.72, 0.63, 0.36))
+	_title.add_theme_color_override("font_color", ArtDeco.BRASS)
 	box.add_child(_title)
 	_body = RichTextLabel.new()
 	_body.bbcode_enabled = true
@@ -75,7 +75,7 @@ func show_tooltip(title: String, lines: Array) -> void:
 	var bb := ""
 	for line in lines:
 		var text := String(line) if not (line is Dictionary) else String(line.get("text", ""))
-		var color: Color = line.get("color", Color(0.85, 0.87, 0.82)) if line is Dictionary else Color(0.85, 0.87, 0.82)
+		var color: Color = line.get("color", ArtDeco.PARCHMENT) if line is Dictionary else ArtDeco.PARCHMENT
 		var hex := "%02x%02x%02x" % [int(color.r * 255.0), int(color.g * 255.0), int(color.b * 255.0)]
 		bb += "[color=#%s]%s[/color]\n" % [hex, text]
 	_body.text = bb
@@ -107,17 +107,17 @@ func attach_provider(control: Control, provider: Callable) -> void:
 ## Zeilen-Helfer für Waffen-Tooltips (Spec §2.3).
 static func weapon_lines(weapon: WeaponData, tier: int) -> Array:
 	var lines: Array = [
-		{"text": "Tier %d · Schaden %.1f · %.2f/s" % [tier, weapon.damage(tier), 1.0 / weapon.cooldown(tier)], "color": Color(0.62, 0.85, 0.69)},
-		{"text": "Sockel: %d" % weapon.socket_count(tier), "color": Color(0.6, 0.62, 0.58)},
+		{"text": "Tier %d · Schaden %.1f · %.2f/s" % [tier, weapon.damage(tier), 1.0 / weapon.cooldown(tier)], "color": ArtDeco.ION},
+		{"text": "Sockel: %d" % weapon.socket_count(tier), "color": ArtDeco.MUTED},
 	]
 	if weapon.mechanic_text != "":
-		lines.append({"text": weapon.mechanic_text, "color": Color(0.85, 0.87, 0.82)})
-	lines.append({"text": "# TODO(tags): Synergien folgen in Phase 2", "color": Color(0.45, 0.48, 0.44)})
+		lines.append({"text": weapon.mechanic_text, "color": ArtDeco.PARCHMENT})
+	lines.append({"text": "# TODO(tags): Synergien folgen in Phase 2", "color": Color(ArtDeco.MUTED.r, ArtDeco.MUTED.g, ArtDeco.MUTED.b, 0.7)})
 	return lines
 
 
 ## Zeilen-Helfer für Item-Tooltips (Spec §2.4).
 static func item_lines(item: ItemData) -> Array:
-	var lines: Array = [{"text": item.description, "color": Color(0.85, 0.87, 0.82)}]
-	lines.append({"text": "Max. %d Stapel" % item.max_stacks, "color": Color(0.6, 0.62, 0.58)})
+	var lines: Array = [{"text": item.description, "color": ArtDeco.PARCHMENT}]
+	lines.append({"text": "Max. %d Stapel" % item.max_stacks, "color": ArtDeco.MUTED})
 	return lines

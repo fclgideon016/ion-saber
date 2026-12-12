@@ -7,9 +7,10 @@ extends CanvasLayer
 
 signal run_started(weapon_id: StringName)
 
-const BRASS := Color(0.72, 0.63, 0.36)
-const ION := Color(0.62, 0.85, 0.69)
-const PARCHMENT := Color(0.85, 0.87, 0.82)
+## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
+const BRASS := ArtDeco.BRASS
+const ION := ArtDeco.ION
+const PARCHMENT := ArtDeco.PARCHMENT
 
 var _menu_root: Control
 var _weapon_root: Control
@@ -27,7 +28,7 @@ func _build_menu_view() -> Control:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.03, 0.96)
+	dim.color = ArtDeco.DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
 	var center := CenterContainer.new()
@@ -71,7 +72,7 @@ func _build_weapon_view() -> Control:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.03, 0.96)
+	dim.color = ArtDeco.DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(dim)
 	var center := CenterContainer.new()
@@ -105,17 +106,13 @@ func _build_weapon_view() -> Control:
 	for weapon in WeaponsDB.get_all():
 		var weapon_id: StringName = weapon.id
 		var panel := PanelContainer.new()
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.06, 0.08, 0.06, 0.98)
-		style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.5)
-		style.set_border_width_all(1)
-		style.set_content_margin_all(8)
-		panel.add_theme_stylebox_override("panel", style)
+		panel.add_theme_stylebox_override("panel", ArtDeco.card_style())
+		ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
 		Tooltip.instance.attach(panel, weapon.display_name, Tooltip.weapon_lines(weapon, 1))
 		var button := Button.new()
 		button.text = "%s\nTier I · %d Schaden · %.2f/s" % [weapon.display_name, int(weapon.base_damage), weapon.shots_per_second]
 		button.custom_minimum_size = Vector2(300, 60)
-		button.add_theme_font_size_override("font_size", 14)
+		ArtDeco.style_button(button, 14)
 		button.pressed.connect(func(): run_started.emit(weapon_id))
 		panel.add_child(button)
 		grid.add_child(panel)
@@ -123,7 +120,7 @@ func _build_weapon_view() -> Control:
 	var back := Button.new()
 	back.text = "Zurück"
 	back.custom_minimum_size = Vector2(180, 36)
-	back.add_theme_font_size_override("font_size", 13)
+	ArtDeco.style_button(back, 13)
 	back.pressed.connect(func(): _show_menu())
 	var back_center := CenterContainer.new()
 	back_center.add_child(back)
@@ -178,7 +175,7 @@ func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> void:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = Vector2(320, 46)
-	button.add_theme_font_size_override("font_size", 16)
+	ArtDeco.style_button(button, 16)
 	button.pressed.connect(on_pressed)
 	parent.add_child(button)
 

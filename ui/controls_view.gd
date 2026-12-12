@@ -5,9 +5,10 @@ extends CanvasLayer
 ## Mausbedienung (Klicken, Hover, Drag-and-Drop) sowie die optionalen
 ## Tastatur-Shortcuts. Kein Spielzug erfordert die Tastatur.
 
-const BRASS := Color(0.72, 0.63, 0.36)
-const ION := Color(0.62, 0.85, 0.69)
-const PARCHMENT := Color(0.85, 0.87, 0.82)
+## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
+const BRASS := ArtDeco.BRASS
+const ION := ArtDeco.ION
+const PARCHMENT := ArtDeco.PARCHMENT
 
 
 static func open(parent: Node) -> void:
@@ -33,11 +34,12 @@ func _ready() -> void:
 
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.06, 0.98)
+	style.bg_color = ArtDeco.CARD_BG
 	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.9)
 	style.set_border_width_all(2)
 	style.set_content_margin_all(20)
 	panel.add_theme_stylebox_override("panel", style)
+	ArtDeco.add_double_frame(panel, 5.0)  ## Messing-Doppellinie (Deco-Rahmen)
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -77,7 +79,7 @@ func _ready() -> void:
 	var close := Button.new()
 	close.text = "Schließen"
 	close.custom_minimum_size = Vector2(200, 40)
-	close.add_theme_font_size_override("font_size", 15)
+	ArtDeco.style_button(close, 15)
 	close.pressed.connect(queue_free)
 	var close_center := CenterContainer.new()
 	close_center.add_child(close)

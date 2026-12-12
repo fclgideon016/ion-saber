@@ -62,9 +62,10 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	position = FIELD_OFFSET  # 4:3-Kampffeld zentriert zwischen den HUD-Säulen
 	_rng.randomize()
-	var bg := Sprite2D.new()
-	bg.centered = false
-	bg.texture = PixelArt.background()
+	## Art-Déco-Umbau: dunkler geometrischer Hintergrund (Sternkarte, Radar-
+	## Zirkel, Sunburst, Messing-Doppelrahmen) als Node2D mit eigenem _draw —
+	## Feld 960x720, identische Geometrie wie die frühere Pixel-Textur.
+	var bg := ArtDeco.Backdrop.new()
 	add_child(bg)
 	vfx = VfxLayer.new()
 	add_child(vfx)
@@ -228,12 +229,12 @@ func spawn_player_shot(rt, muzzle: Vector2, target: EnemyShip, damage: float, op
 	proj.battlefield = self
 	var aim: Vector2 = target.global_position + Vector2(0.0, -6.0)
 	var dir := (aim - muzzle).normalized()
-	proj.setup(dir, 520.0, muzzle, muzzle.distance_to(aim), PixelArt.projectile_texture(true))
+	proj.setup(dir, 520.0, muzzle, muzzle.distance_to(aim))
 	projectiles_node.add_child(proj)
 
 
 func fire_beam(_rt, from: Vector2, target: EnemyShip, damage: float, opts: Dictionary) -> void:
-	vfx.beam(from, target.global_position + Vector2(0.0, -6.0), PixelArt.PAL["ion"])
+	vfx.beam(from, target.global_position + Vector2(0.0, -6.0), ArtDeco.ION)
 	hit_enemy(target, damage, opts)
 
 
@@ -246,7 +247,7 @@ func spawn_enemy_shot(enemy: EnemyShip, damage: float, lateral: float) -> void:
 	var start: Vector2 = enemy.global_position + Vector2(-9.0, 4.0) * enemy.grid_scale
 	var aim: Vector2 = player.global_position + Vector2(0.0, lateral)
 	var dir := (aim - start).normalized()
-	proj.setup(dir, 300.0, start, start.distance_to(aim), PixelArt.projectile_texture(false))
+	proj.setup(dir, 300.0, start, start.distance_to(aim))
 	projectiles_node.add_child(proj)
 
 
@@ -258,7 +259,7 @@ func spawn_enemy_ring_shot(enemy: EnemyShip, damage: float, angle: float) -> voi
 	proj.battlefield = self
 	var start: Vector2 = enemy.global_position
 	var dir := Vector2.from_angle(angle)
-	proj.setup(dir, 260.0, start, 900.0, PixelArt.projectile_texture(false))
+	proj.setup(dir, 260.0, start, 900.0)
 	projectiles_node.add_child(proj)
 
 
@@ -408,7 +409,7 @@ func _chain_jump(source_enemy: EnemyShip, base_damage: float, opts: Dictionary) 
 	for key in chain_opts.keys():
 		if String(key).begins_with("chip_"):
 			chain_opts.erase(key)
-	vfx.beam(source_enemy.global_position, next.global_position, PixelArt.PAL["slate"], true)
+	vfx.beam(source_enemy.global_position, next.global_position, ArtDeco.SLATE, true)
 	var res := hit_enemy(next, base_damage * chain_mult, chain_opts)
 	if not res["killed"]:
 		next.overload_mult += 0.15

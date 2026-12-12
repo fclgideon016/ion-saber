@@ -98,18 +98,27 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 - Eigenes Schiff links unten (4 sichtbare Waffenslots), Gegner rechts oben, seitliches
   HUD; **keine Schiffsbewegung** — Dynamik über Projektile, Strahlen, Muzzle-Flashes,
   Einschlänge, Schilde, Partikel.
-- **Düster-dreckiger Art-Deco-Pixel-Stil:** festes Pixel-Raster, Nearest-Neighbor,
-  klare Konturen, Dithering, Ruß/Abrieb statt Glow/Blur (letzteres untersagt).
-  Palette: sehr dunkles Grün, Gunmetal, mattes Schiefergrau, verblasstes Messing/Gold,
-  klare Funktionsfarben.
-- Code-erzeugtes Pixel-UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
+- **Geometrischer Art-Déco-Stil (Stil-Umbau, dokumentierte Abweichung §8):** scharfe
+  Vektor-/Polygon-Formen statt Pixel-Raster — keine Nearest-Neighbor-Pflicht, kein
+  Dithering, kein Ruß/Abrieb; weiter untersagt: Blur/Glow. Tiefe durch mehrschichtige
+  Flächen, harte Schattierungen und feine goldene Trennlinien. Palette: sehr dunkles
+  Grün, Gunmetal, mattes Schiefergrau, Messing/Gold (#C8A856 / #9E7E38), klare
+  Funktionsfarben. Zentrale Kapselung (Palette, Rahmen-, Button-Styles, geometrische
+  Zeichenhelfer) im Style-Helper `ui/artdeco.gd`.
+- Schiffe/Gegner als gestufte Deco-Silhouetten per `_draw()` — transparente
+  Platzhalter-Texturen in den früheren Texturmaßen halten die Hitbox-Mechanik
+  (`texture.get_size()`) exakt unverändert. Kampffeld: dunkle geometrische Sternkarte,
+  Radar-Zirkel, Messing-Doppelrahmen.
+- Code-erzeugtes UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
+  Offen (Phase 3): Sternenkarte/Run-Navigation mit Knoten-Medaillons, Ionenschmiede.
 - **Sound:** schwerer, rauher Industrial-Art-Deco-Sound; Rate-Limiting auf häufige
   Trigger; akustische Priorisierung (Schildbruch, Kill, Boss-Salve, Schmiede, Sieg);
   Audio-Schicht über Events-Signale + Player-Pool + Bus-Routing.
-- **VFX & Screenshake:** Projektile, gezackte Kettenblitze, Fokus-Strahlen, Muzzle-
-  Flashes, Schild-Impacts/-Bruch, Sekundär-Detonationen, Partikel-Bursts — alles im
-  Pixel-Raster. Screenshake auf Pixel-Ebene bei wuchtigen Ereignissen; bei 2×/4×
-  proportional gedämpft und zeitlich gerafft.
+- **VFX & Screenshake:** Projektile (spitze Diamond-Formen), gezackte Kettenblitze,
+  Fokus-Strahlen, sternförmige Muzzle-Flashes, Schild-Impacts/-Bruch (Sechseck-Ringe),
+  Sekundär-Detonationen, dreieckige Partikel-Bursts — alles scharf geometrisch.
+  Screenshake bei wuchtigen Ereignissen; bei 2×/4× proportional gedämpft und zeitlich
+  gerafft.
 
 ## 4. Gameplay-Loop
 
@@ -284,6 +293,15 @@ davon je Block 2 Zufall-Runs; Gamelog-Meta mit `filler`-Flag).
 
 **Bewusste Abweichung:** Esc/Spielmenü pausiert (Spec §3 verbietet taktische Pause) —
 auf expliziten Nutzerwunsch, umgesetzt als `Engine.time_scale = 0` (UI bleibt bedienbar).
+
+**Bewusste Abweichung (Stil-Umbau):** Spec §3 beschreibt einen düster-dreckigen
+Art-Deco-**Pixel**-Stil (Nearest-Neighbor, Dithering, Ruß/Abrieb) — Nutzerwunsch
+ersetzt ihn durch einen **geometrischen Art-Déco-Vektorstil** (scharfe Polygon-
+formen, Messing-Doppellinien, Sunburst-Motive, kein Blur/Glow). Mechaniken,
+Balancing, Datenstrukturen und Architektur unverändert; Hitboxen bleiben durch
+transparente Platzhalter-Texturen in den früheren Texturmaßen exakt identisch.
+Zentrale Kapselung: `ui/artdeco.gd` (Palette, Rahmen-/Button-Styles, Zeichenhelfer).
+Offen in Phase 3: Sternenkarte/Run-Navigation (Knoten-Medaillons), Ionenschmiede.
 
 **Offen in Phase 1:** erste Bot-Messreihe (9 Runs) & gemeinsame Auswertung
 (Ökonomie, Softlocks, Balancing-Stellschrauben als TODO(balancing)).
