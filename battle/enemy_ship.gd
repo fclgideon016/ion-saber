@@ -37,6 +37,11 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	var hp_scale := 1.0
 	if p_battlefield != null:
 		hp_scale = p_battlefield.enemy_hp_scale()
+	## Boss-Attrition (Nutzerbeschluss, MR5): Der Overlord-Kampf soll 17-20 s
+	## dauern (Bot-OE war 4,7 s). Multiplikator obendrauf auf die
+	## Spaet-Skalierung — wirkt zusaetzlich zu ENEMY_HP_LATE_MULT.
+	if p_data.is_boss:
+		hp_scale *= Battlefield.BOSS_HP_MULT
 	max_hull = data.hull * hp_scale
 	hull = max_hull
 	max_shield = data.shield

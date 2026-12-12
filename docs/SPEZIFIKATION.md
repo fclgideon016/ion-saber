@@ -246,6 +246,21 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Station 3 (nach Knoten 14). 90 HP deckt Station 2 vollständig und Station 3
   zu ~74 %. Der Bot repariert genau 1x (bot_repair_cost() liefert nach der
   Nutzung 0 — die Kauf-Schleife bricht automatisch ab).
+- Nutzerbeschluss nach MR4 (Nutzer-Feedback „deutlich zu einfach“,
+  Kampf-Dauer-Ziele: Knoten 1–3 ca. 5–7 s, Boss ca. 17–20 s; MR4-Ist:
+  Knoten 1–3 Ø 12,0 s, Boss Ø 4,7 s): **Pacing-/Schwierigkeits-Umbau** mit
+  drei Bausteinen — (1) **Moderat angezogene Spät-Werte:** Gegner-Schaden
+  im Spät-Abschnitt 0,72 → **0,85**, Gegner-HP-Spät-Multiplikator 1,5 →
+  **1,8**; (2) **Boss-Attrition:** Overlord-HP zusätzlich ×**4**
+  (`BOSS_HP_MULT` in `battlefield.gd`, angewendet in `EnemyShip.setup()`
+  oben auf die Spät-Skalierung — Prognose Boss-Dauer ≈ 22–23 s, liegt
+  knapp über dem Zielband 17–20 s, MR5 validiert); (3) **Früh-Rampe:**
+  Gegner-HP an Knoten 1–3 ×**0,5**, weicher Anlauf (lerp 0,5 → 1,0)
+  bis Knoten 6 (`ENEMY_HP_EARLY_MULT` / `RAMP_EARLY_TO 6` in
+  `enemy_hp_scale()`), damit die ersten Kämpfe in 5–7 s durch sind.
+  Prognose Knoten 1–3: Ø ≈ 6–7 s (MR4: 12,0 s × ~0,55 HP-Faktor).
+  Alle Knobs mit TODO(balancing) MR5. Bot-Sieg-Raten sinken dadurch
+  weiter — der Relativ-Vergleich der 8 Strategien bleibt gültig.
 
 ### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`, `000618d`)
 

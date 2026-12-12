@@ -25,13 +25,24 @@ const ENEMY_BASE_SCALE := 2.6
 const ENEMY_DAMAGE_START := 0.30
 ## Damage-Rampe, Phase 1 (Knoten 1-10, linear) und Phase 2 (Knoten 10-16,
 ## steiler — Nutzerbeschluss Messreihe 3: zweite Zonen-Hälfte soll Druck
-## aufbauen, auch gegen Zufalls-Builds). TODO(balancing): nach MR3 prüfen.
+## aufbauen; MR5-Anpassung: Endwert 0,72 → 0,85, manuelles Spiel war
+## „deutlich zu einfach“). TODO(balancing): nach MR5 prüfen.
 const ENEMY_DAMAGE_END := 0.48
-const ENEMY_DAMAGE_LATE_END := 0.72
+const ENEMY_DAMAGE_LATE_END := 0.85
 const RAMP_LATE_FROM := 10
 ## Gegner-HP-Skalierung ab der zweiten Zonen-Hälfte (×1,0 bei Knoten 10 →
-## ×1,5 bei Knoten 16) — Spät-Gegner werden spürbar zäher. TODO(balancing).
-const ENEMY_HP_LATE_MULT := 1.5
+## ×1,8 bei Knoten 16) — Spät-Gegner werden spürbar zäher (MR5: 1,5 → 1,8,
+## „deutlich zu einfach“). TODO(balancing): nach MR5 prüfen.
+const ENEMY_HP_LATE_MULT := 1.8
+## Früh-Tempo (Nutzerwunsch, MR5): Die ersten Kämpfe sollen 5-7 s dauern —
+## Bot-Ø war 12 s (zu träge). Gegner-HP an Knoten 1 ×0,5, linear zurück auf
+## ×1,0 bei Knoten 6. TODO(balancing): nach MR5 prüfen.
+const ENEMY_HP_EARLY_MULT := 0.5
+const RAMP_EARLY_TO := 6
+## Boss-Attrition (Nutzerwunsch, MR5): Der Overlord-Kampf soll 17-20 s dauern
+## (Bot-Ø war 4,7 s — Boss starb viel zu schnell). Multiplikator OBEN auf die
+## Spät-Skalierung, nur für is_boss-Gegner. TODO(balancing): nach MR5 prüfen.
+const BOSS_HP_MULT := 4.0
 const EMERGENCY_TIME := 90.0
 const EMERGENCY_STEP := 15.0
 const EMERGENCY_BONUS := 0.4
@@ -168,10 +179,15 @@ func enemy_damage_scale() -> float:
 	return lerpf(ENEMY_DAMAGE_END, ENEMY_DAMAGE_LATE_END, t_late)
 
 
-## Gegner-HP-Skalierung: ×1,0 bis Knoten RAMP_LATE_FROM, dann linear bis
-## ENEMY_HP_LATE_MULT am Zonen-Ende (Boss-Knoten inklusive).
+## Gegner-HP-Skalierung: ×ENEMY_HP_EARLY_MULT an Knoten 1, linear zurück auf
+## ×1,0 bei RAMP_EARLY_TO (flotter Einstieg), ×1,0 bis RAMP_LATE_FROM, dann
+## linear bis ENEMY_HP_LATE_MULT am Zonen-Ende (Boss-Knoten inklusive — der
+## Boss bekommt zusätzlich BOSS_HP_MULT, siehe EnemyShip.setup).
 func enemy_hp_scale() -> float:
 	var node := float(clampi(current_node, 1, RunState.NODES_PER_ZONE))
+	if node <= float(RAMP_EARLY_TO):
+		var t_early := (node - 1.0) / float(RAMP_EARLY_TO - 1)
+		return lerpf(ENEMY_HP_EARLY_MULT, 1.0, t_early)
 	if node <= float(RAMP_LATE_FROM):
 		return 1.0
 	var t_late := (node - float(RAMP_LATE_FROM)) / float(RunState.NODES_PER_ZONE - RAMP_LATE_FROM)

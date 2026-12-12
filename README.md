@@ -21,7 +21,9 @@ Tierstufe, Reparatur).
   (Name, HP-Zahlen, Schildleiste) beim Overlord-Verband an Knoten 16
 - **Rechteck-Hitboxen exakt auf den Sprites**, Sub-Stepping gegen Tunneling bei 2×/4×
 - **Lineare 16-Knoten-Testzone** mit 6 festen Gegnergruppen (Spec §2.1);
-  Knotenbelohnung +10 Credits pro Sieg
+  Knotenbelohnung +10 Credits pro Sieg; **Gegner-Rampe:** Früh-HP ×0,5
+  (Knoten 1–6, für 5–7-s-Eröffnungskämpfe), Spät-HP bis ×1,8 und Spät-Schaden
+  0,85 (MR5 — „deutlich zu einfach“), **Boss ×4 HP** (Ziel: 17–20 s Overlord-Kampf)
 - **Raumstationen (Werften) an Knoten 3/8/14:** 4 zufällige Karten aus 7 Waffen + 10 Items (17er-Pool),
   Auto-Merging, „SLOT VOLL"-Meldung, Preis-Inflation +10 % pro Knoten,
   Einmal-Reparatur: +90 HP für feste 45 Credits, **1x pro Besuch** (fehlen
