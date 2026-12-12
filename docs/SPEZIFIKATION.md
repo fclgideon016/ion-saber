@@ -88,9 +88,9 @@ Hüllenkosten statt Credits). Drag-and-Drop mit sauberen Edge-Cases.
 **9 additive Stats:** Schaden, Krit-Chance, Krit-Schaden, Angriffstempo, Hülle,
 Schild, Schildregen, Reflektor, Hüllenregen. Formel: `Endwert = (Basis + Flat) *
 (1.0 + Prozent)`, Basis-Hülle 100. Credits über Abschüsse und Knotenbelohnungen;
-Hüllen-Reparatur in der Werft als feste Chunks (Nutzerbeschluss: **30 HP für
-fixe 15 Credits**, wiederholbar — fehlen weniger als 30 HP, wird voll
-geheilt; TODO(balancing)); steigende Kosten/Inflation über
+Hüllen-Reparatur in der Werft als EINMALIGES Angebot pro Besuch (Nutzerbeschluss
+nach MR4: **90 HP für fixe 45 Credits**, Button 1x klickbar — fehlen weniger als
+90 HP, wird voll geheilt; TODO(balancing)); steigende Kosten/Inflation über
 Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 
 ## 3. Präsentation (1280×720)
@@ -237,6 +237,15 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Policy-Schwelle; die KRIT-Dynamik (0,45/0,70) greift an den Stationen
   3/8/14 unverändert — die späte Schwelle gilt erstmals an der Station
   nach Knoten 8.
+- Nutzerbeschluss nach MR4 (157 Runs ausgewertet): **Reparatur nur EINMALIG
+  pro Werft-Besuch** (Button 1x klickbar), dafür **Heilwert 30 → 90 HP** zum
+  weiter fixen **45 Credits** (gleicher Satz 0,5 Credits/HP; TODO(balancing)).
+  Datenbasis: Gegenfaktisch auf 30 HP/Station gedeckelt würden 9 von 24
+  siegenden Runs sterben (SUSTAIN verlöre alle Siege), auf 90 HP nur 6;
+  Ø Reparatur-Bedarf 85 HP an Station 2 (nach Knoten 8) bzw. 122 HP an
+  Station 3 (nach Knoten 14). 90 HP deckt Station 2 vollständig und Station 3
+  zu ~74 %. Der Bot repariert genau 1x (bot_repair_cost() liefert nach der
+  Nutzung 0 — die Kauf-Schleife bricht automatisch ab).
 
 ### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`, `000618d`)
 

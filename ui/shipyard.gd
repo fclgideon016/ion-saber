@@ -12,12 +12,19 @@ signal shipyard_done
 
 const CARD_COUNT := 4
 const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
-## Nutzerbeschluss: feste Reparatur-Chunks statt skaliertem 1-Credit/2-HP —
-## pro Klick werden 30 Hülle für einen FIXEN Preis repariert (wiederholbar,
-## solange Hülle fehlt und bezahlbar); fehlen weniger als 30 HP, wird die
-## Hülle einfach voll geheilt. TODO(balancing): Betrag/Preis nach MR4 prüfen.
-const REPAIR_AMOUNT := 30.0
-const REPAIR_COST := 15
+## Nutzerbeschluss (nach MR4): Die Reparatur wird NUR EINMALIG pro Werft-
+## Besuch angeboten (Button 1x klickbar) — dafür ist der Heilwert deutlich
+## höher angesetzt. Messreihe-4-Daten (157 Runs): Gegenfaktisch gedeckelt auf
+## 30 HP/Station würden 9 von 24 siegenden Runs sterben (SUSTAIN verliert
+## alle Siege), bei 90 HP/Station nur 6 — Ø Reparatur-Bedarf: 85 HP an
+## Station 2, 122 HP an Station 3. 90 HP zum bisherigen Satz (0,5 Credits/HP
+## = 45 Credits) deckt Station 2 vollständig und Station 3 zu ~74 %.
+## fehlen weniger als 90 HP, wird die Hülle einfach voll geheilt.
+## TODO(balancing): Betrag/Preis nach MR5 prüfen.
+const REPAIR_AMOUNT := 90.0
+const REPAIR_COST := 45
+## Einmaligkeit pro Besuch (Nutzerbeschluss): wird in show_shipyard() zurückgesetzt.
+var _repair_used := false
 ## Messreihe-2-Beschluss: höhere Tierstufen direkt kaufbar (Karte zeigt
 ## Tier+1 besessener Waffen; Direkt-Upgrade zum Aufpreis statt Kopien-Sammeln).
 ## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
@@ -98,6 +105,7 @@ func _ready() -> void:
 ## bereits auf den NÄCHSTEN Knoten — die Inflation gilt pro erreichtem Knoten).
 func show_shipyard() -> void:
 	RunState.shipyard_visits += 1
+	_repair_used = false  ## Reparatur ist pro Besuch genau 1x möglich
 	_title_label.text = "IONEN-WERFT — Nach Knoten %d" % (RunState.node_index - 1)
 	_on_credits_changed(RunState.credits)
 	_build_offers()
@@ -265,18 +273,23 @@ func _refresh_repair() -> void:
 		_repair_button.text = "Hülle vollständig"
 		_repair_button.disabled = true
 		return
+	if _repair_used:
+		_repair_button.text = "Reparatur verbraucht (1x pro Besuch)"
+		_repair_button.disabled = true
+		return
 	_repair_button.text = "Reparieren +%d HP (%d Credits)" % [int(REPAIR_AMOUNT), REPAIR_COST]
 	_repair_button.disabled = RunState.credits < REPAIR_COST
 
 
 func _on_repair() -> void:
-	if player == null:
+	if player == null or _repair_used:
 		return
 	var missing := player.max_hull - player.hull
 	if missing < 0.5:
 		return
 	if not RunState.spend_credits(REPAIR_COST):
 		return
+	_repair_used = true  ## Nutzerbeschluss: nur 1 Chunk pro Werft-Besuch
 	player.repair(minf(REPAIR_AMOUNT, missing))
 	_refresh_repair()
 
@@ -302,8 +315,9 @@ func bot_hull_frac() -> float:
 
 
 func bot_repair_cost() -> int:
-	## Fixer Preis pro Reparatur-Chunk (Nutzerbeschluss); 0 = Hülle vollständig.
-	if player == null:
+	## Fixer Preis für die EINMALIGE Reparatur pro Besuch; 0 = Hülle voll,
+	## bereits repariert (Bot-Loop bricht dann ab) oder nicht bezahlbar.
+	if player == null or _repair_used:
 		return 0
 	var missing := player.max_hull - player.hull
 	if missing < 0.5:

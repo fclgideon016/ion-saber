@@ -380,9 +380,9 @@ func _run_shipyard() -> void:
 	var sy = main.shipyard
 	var pol := effective_policy()
 	var build: Dictionary = BUILDS.get(pol, {})
-	## 1) Chunk-Reparatur (Nutzerbeschluss: 30 HP pro Klick, fixer Preis) —
-	## wiederholen, bis die Policy-Schwelle erreicht ist oder es nicht mehr
-	## bezahlbar ist (fehlende < 30 HP → voller Heilabschluss im Chunk).
+	## 1) Reparatur (Nutzerbeschluss nach MR4: EINMALIG pro Werft-Besuch,
+	## 90 HP zum Fixpreis) — die while-Schleife läuft nach dem ersten Kauf
+	## automatisch leer: bot_repair_cost() liefert dann 0 (verbraucht).
 	var threshold := -1.0
 	if pol == &"zufall":
 		threshold = randf_range(0.35, 0.8)  # zufällige Reparatur-Schwelle
