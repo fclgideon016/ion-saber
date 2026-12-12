@@ -6,7 +6,8 @@ extends CanvasLayer
 ## Tier+1 besessener Waffen, Messreihe 2), klare SLOT-VOLL-Meldung,
 ## Chunk-Reparatur (Nutzerbeschluss: 30 HP für fixen Preis, wiederholbar —
 ## fehlen weniger als 30 HP, wird voll geheilt), Weiter-Button mit
-## kostenlosem Schild-Füllung.
+## kostenlosem Schild-Füllung, Reroll (Nutzerbeschluss MR5: 2x pro Besuch,
+## 12/25 Credits — frisches Angebot der verbleibenden Karten).
 
 signal shipyard_done
 
@@ -23,8 +24,17 @@ const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
 ## TODO(balancing): Betrag/Preis nach MR5 prüfen.
 const REPAIR_AMOUNT := 90.0
 const REPAIR_COST := 45
+## Reroll (Nutzerbeschluss MR5): 2x pro Besuch, fixe Staffel 12/25 Credits
+## (kein Inflations-Aufschlag — wie die Reparatur ein Fixpreis-Angebot).
+## Das neue Angebot enthält Karten, die in DIESEM Besuch schon gekauft wurden,
+## nicht erneut (kein Doppel-Angebot). TODO(balancing): Preise nach MR5 prüfen.
+const REROLL_COSTS := [12, 25]
 ## Einmaligkeit pro Besuch (Nutzerbeschluss): wird in show_shipyard() zurückgesetzt.
 var _repair_used := false
+## Reroll-Zähler + gekaufte Karten-IDs des aktuellen Besuchs (für den
+## Reroll-Pool-Filter): werden in show_shipyard() zurückgesetzt.
+var _reroll_count := 0
+var _purchased_ids: Array = []
 ## Messreihe-2-Beschluss: höhere Tierstufen direkt kaufbar (Karte zeigt
 ## Tier+1 besessener Waffen; Direkt-Upgrade zum Aufpreis statt Kopien-Sammeln).
 ## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
@@ -44,6 +54,7 @@ var _title_label: Label
 var _credits_label: Label
 var _cards_row: HBoxContainer
 var _repair_button: Button
+var _reroll_button: Button
 var _continue_button: Button
 
 
@@ -92,6 +103,12 @@ func _ready() -> void:
 	_repair_button.pressed.connect(_on_repair)
 	box.add_child(_repair_button)
 
+	_reroll_button = Button.new()
+	_reroll_button.custom_minimum_size = Vector2(360, 44)
+	ArtDeco.style_button(_reroll_button, 15)
+	_reroll_button.pressed.connect(_on_reroll)
+	box.add_child(_reroll_button)
+
 	_continue_button = Button.new()
 	_continue_button.custom_minimum_size = Vector2(360, 44)
 	ArtDeco.style_button(_continue_button, 15)
@@ -106,16 +123,20 @@ func _ready() -> void:
 func show_shipyard() -> void:
 	RunState.shipyard_visits += 1
 	_repair_used = false  ## Reparatur ist pro Besuch genau 1x möglich
+	_reroll_count = 0  ## Reroll ist pro Besuch genau 2x möglich
+	_purchased_ids.clear()
 	_title_label.text = "IONEN-WERFT — Nach Knoten %d" % (RunState.node_index - 1)
 	_on_credits_changed(RunState.credits)
 	_build_offers()
 	_refresh_repair()
+	_refresh_reroll()
 	_continue_button.text = "Weiter → Knoten %d" % RunState.node_index
 	visible = true
 
 
 func _on_credits_changed(value: int) -> void:
 	_credits_label.text = "Credits: %d" % value
+	_refresh_reroll()
 
 
 ## Preis inkl. Inflation: +10 % pro erreichtem Knoten (Knoten 4/7/10 -> x1,3/1,6/1,9).
@@ -143,8 +164,12 @@ func _build_offers() -> void:
 	for weapon in WeaponsDB.get_all():
 		if player.highest_tier_of(weapon.id) >= WeaponData.MAX_TIER:
 			continue  # ausgebaut — keine Karten für Max-Tier-Waffen
+		if _purchased_this_visit(&"weapon", weapon.id):
+			continue  # Reroll-Filter: gekaufte Karten kommen im Besuch nicht erneut
 		pool.append({"kind": &"weapon", "data": weapon})
 	for item in ItemsDB.get_all():
+		if _purchased_this_visit(&"item", item.id):
+			continue  # Reroll-Filter: gekaufte Karten kommen im Besuch nicht erneut
 		pool.append({"kind": &"item", "data": item})
 	## 4 unterschiedliche Karten ohne Zurücklegen (Fisher-Yates-Auswahl).
 	for i in CARD_COUNT:
@@ -152,6 +177,13 @@ func _build_offers() -> void:
 		var offer: Dictionary = pool[idx]
 		pool.remove_at(idx)
 		_cards_row.add_child(_make_card(offer))
+
+
+func _purchased_this_visit(kind: StringName, id: StringName) -> bool:
+	for entry in _purchased_ids:
+		if entry["kind"] == kind and entry["id"] == id:
+			return true
+	return false
 
 
 func _make_card(offer: Dictionary) -> PanelContainer:
@@ -238,6 +270,7 @@ func _buy_weapon(offer: Dictionary, price: int, tier: int, status: Label, buy: B
 		return
 	RunState.spend_credits(price)
 	buy.disabled = true
+	_purchased_ids.append({"kind": &"weapon", "id": weapon.id})  ## Reroll-Filter
 	if bool(res["merged"]):
 		status.text = "AUTO-MERGE → Tier %d!" % int(res["tier"])
 		status.add_theme_color_override("font_color", ION)
@@ -259,10 +292,33 @@ func _buy_item(offer: Dictionary, price: int, status: Label, buy: Button, price_
 		return
 	RunState.spend_credits(price)
 	buy.disabled = true
+	_purchased_ids.append({"kind": &"item", "id": item.id})  ## Reroll-Filter
 	status.text = "Gekauft."
 	status.add_theme_color_override("font_color", PARCHMENT)
 	info.text = "Item — max. %d Stapel (aktuell %d)." % [item.max_stacks, RunState.item_stack_count(item.id)]
 	_refresh_repair()
+
+
+func _refresh_reroll() -> void:
+	if _reroll_count >= REROLL_COSTS.size():
+		_reroll_button.text = "Neu mischen verbraucht (2x pro Besuch)"
+		_reroll_button.disabled = true
+		return
+	var cost: int = REROLL_COSTS[_reroll_count]
+	_reroll_button.text = "Neu mischen (%d Credits)" % cost
+	_reroll_button.disabled = RunState.credits < cost
+
+
+func _on_reroll() -> void:
+	if _reroll_count >= REROLL_COSTS.size():
+		return
+	var cost: int = REROLL_COSTS[_reroll_count]
+	if not RunState.spend_credits(cost):
+		return
+	_reroll_count += 1
+	_build_offers()
+	_refresh_reroll()
+	Events.shipyard_rerolled.emit(cost, _reroll_count)
 
 
 func _refresh_repair() -> void:
@@ -327,6 +383,19 @@ func bot_repair_cost() -> int:
 
 func bot_repair() -> void:
 	_on_repair()
+
+
+func bot_reroll_cost() -> int:
+	## Fixe Reroll-Staffel (12/25); 0 = verbraucht. Die Bot-Strategien nutzen
+	## den Reroll aktuell NICHT (Vergleichbarkeit der Messreihen) — der Hook
+	## steht aber bereit, gleicher Pfad wie der Maus-Klick.
+	if _reroll_count >= REROLL_COSTS.size():
+		return 0
+	return REROLL_COSTS[_reroll_count]
+
+
+func bot_reroll() -> void:
+	_on_reroll()
 
 
 func bot_continue() -> void:

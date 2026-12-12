@@ -40,3 +40,6 @@ signal chip_credits_taken(amount: int)
 ## Artefakte (P2c: 1-aus-3 nach Knoten 5/11, Gamelog-Buchung)
 signal artifact_offered(node_index: int, offer_ids: Array)
 signal artifact_acquired(artifact_id: StringName)
+
+## Werft-Reroll (MR5): cost = fixer Preis (12/25), reroll_index = 1./2. Einsatz.
+signal shipyard_rerolled(cost: int, reroll_index: int)

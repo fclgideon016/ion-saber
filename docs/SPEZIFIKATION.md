@@ -246,6 +246,15 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Station 3 (nach Knoten 14). 90 HP deckt Station 2 vollständig und Station 3
   zu ~74 %. Der Bot repariert genau 1x (bot_repair_cost() liefert nach der
   Nutzung 0 — die Kauf-Schleife bricht automatisch ab).
+- Nutzerbeschluss MR5: **Reroll in der Werft** — das Karten-Angebot kann
+  pro Besuch **2x neu gemischt** werden, fixe Preisstaffel **12/25 Credits**
+  (kein Inflations-Aufschlag — Fixpreis-Angebot wie die Reparatur;
+  TODO(balancing)). Das neue Angebot enthält Karten, die im selben Besuch
+  schon gekauft wurden, **nicht erneut** (kein Doppel-Angebot). Event
+  `shipyard_rerolled` + Gamelog-Aktion `reroll` (Kosten/Nummer) für die
+  MR5-Auswertung. Die Bot-Strategien nutzen den Reroll bewusst NICHT
+  (Vergleichbarkeit der Messreihen); Bot-Hooks `bot_reroll_cost()`/
+  `bot_reroll()` stehen bereit.
 - Nutzerbeschluss nach MR4 (Nutzer-Feedback „deutlich zu einfach“,
   Kampf-Dauer-Ziele: Knoten 1–3 ca. 5–7 s, Boss ca. 17–20 s; MR4-Ist:
   Knoten 1–3 Ø 12,0 s, Boss Ø 4,7 s): **Pacing-/Schwierigkeits-Umbau** mit

@@ -27,7 +27,9 @@ Tierstufe, Reparatur).
 - **Raumstationen (Werften) an Knoten 3/8/14:** 4 zufällige Karten aus 7 Waffen + 10 Items (17er-Pool),
   Auto-Merging, „SLOT VOLL"-Meldung, Preis-Inflation +10 % pro Knoten,
   Einmal-Reparatur: +90 HP für feste 45 Credits, **1x pro Besuch** (fehlen
-  weniger als 90 HP, wird voll geheilt — Nutzerbeschluss nach MR4)
+  weniger als 90 HP, wird voll geheilt — Nutzerbeschluss nach MR4);
+  **Reroll:** Angebot 2x pro Besuch neu mischen, fix 12/25 Credits
+  (gekaufte Karten kommen im selben Besuch nicht erneut ins Angebot)
 - **Startbildschirm** (Art-Deco) mit 1-aus-7-Waffenwahl inkl. Tooltips,
   **Steuerungs-Ansicht**, **Spielmenü** (Esc + HUD-Button; pausiert zusätzlich
   per `time_scale = 0` — Tooltips bleiben bedienbar), **Vollbild-Standard + F11**

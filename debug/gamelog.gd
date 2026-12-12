@@ -55,6 +55,7 @@ func _ready() -> void:
 	Events.chip_credits_taken.connect(_on_chip_credits_taken)
 	Events.artifact_offered.connect(_on_artifact_offered)
 	Events.artifact_acquired.connect(_on_artifact_acquired)
+	Events.shipyard_rerolled.connect(_on_shipyard_rerolled)
 	if main != null and main.get("autopilot") != null:
 		main.autopilot.state_changed.connect(_on_bot_state_changed)
 
@@ -187,6 +188,11 @@ func _on_weapon_rejected(weapon_id: StringName, reason: StringName) -> void:
 
 func _on_item_acquired(item_id: StringName) -> void:
 	_shipyard_action({"kind": "item_kauf", "id": String(item_id)})
+
+
+## Werft-Reroll (MR5): als Werft-Aktion loggen (Nummer 1 = 12 CR, 2 = 25 CR).
+func _on_shipyard_rerolled(cost: int, reroll_index: int) -> void:
+	_shipyard_action({"kind": "reroll", "kosten": cost, "nummer": reroll_index})
 
 
 ## Chips (P2b1): Angebot, Auflösung (Chip/Sockel oder Credits) und Endbestand.
