@@ -107,8 +107,15 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
   Zeichenhelfer) im Style-Helper `ui/artdeco.gd`.
 - Schiffe/Gegner als gestufte Deco-Silhouetten per `_draw()` — transparente
   Platzhalter-Texturen in den früheren Texturmaßen halten die Hitbox-Mechanik
-  (`texture.get_size()`) exakt unverändert. Kampffeld: dunkle geometrische Sternkarte,
-  Radar-Zirkel, Messing-Doppelrahmen.
+  (`texture.get_size()`) exakt unverändert. Anatomie je Typ: klarer Bug,
+  Rumpf, Flügel/Stützstreben, Heck-Triebwerke (dunkles Gehäuse + heller
+  Energiekern); Flächenschichtung (dunkler Grund/Schattenkante, Gunmetal-Basis,
+  Schiefer-Deck, heller Kern), harte Licht-/Schattenkante je Rumpfseite
+  (Lichtquelle oben links), Messing-Zierleisten; Merkmale: Spielerkreuzer mit
+  4 Waffen-Aufnahmen (besetzt = ION-leuchtend, Redraw bei Kauf), Fregatte mit
+  Bug-Kanone, Korvette mit Schild-Ring + Projektoren, Artillerie mit 2 schweren
+  Türmen, Overlord mit Sunburst-Bug + 3 Türmen + Brückenaufbau. Kampffeld:
+  dunkle geometrische Sternkarte, Radar-Zirkel, Messing-Doppelrahmen.
 - Code-erzeugtes UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
 - **UI-Rahmenwerk (MR5):** Panels, Karten, Buttons und Tooltips tragen echte
   gestufte Deco-Rahmen — Treppenstufen-Ecken (Ziggurat, 2 Stufen), Doppellinien

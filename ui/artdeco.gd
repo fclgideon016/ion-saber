@@ -237,18 +237,77 @@ static func _full_outline(half_points: Array, mirror_x: bool) -> PackedVector2Ar
 	return pts
 
 
-## Gestufter Deco-Rumpf: Grundfläche + eingezogenes Deck + Messing-Kontur.
-static func _deco_hull(ci: CanvasItem, outline: PackedVector2Array, deck_scale: float = 0.5) -> void:
-	var hull_col := GUNMETAL
-	var deck := PackedVector2Array()
-	for p in outline:
-		deck.append(p * deck_scale)
-	ci.draw_colored_polygon(outline, hull_col)
-	ci.draw_colored_polygon(deck, SLATE)
+## Hilfs-Polygone: Versatz / Skalierung / gespiegelte Konturhälfte.
+static func _poly_offset(pts: PackedVector2Array, off: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(p + off)
+	return out
+
+
+static func _poly_scale(pts: PackedVector2Array, s: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(p * s)
+	return out
+
+
+static func _mirror_half(half_points: Array, mirror_x: bool) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in half_points:
+		var v: Vector2 = p
+		out.append(Vector2(-v.x, v.y) if mirror_x else Vector2(v.x, -v.y))
+	return out
+
+
+## Gestufter Deco-Rumpf mit Flächenschichtung (Volumen ohne Blur/Glow):
+## 1) dunkler Grund (bleibt als Schattenkante unten/rechts sichtbar, weil die
+## Basis versetzt gezeichnet wird), 2) Gunmetal-Basis, 3) Schiefer-Deck,
+## 4) hellerer Kern, 5) Messing-Doppelkontur, 6) harte Licht-/Schattenkante
+## je Rumpfseite (Lichtquelle oben links).
+static func _deco_hull(ci: CanvasItem, half_points: Array, mirror_x: bool,
+		deck_scale: float = 0.52, core_scale: float = 0.30) -> void:
+	var outline := _full_outline(half_points, mirror_x)
+	var lift := Vector2(-0.9, -0.9) if mirror_x else Vector2(0.0, -0.9)
+	ci.draw_colored_polygon(outline, GUNMETAL.darkened(0.42))
+	ci.draw_colored_polygon(_poly_offset(outline, lift), GUNMETAL)
+	ci.draw_colored_polygon(_poly_scale(outline, deck_scale), SLATE)
+	if core_scale > 0.0:
+		ci.draw_colored_polygon(_poly_scale(outline, core_scale), SLATE.lightened(0.10))
 	var closed := outline.duplicate()
 	closed.append(outline[0])
 	ci.draw_polyline(closed, BRASS_DIM, 1.0)
-	ci.draw_polyline(closed, Color(BRASS.r, BRASS.g, BRASS.b, 0.55), 1.0)
+	ci.draw_polyline(closed, Color(BRASS.r, BRASS.g, BRASS.b, 0.5), 1.0)
+	## Harte Kanten: beleuchtete Rumpfseite hell, Gegenseite dunkel.
+	var half_pts := PackedVector2Array()
+	for p in half_points:
+		half_pts.append(p)
+	var mirror_pts := _mirror_half(half_points, mirror_x)
+	var light_pts := mirror_pts if mirror_x else half_pts
+	var shadow_pts := half_pts if mirror_x else mirror_pts
+	ci.draw_polyline(shadow_pts, Color(0, 0, 0, 0.35), 1.0)
+	ci.draw_polyline(light_pts, Color(PARCHMENT.r, PARCHMENT.g, PARCHMENT.b, 0.22), 1.0)
+
+
+## Triebwerksdüse: dunkles Gehäuse + Messingrand + heller Energiekern.
+static func _engine(ci: CanvasItem, housing: Rect2, glow: Color = ION) -> void:
+	ci.draw_rect(housing, Color(0.04, 0.06, 0.055, 0.98))
+	ci.draw_rect(housing, Color(BRASS_DIM.r, BRASS_DIM.g, BRASS_DIM.b, 0.7), false, 1.0)
+	ci.draw_rect(housing.grow(-1.0), Color(glow.r, glow.g, glow.b, 0.85))
+
+
+## Geschützturm: Rohr nach vorn + dunkles Gehäuse + Messing-Doppelrand.
+static func _turret(ci: CanvasItem, housing: Rect2, barrel: Rect2) -> void:
+	ci.draw_rect(barrel, Color(0.16, 0.2, 0.19))
+	ci.draw_rect(barrel, Color(BRASS_DIM.r, BRASS_DIM.g, BRASS_DIM.b, 0.8), false, 1.0)
+	ci.draw_rect(housing, Color(0.05, 0.07, 0.065, 0.95))
+	ci.draw_rect(housing, BRASS_DIM, false, 1.0)
+	ci.draw_rect(housing.grow(-1.0), Color(BRASS.r, BRASS.g, BRASS.b, 0.35), false, 1.0)
+
+
+## Zierleiste als dünne Messing-Linie zwischen zwei Punkten.
+static func _trim_line(ci: CanvasItem, from: Vector2, to: Vector2, alpha: float = 0.7) -> void:
+	ci.draw_line(from, to, Color(BRASS.r, BRASS.g, BRASS.b, alpha), 0.8)
 
 
 ## Kleines Rauten-Medallion (Sunburst-Kern).
@@ -284,76 +343,153 @@ static func draw_hex_ring(ci: CanvasItem, pos: Vector2, radius: float, color: Co
 ## dadurch exakt unverändert.
 
 ## Spielerkreuzer, Rahmen 36x22 (lokal -18..18 / -11..11), Bug nach OBEN,
-## spiegelsymmetrisch: gestufte Deco-Flügel, Messing-Zierleisten, Bug-Spitze.
+## spiegelsymmetrisch zur Vertikalen. Klare Anatomie: Bug-Spitze mit
+## Medallion, Brückenaufbau, geschwungene Deco-Flügel mit Zierleisten,
+## Rumpfheck mit 3 Triebwerksdüsen. 4 Waffen-Aufnahmen (2 Flügel, 2 Heck)
+## zeichnet draw_player_weapon_sockets je nach Besetzung.
 static func draw_player_cruiser(ci: CanvasItem) -> void:
 	var half := [
-		Vector2(0, -11), Vector2(2.5, -8), Vector2(2.5, -4.5), Vector2(6, -3.5),
-		Vector2(8.5, -1.5), Vector2(8.5, 2.5), Vector2(5, 4.5), Vector2(5, 7.5),
-		Vector2(2.5, 7.5), Vector2(2.5, 10), Vector2(0, 10),
+		Vector2(0, -11),      ## Bugspitze
+		Vector2(2.6, -6.8),   ## Bug-Keilkante
+		Vector2(2.6, -3.8),   ## Rumpf-Einzug
+		Vector2(7.5, -3.0),   ## Flügelansatz (schräg)
+		Vector2(14.5, 1.2),   ## Flügelvorderkante
+		Vector2(16.0, 4.2),   ## Flügelspitze
+		Vector2(16.0, 6.2),   ## Flügelaußenkante
+		Vector2(8.5, 6.8),    ## Flügelhinterkante
+		Vector2(5.6, 7.6),    ## zurück zum Rumpf
+		Vector2(5.6, 9.0),    ## Rumpfheck-Stufe
+		Vector2(2.9, 9.4),
+		Vector2(2.9, 10.6),   ## Heckabschluss
+		Vector2(0, 10.6),
 	]
-	_deco_hull(ci, _full_outline(half, true), 0.52)
-	## Geschütz-Aufnahmen auf den Flügelstufen (Messing-Nubs).
-	for x in [-6.5, 6.5]:
-		ci.draw_rect(Rect2(x - 1.0, -1.0, 2.0, 3.0), BRASS)
-	## Mittelspine + Bug-Medallion.
-	ci.draw_rect(Rect2(-0.75, -7.0, 1.5, 16.0), Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
-	_medallion(ci, Vector2(0, -2.5), 1.8)
-	## Triebwerksbalken am Heck.
-	ci.draw_rect(Rect2(-3.0, 9.6, 6.0, 1.2), BRASS_DIM)
+	_deco_hull(ci, half, true, 0.5, 0.28)
+	## Mittel-Spine (Bug bis Heck) + Bug-Medallion.
+	ci.draw_rect(Rect2(-0.7, -7.5, 1.4, 17.0), Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
+	_medallion(ci, Vector2(0, -4.8), 2.0)
+	## Brückenaufbau (helle Fläche, dunkle Kontur).
+	ci.draw_rect(Rect2(-2.0, -1.6, 4.0, 3.4), SLATE.lightened(0.14))
+	ci.draw_rect(Rect2(-2.0, -1.6, 4.0, 3.4), Color(BRASS_DIM.r, BRASS_DIM.g, BRASS_DIM.b, 0.8), false, 1.0)
+	## Flügel-Zierleisten (parallel zur Vorder-/Hinterkante).
+	_trim_line(ci, Vector2(8.5, -2.2), Vector2(13.6, 1.2), 0.6)
+	_trim_line(ci, Vector2(13.2, 4.8), Vector2(9.2, 5.9), 0.45)
+	_trim_line(ci, Vector2(-8.5, -2.2), Vector2(-13.6, 1.2), 0.6)
+	_trim_line(ci, Vector2(-13.2, 4.8), Vector2(-9.2, 5.9), 0.45)
+	## Triebwerke: 3 Düsen am Heck (dunkel + ION-Kern).
+	_engine(ci, Rect2(-2.5, 9.7, 0.9, 0.9))
+	_engine(ci, Rect2(-0.45, 9.7, 0.9, 0.9))
+	_engine(ci, Rect2(1.6, 9.7, 0.9, 0.9))
 
 
-## Gegnerschiffe, Bug nach LINKS (zum Spieler), spiegel symmetrisch zur
-## Horizontalen — jeder Typ mit unverwechselbarem gestuftem Umriss.
+## 4 Waffen-Aufnahmen des Spielers (Slot 0/1 Flügel, 2/3 Heck) — rein visuell:
+## besetzte Slots leuchten ION-grün, leere bleiben dunkel mit gedimmtem Rand.
+static func draw_player_weapon_sockets(ci: CanvasItem, occupied: Array) -> void:
+	var spots := [
+		Rect2(9.6, 2.2, 3.0, 2.4),    ## Slot 0: Flügel steuerbord
+		Rect2(-12.6, 2.2, 3.0, 2.4),  ## Slot 1: Flügel backbord
+		Rect2(2.6, 7.4, 2.8, 1.6),    ## Slot 2: Heck steuerbord
+		Rect2(-5.4, 7.4, 2.8, 1.6),   ## Slot 3: Heck backbord
+	]
+	for i in spots.size():
+		var r: Rect2 = spots[i]
+		var occ: bool = i < occupied.size() and bool(occupied[i])
+		ci.draw_rect(r, Color(0.05, 0.07, 0.065, 0.95))
+		var border := BRASS_DIM if occ else Color(MUTED.r, MUTED.g, MUTED.b, 0.4)
+		ci.draw_rect(r, border, false, 1.0)
+		ci.draw_rect(r.grow(-0.8), ION if occ else Color(SLATE.r, SLATE.g, SLATE.b, 0.9))
+
+
+## Gegnerschiffe, Bug nach LINKS (zum Spieler), spiegelsymmetrisch zur
+## Horizontalen — jeder Typ mit klarer Anatomie (Bug, Rumpf, Flügel/Streben,
+## Heck-Triebwerke) und unverwechselbaren Waffen-/Ausstattungs-Merkmalen.
 static func draw_enemy(ci: CanvasItem, id: StringName) -> void:
 	match id:
 		&"schrott_drohne":
-			## Rahmen 14x10 — kompakter Keil mit einer Stufe.
-			_deco_hull(ci, _full_outline([
-				Vector2(-7, 0), Vector2(-5, -1.5), Vector2(-1, -1.5), Vector2(-1, -2.8),
-				Vector2(3, -2.2), Vector2(6.5, -1.2), Vector2(7, 0),
-			], false), 0.42)
-			_medallion(ci, Vector2(-4.5, 0), 1.0, BRASS_DIM)
+			## Rahmen 14x10 — kompakter Keil: Bug-Spitze, Cockpit, Heck-Düse,
+			## zwei Antennen-Streben.
+			_deco_hull(ci, [
+				Vector2(-7, 0), Vector2(-4.2, -1.7), Vector2(-1.2, -1.9),
+				Vector2(0.8, -3.4), Vector2(3.8, -3.2), Vector2(6.3, -1.7), Vector2(7, 0),
+			], false, 0.45, 0.26)
+			_medallion(ci, Vector2(-4.6, 0), 1.0, BRASS_DIM)
+			_trim_line(ci, Vector2(-5.5, 0), Vector2(4.5, 0), 0.5)
+			_trim_line(ci, Vector2(0.8, -3.4), Vector2(2.4, -4.6), 0.55)
+			_trim_line(ci, Vector2(0.8, 3.4), Vector2(2.4, 4.6), 0.55)
+			_engine(ci, Rect2(6.0, -1.2, 1.0, 2.4))
 		&"korsaren_fregatte":
-			## Rahmen 18x12 — zweistufige Flügel, Messing-Decklinie.
-			_deco_hull(ci, _full_outline([
-				Vector2(-9, 0), Vector2(-6.5, -2), Vector2(-3, -2), Vector2(-3, -4),
-				Vector2(2, -3.5), Vector2(5, -1.8), Vector2(8.5, -1.8), Vector2(9, 0),
-			], false), 0.45)
-			ci.draw_rect(Rect2(-6.0, -0.4, 13.0, 0.8), Color(BRASS.r, BRASS.g, BRASS.b, 0.7))
-			_medallion(ci, Vector2(-5.5, 0), 1.2)
+			## Rahmen 18x12 — zweistufige Flügel, Bug-Kanone, 2 Heck-Düsen.
+			_deco_hull(ci, [
+				Vector2(-9, 0), Vector2(-6.2, -1.9), Vector2(-2.6, -2.1),
+				Vector2(-2.6, -3.8), Vector2(1.8, -3.5), Vector2(6.2, -2.5),
+				Vector2(8.5, -1.6), Vector2(9, 0),
+			], false, 0.46, 0.26)
+			_turret(ci, Rect2(-6.4, -0.6, 2.2, 1.2), Rect2(-8.9, -0.3, 2.5, 0.6))
+			_medallion(ci, Vector2(-3.2, 0), 1.3)
+			_trim_line(ci, Vector2(-1.0, 0), Vector2(6.0, 0), 0.55)
+			_trim_line(ci, Vector2(1.8, -3.5), Vector2(3.4, -5.0), 0.55)
+			_trim_line(ci, Vector2(1.8, 3.5), Vector2(3.4, 5.0), 0.55)
+			_engine(ci, Rect2(7.6, -2.7, 1.2, 1.9))
+			_engine(ci, Rect2(7.6, 0.8, 1.2, 1.9))
 		&"schild_korvette":
-			## Rahmen 18x13 — hexagonale Grundform (Schildträger).
-			_deco_hull(ci, _full_outline([
-				Vector2(-9, 0), Vector2(-6, -2.5), Vector2(-2, -3.2), Vector2(3, -3.2),
-				Vector2(7, -2.2), Vector2(9, 0),
-			], false), 0.45)
-			draw_hex_ring(ci, Vector2(0.5, 0), 6.4, Color(SHIELD.r, SHIELD.g, SHIELD.b, 0.5), 0.8)
-			_medallion(ci, Vector2(0.5, 0), 1.4, SHIELD)
+			## Rahmen 18x13 — hexagonale Grundform, Schild-Ring, Projektoren
+			## oben/unten, Bug-Emitter.
+			_deco_hull(ci, [
+				Vector2(-9, 0), Vector2(-6.8, -2.8), Vector2(-2.8, -3.6),
+				Vector2(2.8, -3.6), Vector2(6.8, -2.8), Vector2(8.6, -1.3), Vector2(9, 0),
+			], false, 0.48, 0.28)
+			draw_hex_ring(ci, Vector2(0.5, 0), 5.2, Color(SHIELD.r, SHIELD.g, SHIELD.b, 0.55), 0.8)
+			_medallion(ci, Vector2(0.5, 0), 1.5, SHIELD)
+			_medallion(ci, Vector2(-7.4, 0), 1.1, Color(SHIELD.r, SHIELD.g, SHIELD.b, 0.85))
+			ci.draw_rect(Rect2(-0.2, -4.7, 1.4, 1.2), BRASS_DIM)
+			ci.draw_rect(Rect2(-0.2, 3.5, 1.4, 1.2), BRASS_DIM)
+			_engine(ci, Rect2(7.7, -1.8, 1.2, 3.6))
 		&"artillerie_kreuzer":
-			## Rahmen 24x14 — schwerer Rumpf, Geschütztürme auf dem Deck.
-			_deco_hull(ci, _full_outline([
-				Vector2(-12, 0), Vector2(-9, -2.5), Vector2(-5, -2.5), Vector2(-5, -4.5),
-				Vector2(1, -4), Vector2(5, -2), Vector2(11, -2), Vector2(12, 0),
-			], false), 0.48)
-			for x in [-6.0, 0.5, 7.0]:
-				ci.draw_rect(Rect2(x - 1.2, -6.2, 2.4, 2.0), BRASS)
-			ci.draw_rect(Rect2(-10.0, -0.4, 20.0, 0.8), Color(BRASS.r, BRASS.g, BRASS.b, 0.6))
+			## Rahmen 24x14 — schwerer Rumpf, 2 schwere Türme mit langen Rohren,
+			## Brücke, 2 Heck-Düsen.
+			_deco_hull(ci, [
+				Vector2(-12, 0), Vector2(-8.8, -2.7), Vector2(-4.8, -2.9),
+				Vector2(-4.8, -4.8), Vector2(1.6, -4.4), Vector2(7.2, -3.1),
+				Vector2(11.2, -2.0), Vector2(12, 0),
+			], false, 0.5, 0.3)
+			_turret(ci, Rect2(-8.2, -1.5, 2.8, 3.0), Rect2(-11.8, -0.35, 3.6, 0.7))
+			_turret(ci, Rect2(-3.0, -1.5, 2.8, 3.0), Rect2(-6.6, -0.35, 3.6, 0.7))
+			_medallion(ci, Vector2(3.6, 0), 1.7)
+			_trim_line(ci, Vector2(5.5, 0), Vector2(9.5, 0), 0.5)
+			_trim_line(ci, Vector2(1.6, -4.4), Vector2(5.0, -6.0), 0.5)
+			_trim_line(ci, Vector2(1.6, 4.4), Vector2(5.0, 6.0), 0.5)
+			_engine(ci, Rect2(10.4, -3.4, 1.4, 2.6))
+			_engine(ci, Rect2(10.4, 0.8, 1.4, 2.6))
 		&"overlord_kreuzer":
-			## Rahmen 44x28 — Boss: gestufter Hochaufbau, Sunburst-Heck, Doppellinien.
-			_deco_hull(ci, _full_outline([
-				Vector2(-22, 0), Vector2(-17, -4), Vector2(-10, -4), Vector2(-10, -7.5),
-				Vector2(-2, -7), Vector2(4, -4), Vector2(15, -4), Vector2(19, -8),
-				Vector2(21.5, -8), Vector2(22, 0),
-			], false), 0.5)
-			for y in [-1.4, 1.0]:
-				ci.draw_rect(Rect2(-16.0, y, 34.0, 0.7), Color(BRASS.r, BRASS.g, BRASS.b, 0.75))
-			for x in [-13.0, -3.0, 7.0]:
-				ci.draw_rect(Rect2(x - 1.5, -9.0, 3.0, 2.2), BRASS)
-			## Sunburst-Medallion: Rautenkern + 8 Strahlen.
-			_medallion(ci, Vector2(-6, 0), 2.6)
+			## Rahmen 44x28 — Boss: langer Bug mit Sunburst, 3 schwere Türme,
+			## versetzter Brückenaufbau, gestufte Flügel, 3 Heck-Düsen.
+			_deco_hull(ci, [
+				Vector2(-22, 0), Vector2(-18.5, -3.2), Vector2(-13.0, -3.8),
+				Vector2(-13.0, -7.2), Vector2(-5.0, -6.8), Vector2(1.0, -4.6),
+				Vector2(13.5, -4.6), Vector2(17.5, -8.0), Vector2(20.4, -8.0),
+				Vector2(21.6, -3.0), Vector2(22, 0),
+			], false, 0.5, 0.3)
+			## Sunburst am Bug: Rautenkern + 8 Strahlen.
+			_medallion(ci, Vector2(-17.0, 0), 2.2)
 			for i in 8:
 				var dir := Vector2.from_angle(TAU * float(i) / 8.0)
-				ci.draw_line(Vector2(-6, 0) + dir * 3.2, Vector2(-6, 0) + dir * 5.6, Color(BRASS.r, BRASS.g, BRASS.b, 0.8), 0.8)
+				ci.draw_line(Vector2(-17.0, 0) + dir * 2.8, Vector2(-17.0, 0) + dir * 4.8, Color(BRASS.r, BRASS.g, BRASS.b, 0.7), 0.7)
+			## 3 schwere Türme (Rohre nach vorn/links).
+			_turret(ci, Rect2(-15.0, -1.8, 3.0, 3.6), Rect2(-18.2, -0.4, 3.2, 0.8))
+			_turret(ci, Rect2(-9.6, -1.8, 3.0, 3.6), Rect2(-12.8, -0.4, 3.2, 0.8))
+			_turret(ci, Rect2(-4.2, -1.8, 3.0, 3.6), Rect2(-7.4, -0.4, 3.2, 0.8))
+			## Brückenaufbau (versetzt nach achtern) + Turm-Medallion.
+			ci.draw_rect(Rect2(7.8, -2.8, 6.0, 5.6), SLATE.lightened(0.12))
+			ci.draw_rect(Rect2(7.8, -2.8, 6.0, 5.6), Color(BRASS_DIM.r, BRASS_DIM.g, BRASS_DIM.b, 0.8), false, 1.0)
+			_medallion(ci, Vector2(10.8, 0), 1.8)
+			## Flügel-Zierleisten entlang der Stufenkanten.
+			_trim_line(ci, Vector2(-13.0, -7.2), Vector2(-5.0, -6.8), 0.6)
+			_trim_line(ci, Vector2(-13.0, 7.2), Vector2(-5.0, 6.8), 0.6)
+			_trim_line(ci, Vector2(13.5, -4.6), Vector2(17.5, -8.0), 0.5)
+			_trim_line(ci, Vector2(13.5, 4.6), Vector2(17.5, 8.0), 0.5)
+			## Triebwerke: 3 Düsen am Heck.
+			_engine(ci, Rect2(18.8, -4.6, 1.8, 3.2))
+			_engine(ci, Rect2(18.8, -0.9, 1.8, 1.8))
+			_engine(ci, Rect2(18.8, 1.4, 1.8, 3.2))
 		_:
 			draw_enemy(ci, &"schrott_drohne")
 

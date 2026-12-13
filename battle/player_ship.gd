@@ -59,9 +59,14 @@ func contains_point(p: Vector2) -> bool:
 
 
 ## Art-Déco-Silhouette (gestufte Flügel, Messing-Zierleisten, Bug-Medallion),
-## gezeichnet in den lokalen Textur-Koordinaten (36x22, Bug oben).
+## gezeichnet in den lokalen Textur-Koordinaten (36x22, Bug oben) — plus die
+## 4 Waffen-Aufnahmen (rein visuell): besetzte Slots leuchten ION-grün.
 func _draw() -> void:
 	ArtDeco.draw_player_cruiser(self)
+	var occupied := []
+	for i in MAX_SLOTS:
+		occupied.append(i < _slots.size() and _slots[i] != null)
+	ArtDeco.draw_player_weapon_sockets(self, occupied)
 
 
 func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
@@ -112,6 +117,9 @@ func _process(delta: float) -> void:
 
 
 func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
+	## Rein visuell: Waffen-Aufnahmen in _draw() nach dem Kauf aktualisieren
+	## (queue_redraw wirkt erst nach dem synchronen Ende dieser Methode).
+	queue_redraw()
 	## Kauf-Regel (Spec §2.3; Messreihe-2-Beschluss: höhere Tierstufen direkt
 	## kaufbar): Unbesessene Waffe -> ablegen. Bereits besessen -> die höchste
 	## Kopie wird DIREKT auf die gekaufte (nächsthöhere) Tierstufe aufgewertet

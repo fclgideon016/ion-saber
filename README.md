@@ -38,8 +38,12 @@ Tierstufe, Reparatur).
   mit Live-Werten direkt im Kampffeld
 - Tempo-Stufen 1× / 2× / 4×, Screenshake (bei 2×/4× gedämpft), geometrische VFX
 - **Geometrischer Art-Déco-Stil (Stil-Umbau):** scharfe Vektor-/Polygon-Formen
-  statt Pixel-Art — Schiffe/Gegner als gestufte Deco-Silhouetten mit Messing-
-  Zierleisten (per `_draw()` in `ui/artdeco.gd`), sternförmige Muzzle-Flashes,
+  statt Pixel-Art — Schiffe/Gegner als gestufte Deco-Silhouetten mit klarer
+  Anatomie (Bug/Rumpf/Flügel/Heck), Flächenschichtung (Schattenkante, Basis,
+  Deck, Kern), harten Licht-/Schattenkanten, Messing-Zierleisten, Türmen mit
+  Rohren, Triebwerksdüsen und Sunburst-Motiven (per `_draw()` in `ui/artdeco.gd`);
+  der Spielerkreuzer zeigt seine 4 Waffen-Aufnahmen (besetzt = ION-leuchtend),
+  sternförmige Muzzle-Flashes,
   sechseckige Schild-Ringe, dreieckige Trümmer, dunkle Sternkarte mit Radar-
   Zirkeln und Messing-Doppelrahmen als Kampffeld-Hintergrund; **UI-Rahmenwerk:**
   gestufte Deco-Doppelrahmen (Ziggurat-Ecken, Eck-Rauten, helleres Rahmenband)
