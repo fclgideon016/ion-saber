@@ -49,7 +49,9 @@ static func card_style(border: Color = Color(BRASS.r, BRASS.g, BRASS.b, 0.7)) ->
 
 ## Messing-Doppellinie: fügt einem Panel eine dekorative Innenlinie hinzu
 ## (gestufter Rahmen-Effekt ohne Shader). Das Panel braucht Platz >= 8 px Rand.
-static func add_double_frame(panel: Panel, inset: float = 3.0) -> void:
+## Typ Control (statt Panel): PanelContainer-Karten (z. B. Werft-Angebote)
+## nutzen denselben Rahmen.
+static func add_double_frame(panel: Control, inset: float = 3.0) -> void:
 	var inner := Panel.new()
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
