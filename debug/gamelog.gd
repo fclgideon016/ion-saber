@@ -148,6 +148,18 @@ func _on_battle_started(node_index: int) -> void:
 		"shipyard": null,
 		"after": null,
 	}
+	## Boss-Verifikation (MR6-Fund): BOSS_HP_MULT war im MR6-Lauf trotz
+	## korrektem Code nicht wirksam (Run 80: Sieg in 5,07 s). Der Log schreibt
+	## jetzt die zur Laufzeit TATSACHELICH gesetzte Boss-Hoehe mit, damit die
+	## naechste Messreihe den Multiplikator direkt belegt.
+	if main != null and main.get("battlefield") != null:
+		var bf: Node = main.get("battlefield")
+		var boss: Node = bf.get("boss")
+		if boss != null and is_instance_valid(boss):
+			_current_node_rec["boss"] = {
+				"max_hull": snappedf(float(boss.get("max_hull")), 0.1),
+				"max_shield": snappedf(float(boss.get("max_shield")), 0.1),
+			}
 	if not _rec.is_empty():
 		_rec["nodes"].append(_current_node_rec)
 	_battle_kills_start = RunState.kills
