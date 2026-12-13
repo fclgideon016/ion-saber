@@ -110,6 +110,15 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
   (`texture.get_size()`) exakt unverändert. Kampffeld: dunkle geometrische Sternkarte,
   Radar-Zirkel, Messing-Doppelrahmen.
 - Code-erzeugtes UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
+- **UI-Rahmenwerk (MR5):** Panels, Karten, Buttons und Tooltips tragen echte
+  gestufte Deco-Rahmen — Treppenstufen-Ecken (Ziggurat, 2 Stufen), Doppellinien
+  mit klarem Abstand (außen dunkles Messing, innen feines Gold), Rauten-
+  Medallions auf den Ecken, helleres Rahmenband über dunklem Innenfeld,
+  Ornament-Trenner (Medallion + Strahlen + Dreiecks-Abschlüsse) unter Titeln
+  und zwischen Blöcken; Buttons mit zustandsabhängiger Stufenkontur
+  (normal/hover/pressed/disabled). Alles zentral in `ui/artdeco.gd`, gezeichnet
+  per `draw`-Signal auf dem Panel (immer unter dem Content, resize-sicher,
+  verlustfrei skalierend).
   Offen (Phase 3): Sternenkarte/Run-Navigation mit Knoten-Medaillons, Ionenschmiede.
 - **Sound:** schwerer, rauher Industrial-Art-Deco-Sound; Rate-Limiting auf häufige
   Trigger; akustische Priorisierung (Schildbruch, Kill, Boss-Salve, Schmiede, Sieg);

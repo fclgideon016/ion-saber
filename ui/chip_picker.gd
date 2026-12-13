@@ -49,6 +49,7 @@ func _build() -> void:
 	_title.add_theme_color_override("font_color", BRASS)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_title)
+	box.add_child(ArtDeco.deco_divider(200.0))  ## Ornament-Trenner unter dem Titel
 
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override("separation", 14)
@@ -139,6 +140,7 @@ func _make_card(title_text: String, desc: String, meta: Dictionary) -> void:
 	var hover := style.duplicate()
 	hover.border_color = ION
 	button.add_theme_stylebox_override("hover", hover)
+	ArtDeco.add_double_frame(button, 4.0)  ## Deco-Rahmen wie Werft-Karten
 	button.pressed.connect(_on_card.bind(meta))
 	button.set_meta("offer", meta)
 	_cards.append(button)

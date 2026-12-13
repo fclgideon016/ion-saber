@@ -61,6 +61,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", BRASS)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	box.add_child(ArtDeco.deco_divider(220.0))  ## Ornament-Trenner unter dem Titel
 
 	var hint := Label.new()
 	hint.text = "Der Kampf läuft im Echtzeit-Loop weiter (keine taktische Pause)."

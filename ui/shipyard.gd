@@ -97,6 +97,8 @@ func _ready() -> void:
 	_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_cards_row)
 
+	box.add_child(ArtDeco.deco_divider(360.0))  ## Ornament-Trenner unter dem Angebot
+
 	_repair_button = Button.new()
 	_repair_button.custom_minimum_size = Vector2(360, 44)
 	ArtDeco.style_button(_repair_button, 15)

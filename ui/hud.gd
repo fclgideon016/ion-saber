@@ -160,6 +160,8 @@ func _build_main_panel() -> void:
 	title.add_theme_color_override("font_color", BRASS)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	## Art-Déco-Ornament-Trenner (Rauten-Medallion + Strahlen).
+	box.add_child(ArtDeco.deco_divider(112.0))
 
 	_node_label = _label(box, 15)
 	_node_label.mouse_filter = Control.MOUSE_FILTER_STOP  # Tooltip-Fläche (M4d)
@@ -258,6 +260,8 @@ func _build_stats_panel() -> void:
 	title.add_theme_color_override("font_color", BRASS)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	## Art-Déco-Ornament-Trenner (schmale 152-px-Spalte).
+	box.add_child(ArtDeco.deco_divider(100.0))
 	for stat in STAT_ORDER:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)

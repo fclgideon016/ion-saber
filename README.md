@@ -41,7 +41,10 @@ Tierstufe, Reparatur).
   statt Pixel-Art — Schiffe/Gegner als gestufte Deco-Silhouetten mit Messing-
   Zierleisten (per `_draw()` in `ui/artdeco.gd`), sternförmige Muzzle-Flashes,
   sechseckige Schild-Ringe, dreieckige Trümmer, dunkle Sternkarte mit Radar-
-  Zirkeln und Messing-Doppelrahmen als Kampffeld-Hintergrund; zentrale Palette
+  Zirkeln und Messing-Doppelrahmen als Kampffeld-Hintergrund; **UI-Rahmenwerk:**
+  gestufte Deco-Doppelrahmen (Ziggurat-Ecken, Eck-Rauten, helleres Rahmenband)
+  auf allen Panels/Karten/Buttons/Tooltips + Ornament-Trenner (Medallion,
+  Strahlen, Dreiecks-Abschlüsse) — alles zentral in `ui/artdeco.gd`; zentrale Palette
   + Rahmen-/Button-Styles im Style-Helper `ui/artdeco.gd`
 
 - **Phase 2 — Chips & Sockel:** 8 Chips (Splitter/Kryo/Brecher/Saug/Krit/Turbo/

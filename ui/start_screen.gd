@@ -52,6 +52,7 @@ func _build_menu_view() -> Control:
 	subtitle.add_theme_color_override("font_color", PARCHMENT)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(subtitle)
+	box.add_child(ArtDeco.deco_divider(260.0))  ## Ornament-Trenner unter dem Titel
 
 	box.add_child(_spacer(10))
 	_button(box, "Run starten", func(): _show_weapons())

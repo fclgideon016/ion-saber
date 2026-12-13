@@ -29,6 +29,7 @@ func _ready() -> void:
 	style.set_border_width_all(1)
 	style.set_content_margin_all(10)
 	_panel.add_theme_stylebox_override("panel", style)
+	ArtDeco.add_double_frame(_panel, 3.0)  ## Deco-Rahmen auch im Tooltip
 	_panel.visible = false
 	_panel.z_index = 100
 	add_child(_panel)
