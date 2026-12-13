@@ -28,7 +28,9 @@ const ENEMY_DAMAGE_START := 0.30
 ## aufbauen; MR5-Anpassung: Endwert 0,72 → 0,85, manuelles Spiel war
 ## „deutlich zu einfach“). TODO(balancing): nach MR5 prüfen.
 const ENEMY_DAMAGE_END := 0.48
-const ENEMY_DAMAGE_LATE_END := 0.85
+## MR5-Beschluss (Nutzer, Teilstichprobe 18 Runs): Spät-Schaden 0,85 → 0,80
+## (HP-Multiplikator 1,8 bleibt) — Todes-Spitze Knoten 13 (8/18) mildern.
+const ENEMY_DAMAGE_LATE_END := 0.80
 const RAMP_LATE_FROM := 10
 ## Gegner-HP-Skalierung ab der zweiten Zonen-Hälfte (×1,0 bei Knoten 10 →
 ## ×1,8 bei Knoten 16) — Spät-Gegner werden spürbar zäher (MR5: 1,5 → 1,8,
@@ -37,7 +39,9 @@ const ENEMY_HP_LATE_MULT := 1.8
 ## Früh-Tempo (Nutzerwunsch, MR5): Die ersten Kämpfe sollen 5-7 s dauern —
 ## Bot-Ø war 12 s (zu träge). Gegner-HP an Knoten 1 ×0,5, linear zurück auf
 ## ×1,0 bei Knoten 6. TODO(balancing): nach MR5 prüfen.
-const ENEMY_HP_EARLY_MULT := 0.5
+## MR5-Beschluss (Nutzer): Früh-HP 0,5 → 0,35 — Knoten 1-3 Ø 8,6 s statt
+## Ziel 5-7 s, Anlauf bis Knoten 6 bleibt.
+const ENEMY_HP_EARLY_MULT := 0.35
 const RAMP_EARLY_TO := 6
 ## Boss-Attrition (Nutzerwunsch, MR5): Der Overlord-Kampf soll 17-20 s dauern
 ## (Bot-Ø war 4,7 s — Boss starb viel zu schnell). Multiplikator OBEN auf die

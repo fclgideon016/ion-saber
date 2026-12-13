@@ -286,6 +286,17 @@ Hitze & Venten · Anomalie-Knoten · Scars · Zonen-Regeln · Meta-Progression �
   Prognose Knoten 1–3: Ø ≈ 6–7 s (MR4: 12,0 s × ~0,55 HP-Faktor).
   Alle Knobs mit TODO(balancing) MR5. Bot-Sieg-Raten sinken dadurch
   weiter — der Relativ-Vergleich der 8 Strategien bleibt gültig.
+- MR5-Beschlüsse (Nutzer, nach Teilstichprobe: 18 Runs — 0 Siege, Todes-
+  Spitzen Knoten 13 (8×), 11 (3×), Boss nie erreicht; Knoten 1–3 Ø 8,6 s
+  statt 5–7 s; Reparatur-Einmaligkeit funktionsfähig, Reroll: 0 Bot-Nutzung):
+  **(1) Spät-Schaden 0,85 → 0,80** (HP-Multiplikator 1,8 BLEIBT),
+  **(2) Früh-HP 0,5 → 0,35** (Anlauf bis Knoten 6 bleibt), **(3) Boss ×4
+  bleibt, Validierung aufgeschoben** (Boss-Dauer ist mit Bot-Läufen
+  unvalidierbar, solange kein Run Knoten 16 besiegt — gemessene 6,3–6,9 s
+  sind Spielertode, nicht Boss-HP-Dauern), **(4) Reparatur-Heilwert
+  90 → 120 HP** zum satztreuen Preis 60 Credits (0,5 CR/HP) — Station 3
+  (Ø 110 HP fehlend) wird damit voll gedeckt; Struktur 3/8/14 bleibt
+  unverändert. TODO(balancing) MR6.
 
 ### Phase 2 — Chips & Sockel (P2a–P2b3, Commits `3546874`, `5bb798c`, `a2f105e`, `000618d`)
 

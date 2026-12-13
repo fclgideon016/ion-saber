@@ -20,10 +20,12 @@ const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
 ## alle Siege), bei 90 HP/Station nur 6 — Ø Reparatur-Bedarf: 85 HP an
 ## Station 2, 122 HP an Station 3. 90 HP zum bisherigen Satz (0,5 Credits/HP
 ## = 45 Credits) deckt Station 2 vollständig und Station 3 zu ~74 %.
-## fehlen weniger als 90 HP, wird die Hülle einfach voll geheilt.
-## TODO(balancing): Betrag/Preis nach MR5 prüfen.
-const REPAIR_AMOUNT := 90.0
-const REPAIR_COST := 45
+## fehlen weniger als 120 HP, wird die Hülle einfach voll geheilt.
+## MR5-Beschluss (Nutzer, Teilstichprobe 18 Runs): Heilwert 90 → 120 HP,
+## Preis satztreu 0,5 Credits/HP → 60 Credits — Station 3 (Ø 110 HP fehlend)
+## wird damit voll gedeckt. TODO(balancing): nach MR6 prüfen.
+const REPAIR_AMOUNT := 120.0
+const REPAIR_COST := 60
 ## Reroll (Nutzerbeschluss MR5): 2x pro Besuch, fixe Staffel 12/25 Credits
 ## (kein Inflations-Aufschlag — wie die Reparatur ein Fixpreis-Angebot).
 ## Das neue Angebot enthält Karten, die in DIESEM Besuch schon gekauft wurden,
