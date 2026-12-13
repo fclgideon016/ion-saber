@@ -243,14 +243,17 @@ func spawn_player_shot(rt, muzzle: Vector2, target: EnemyShip, damage: float, op
 	proj.target = target
 	proj.weapon_runtime = rt
 	proj.battlefield = self
-	var aim: Vector2 = target.global_position + Vector2(0.0, -6.0)
+	## Fix: Ziel ist das Schiffszentrum — der alte Pixel-Ära-Offset (0, -6)
+	## lag neben den jetzt zentrierten Vektor-Silhouetten.
+	var aim: Vector2 = target.global_position
 	var dir := (aim - muzzle).normalized()
 	proj.setup(dir, 520.0, muzzle, muzzle.distance_to(aim))
 	projectiles_node.add_child(proj)
 
 
 func fire_beam(_rt, from: Vector2, target: EnemyShip, damage: float, opts: Dictionary) -> void:
-	vfx.beam(from, target.global_position + Vector2(0.0, -6.0), ArtDeco.ION)
+	## Fix: Strahl endet am Schiffszentrum (kein Pixel-Ära-Offset mehr).
+	vfx.beam(from, target.global_position, ArtDeco.ION)
 	hit_enemy(target, damage, opts)
 
 
@@ -260,7 +263,9 @@ func spawn_enemy_shot(enemy: EnemyShip, damage: float, lateral: float) -> void:
 	proj.damage = damage
 	proj.source = enemy
 	proj.battlefield = self
-	var start: Vector2 = enemy.global_position + Vector2(-9.0, 4.0) * enemy.grid_scale
+	## Fix: Mündung an der echten Bugspitze (EnemyShip.muzzle_pos) statt dem
+	## festen Pixel-Offset (-9, 4), der bei großen Schiffen im Rumpf lag.
+	var start: Vector2 = enemy.muzzle_pos()
 	var aim: Vector2 = player.global_position + Vector2(0.0, lateral)
 	var dir := (aim - start).normalized()
 	proj.setup(dir, 300.0, start, start.distance_to(aim))

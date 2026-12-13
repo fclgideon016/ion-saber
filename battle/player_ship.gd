@@ -349,11 +349,31 @@ func _process_death(delta: float) -> void:
 		defeated.emit()
 
 
+## Mündung je Waffen-Slot in lokalen Textur-Koordinaten (36x22, Bug oben) —
+## passend zu den sichtbaren Waffen-Aufnahmen (ArtDeco.draw_player_weapon_
+## sockets): Slot 0/1 Flügel steuerbord/backbord, 2/3 Heck. Fix: previously
+## feuerten alle Slots aus einer Punkt-Mündung am Bug (Pixel-Ära-Offset).
+func _slot_muzzle_local(slot_i: int) -> Vector2:
+	match slot_i:
+		0:
+			return Vector2(11.1, 3.4)
+		1:
+			return Vector2(-11.1, 3.4)
+		2:
+			return Vector2(4.0, 8.2)
+		_:
+			return Vector2(-4.0, 8.2)
+
+
 func _try_fire(rt: WeaponRuntime) -> bool:
 	var target := battlefield.front_target()
 	if target == null:
 		return false
-	var muzzle := global_position + Vector2(-2.0, -9.0) * PLAYER_SCALE
+	## Mündung = Position der sichtbaren Waffen-Aufnahme dieses Slots.
+	var slot_i := _slots.find(rt)
+	if slot_i < 0:
+		slot_i = 0
+	var muzzle := global_position + _slot_muzzle_local(slot_i) * PLAYER_SCALE
 	var dmg := rt.data.damage(rt.tier) * (RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
 	var opts: Dictionary = {}
 	rt.shot_counter += 1

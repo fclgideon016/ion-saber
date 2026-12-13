@@ -62,8 +62,11 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 		add_child(_bars)
 	if data.shield > 0.0:
 		_shield_rim = ShieldRim.new()
-		_shield_rim.position = Vector2(8.0, 7.0) * scale_factor
-		_shield_rim.radius = 14.0 * scale_factor
+		## Schild-Ring zentriert aufs Schiff (Fix: der alte Pixel-Offset (8,7)
+		## und der feste Radius 14 passten nicht mehr zu den zentrierten
+		## Vektor-Silhouetten — Ring saß deutlich versetzt und zu klein).
+		_shield_rim.position = Vector2.ZERO
+		_shield_rim.radius = texture.get_size().length() * 0.5 * scale_factor + 2.0
 		add_child(_shield_rim)
 	if _bars != null:
 		_bars.bind(self)
@@ -101,11 +104,18 @@ func apply_chip_slow(pct: float, duration: float) -> void:
 	chip_slow_left = maxf(chip_slow_left, duration)
 
 
+## Mündung an der Bugspitze (Bug zeigt nach LINKS zum Spieler): linke Kante
+## des Textur-Rahmens, zentriert. Fix: der alte feste Offset (-9, 4) startete
+## bei großen Schiffen (Overlord) tief im Rumpf und lag bei kleinen daneben.
+func muzzle_pos() -> Vector2:
+	return global_position + Vector2(-texture.get_size().x * 0.5, 0.0) * grid_scale
+
+
 func _fire() -> void:
 	## Zonen-Rampe (M4b): Basisprofile gelten am Zonenende, früh wird es sanft
 	## angefahren; Notfall-Multiplikator kommt oben drauf.
 	var dmg := data.damage * battlefield.enemy_damage_scale() * battlefield.emergency_mult
-	battlefield.vfx.muzzle(global_position + Vector2(-9.0, 4.0) * grid_scale, false)
+	battlefield.vfx.muzzle(muzzle_pos(), false)
 	match data.pattern:
 		&"single":
 			battlefield.spawn_enemy_shot(self, dmg, 0.0)
