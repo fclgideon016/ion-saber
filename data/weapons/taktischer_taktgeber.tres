@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"taktischer_taktgeber"
+display_name = "Taktischer Taktgeber"
+base_damage = 8.0
+shots_per_second = 1.25
+price = 30
+mechanic_id = &"impulse_cascade"
+mechanic_params = {"every_n": 3, "cooldown_cut_pct": 25.0}
+mechanic_text = "Impuls-Kaskade: Jeder 3. Schuss verkürzt die laufende Abklingzeit der Waffe im nächsten Slot um 25 % (bei Solo-Waffe die eigene nächste Abklingzeit um 25 %)."
+pattern = &"single"
+projectiles = 1

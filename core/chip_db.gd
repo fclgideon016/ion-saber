@@ -1,11 +1,15 @@
 class_name ChipsDB
 extends RefCounted
-## Chip-Datenbank (Spec §2.4, Phase 2): die 8 Start-Chips als Datenbasis.
-## static var + _build() — neuer Inhalt ohne Gameplay-Code; Effekt-Hooks
-## (Mechanik) folgen in P2b. Alle Werte TODO(balancing): erste Schätzwerte,
-## verhandelt über die Messreihen.
+## Chip-Datenbank (Spec §2.4, Phase 2): lädt die 8 Start-Chips aus
+## res://data/chips (Editor-Umbau MR7: Daten → .tres).
+##
+## WICHTIG — zwei Kanäle (TODO(mr7): einen Kanon schaffen):
+## 1. Die .tres tragen Anzeige-Texte und die Werte (value_a/value_b).
+## 2. Die MECHANIK liest der Kampfcode aus den Konstanten hier unten
+##    (player_ship.gd/battlefield.gd greifen direkt auf ChipsDB.* zu).
+## Beim Ändern eines Werts: .tres UND Konstante mitschalten!
 
-static var _chips: Array[ChipData] = []
+const CHIPS_DIR := "res://data/chips"
 
 ## TODO(balancing): Chip-Werte — Startwerte aus der Item-Staffelung abgeleitet.
 const SLOW_PCT := 12.0          ## Kryo: Gegner-Angriffstempo −X % je Chip
@@ -23,10 +27,12 @@ const CASCADE_CUT_PCT := 20.0   ## Kaskade: kürzt Fremd-Abklingzeit um X %
 const RESONANCE_PER_HIT := 5.0  ## Resonanz: +X % Schaden je Treffer (bis Kampfende)
 const RESONANCE_MAX := 10       ## Resonanz: max. Stapel je Kampf
 
+static var _chips: Array[ChipData] = []
+
 
 static func get_all() -> Array[ChipData]:
 	if _chips.is_empty():
-		_build()
+		_load()
 	return _chips
 
 
@@ -38,60 +44,11 @@ static func get_by_id(id: StringName) -> ChipData:
 	return null
 
 
-static func _build() -> void:
-	_chips = [
-		_make(
-			&"splitter_chip", "Splitter-Chip",
-			"Treffer dieser Waffe verursachen zusätzlich %.0f %% ihres Schadens als Splash an angrenzenden Gegnern." % SPLASH_PCT,
-			&"splash", SPLASH_PCT, 0.0
-		),
-		_make(
-			&"kryo_chip", "Kryo-Chip",
-			"Treffer dieser Waffe verlangsamen das Angriffstempo des Ziels um %.0f %% für %.0f s (Cap: ein Slow pro Ziel)." % [SLOW_PCT, SLOW_DURATION],
-			&"slow", SLOW_PCT, SLOW_DURATION
-		),
-		_make(
-			&"brecher_chip", "Brecher-Chip",
-			"Diese Waffe ignoriert %.0f %% des Gegner-Schilds." % PIERCE_PCT,
-			&"shield_pierce", PIERCE_PCT, 0.0
-		),
-		_make(
-			&"saug_chip", "Saug-Chip",
-			"%.0f %% des Schadens dieser Waffe heilen die Hülle (max. %.0f HP pro Kampf)." % [LIFESTEAL_PCT, LIFESTEAL_CAP],
-			&"lifesteal", LIFESTEAL_PCT, LIFESTEAL_CAP
-		),
-		_make(
-			&"krit_chip", "Krit-Chip",
-			"+%.0f Krit-Chance und +%.0f Krit-Schaden für diese Waffe." % [CRIT_BONUS, CRIT_DMG_BONUS],
-			&"crit", CRIT_BONUS, CRIT_DMG_BONUS
-		),
-		_make(
-			&"turbo_chip", "Turbo-Chip",
-			"+%.0f %% Angriffstempo für diese Waffe, aber −%.0f %% Schaden." % [TEMPO_BONUS, TEMPO_DMG_PENALTY],
-			&"tempo", TEMPO_BONUS, TEMPO_DMG_PENALTY
-		),
-		_make(
-			&"kaskaden_chip", "Kaskaden-Chip",
-			"Jeder %d. Schuss dieser Waffe verkürzt die laufende Abklingzeit ALLER anderen Waffen um %.0f %%." % [CASCADE_EVERY_N, CASCADE_CUT_PCT],
-			&"cascade", float(CASCADE_EVERY_N), CASCADE_CUT_PCT
-		),
-		_make(
-			&"resonanz_chip", "Resonanz-Chip",
-			"Jeder Treffer erhöht den Schaden dieser Waffe bis Kampfende um +%.0f %% (max. %d Stapel, Reset bei Kampfstart)." % [RESONANCE_PER_HIT, RESONANCE_MAX],
-			&"resonance", RESONANCE_PER_HIT, RESONANCE_MAX
-		),
-	]
-
-
-static func _make(
-	id: StringName, display_name: String, description: String,
-	effect_id: StringName, value_a: float, value_b: float
-) -> ChipData:
-	var chip := ChipData.new()
-	chip.id = id
-	chip.display_name = display_name
-	chip.description = description
-	chip.effect_id = effect_id
-	chip.value_a = value_a
-	chip.value_b = value_b
-	return chip
+static func _load() -> void:
+	_chips.clear()
+	for res in DataLoader.load_dir(CHIPS_DIR):
+		var chip := res as ChipData
+		if chip != null:
+			_chips.append(chip)
+		else:
+			push_error("ChipsDB: %s ist kein ChipData" % res.resource_path)

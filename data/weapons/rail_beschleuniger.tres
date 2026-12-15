@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"rail_beschleuniger"
+display_name = "Schwerer Rail-Beschleuniger"
+base_damage = 36.0
+shots_per_second = 0.4
+price = 45
+mechanic_id = &"armor_piercing"
+mechanic_params = {"shield_bonus_pct": 40.0, "cooldown_cut_pct": 50.0}
+mechanic_text = "Panzerbrecher-Impuls: +40 % Schaden gegen gegnerische Schilde; durchbricht ein Schuss ein Schild oder zerstört einen Gegner, wird die laufende Abklingzeit sofort um 50 % verkürzt."
+pattern = &"single"
+projectiles = 1

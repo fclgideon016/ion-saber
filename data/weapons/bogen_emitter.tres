@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"bogen_emitter"
+display_name = "Bogen-Emitter"
+base_damage = 10.0
+shots_per_second = 0.85
+price = 35
+mechanic_id = &"chain_jump"
+mechanic_params = {"max_jumps": 2, "jump_mult": 0.65, "overload_bonus": 15.0}
+mechanic_text = "Ketten-Übersprung: Springt auf bis zu 2 weitere Gegner über (je 65 % Schaden); jeder Übersprung überlädt das Ziel leicht (+15 % Schaden beim nächsten Treffer auf dieses Ziel)."
+pattern = &"chain"
+projectiles = 1

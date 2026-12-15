@@ -101,7 +101,9 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
   UI, Vollbild als Fenster-Standard
 - Autoloads: `Events` (Signal-Bus), `RunState` (zentraler Run-Zustand, atomarer
   `reset_run()`)
-- Datenbanken als `static var` + `_build()` (`core/`), strikt `setup()` vor `add_child()`
+- Daten in `data/` als `.tres`-Ressourcen (Editor-Umbau MR7: Gegner, Gruppen,
+  Waffen, Items, Chips, Artefakte im Inspektor editierbar); Datenbanken
+  (`core/*_db.gd`) sind Loader mit Cache, API unverändert; strikt `setup()` vor `add_child()`
 - Tag-Platzhalter-Konvention: `# TODO(tags): [...]` in allen Datenklassen (Spec §2.5)
 - Stat-System additiv: `(Basis + Flat) × (1 + Prozent ÷ 100)` (Spec §2.8)
 
@@ -109,7 +111,8 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 
 ```
 autoload/   Events, RunState
-core/       Stat-/Waffen-/Gegner-/Item-Datenbanken und Datenklassen
+core/       Datenklassen, Datenbank-Loader, Stat-System
+data/       .tres-Daten: enemies/ groups/ weapons/ items/ chips/ artifacts/
 battle/     Kampffeld, Schiffe, Projektile, VFX
 ui/         Art-Déco-Theme-Helper + Code-erzeugte Ansichten (Start, Steuerung,
             Menü, Werft, HUD, Tooltip)

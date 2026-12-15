@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"phasen_lanze"
+display_name = "Phasen-Lanze"
+base_damage = 9.0
+shots_per_second = 1.0
+price = 40
+mechanic_id = &"focus_escalation"
+mechanic_params = {"stack_bonus": 20.0, "max_stacks": 5, "keep_on_switch": 0.5}
+mechanic_text = "Fokus-Eskalation: Jeder ununterbrochene Treffer auf dasselbe Ziel steigert den Schaden um +20 % pro Stapel (max. +100 %); bei Zielwechsel bleibt die Hälfte der Stapel erhalten."
+pattern = &"beam"
+projectiles = 1

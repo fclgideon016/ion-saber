@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"siphon_pulsar"
+display_name = "Siphon-Pulsar"
+base_damage = 9.0
+shots_per_second = 0.95
+price = 35
+mechanic_id = &"siphon"
+mechanic_params = {"shield_per_hit": 2.0, "overflow_bonus_damage": 6.0}
+mechanic_text = "Energie-Absaugung: Stellt pro Treffer 2 eigenes Schild wieder her; bei bereits vollem Schild wird der Überschuss als +6 Bonus-Schaden auf denselben Treffer entladen."
+pattern = &"single"
+projectiles = 1

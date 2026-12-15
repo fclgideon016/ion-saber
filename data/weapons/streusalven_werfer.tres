@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"streusalven_werfer"
+display_name = "Streusalven-Werfer"
+base_damage = 4.0
+shots_per_second = 0.9
+price = 40
+mechanic_id = &"splitter_focus"
+mechanic_params = {"projectiles": 4, "detonation_min_hits": 3, "detonation_damage": 10.0}
+mechanic_text = "Splitter-Fokus: Feuert 4 Mikro-Projektile auf zufällige Ziele; treffen mindestens 3 Projektile dasselbe Ziel, löst dort eine Sekundär-Detonation (10 Flächenschaden an allen Gegnern) aus."
+pattern = &"random_targets"
+projectiles = 4

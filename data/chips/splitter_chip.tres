@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChipData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/chip_data.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+id = &"splitter_chip"
+display_name = "Splitter-Chip"
+description = "Treffer dieser Waffe verursachen zusätzlich 25 % ihres Schadens als Splash an angrenzenden Gegnern."
+effect_id = &"splash"
+value_a = 25.0
+value_b = 0.0

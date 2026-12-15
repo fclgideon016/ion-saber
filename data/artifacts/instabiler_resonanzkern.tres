@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArtifactData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/artifact_data.gd" id="1_ad"]
+[ext_resource type="Script" path="res://core/stat_modifier.gd" id="2_sm"]
+
+[sub_resource type="Resource" id="Resource_m1"]
+script = ExtResource("2_sm")
+stat = 0
+flat = 0.0
+percent = 100.0
+
+[resource]
+script = ExtResource("1_ad")
+id = &"instabiler_resonanzkern"
+display_name = "Instabiler Resonanzkern"
+description = "+100 % Schaden; jeder eigene Treffer hat 10 % Chance, 3 Hülle Selbstschaden zu verursachen (Build für kräftige Kanonen mit geringer Feuerrate)."
+modifiers = Array[ExtResource("2_sm")](["Resource_m1"])
+effects = {&"self_damage_chance": 10.0, &"self_damage": 3.0}

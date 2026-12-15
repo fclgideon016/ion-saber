@@ -365,3 +365,31 @@ Offen in Phase 3: Sternenkarte/Run-Navigation (Knoten-Medaillons), Ionenschmiede
 
 **Offen in Phase 1:** erste Bot-Messreihe (9 Runs) & gemeinsame Auswertung
 (Ökonomie, Softlocks, Balancing-Stellschrauben als TODO(balancing)).
+
+## §8b Editor-Freundlichkeits-Umbau (MR7, laufend)
+
+**Ziel:** Daten → `.tres`, Screens → `.tscn` — Layout/Daten direkt im Godot-Editor
+anpassbar, ohne GDScript. Grundsatz: **APIs und Spielverhalten unverändert**,
+gdparse 0 Fehler pro Commit, visuelle Abnahme per Screenshot.
+
+**Phase A — Daten → `.tres` (abgeschlossen):**
+- `data/enemies/` (5 Gegnerprofile), `data/groups/` (6 Gruppen mit
+  `EnemyGroupEntry`-Unterressourcen), `data/weapons/` (7), `data/items/` (10),
+  `data/chips/` (8), `data/artifacts/` (5) — 41 `.tres` gesamt
+- Neu: `EnemyGroupData`/`EnemyGroupEntry` (nur `@export`); `ChipData`/`ArtifactData`
+  von RefCounted auf `Resource` + `@export` umgestellt
+- DB-Skripte = Loader mit Cache (`DataLoader.load_dir`, export-sicher mit
+  `.remap`-Toleranz, alphabetisch sortiert); APIs identisch
+- Preise der Items sind final in den `.tres` (Preisfaktor 0,85 eingerechnet)
+- **Bekannte Zweikanaligkeit Chips:** Mechanik-Werte liest der Kampfcode aus den
+  `ChipsDB`-Konstanten (TEMPO_DMG_PENALTY u. a.), `.tres` spiegeln sie —
+  TODO(mr7): einen Kanon schaffen
+- **Invariante (unverändert, bewusst geschützt):** Texturmaße-Kette
+  `texture.get_size()` / `ArtDeco.enemy_frame_size()` / Hitbox-Skalen — IDs und
+  Werte der Daten sind identisch geblieben, Hitboxen exakt wie vor dem Umbau
+
+**Phase B — Screens → `.tscn` (geplant):** Reihenfolge start_screen → game_menu →
+chip_picker/artifact_picker → tooltip → controls_view → shipyard → hud →
+battle/main (battlefield bleibt Logik-Skript). Strikte Regel Spec §5 bleibt:
+`setup()` vor `add_child()`. Gezeichnete Ornamente/Silhouetten (`artdeco.gd`)
+bleiben Skript, hängen aber an editor-editierbaren Knoten.

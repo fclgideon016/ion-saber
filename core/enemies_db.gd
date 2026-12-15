@@ -71,35 +71,9 @@ static func get_group_for_node(node_index: int) -> Dictionary:
 	return get_group(LINEAR_ZONE.get(node_index, &"patrouille_a"))
 
 
-## Lädt alle .tres aus einem Ordner (Export-sicher: .remap-Suffix wird
-## abgeschnitten, Reihenfolge alphabetisch sortiert).
-static func _load_dir(dir_path: String) -> Array[Resource]:
-	var out: Array[Resource] = []
-	var dir := DirAccess.open(dir_path)
-	if dir == null:
-		push_error("EnemiesDB: Ordner nicht lesbar: %s" % dir_path)
-		return out
-	var names: Array[String] = []
-	dir.list_dir_begin()
-	var fname := dir.get_next()
-	while fname != "":
-		if not dir.current_is_dir() and (fname.ends_with(".tres") or fname.ends_with(".tres.remap")):
-			names.append(fname.trim_suffix(".remap"))
-		fname = dir.get_next()
-	dir.list_dir_end()
-	names.sort()
-	for n in names:
-		var res: Resource = load(dir_path + "/" + n)
-		if res != null:
-			out.append(res)
-		else:
-			push_error("EnemiesDB: Ressource nicht ladbar: %s/%s" % [dir_path, n])
-	return out
-
-
 static func _load_enemies() -> void:
 	_enemies.clear()
-	for res in _load_dir(ENEMIES_DIR):
+	for res in DataLoader.load_dir(ENEMIES_DIR):
 		var enemy := res as EnemyData
 		if enemy != null:
 			_enemies.append(enemy)
@@ -109,7 +83,7 @@ static func _load_enemies() -> void:
 
 static func _load_groups() -> void:
 	_groups.clear()
-	for res in _load_dir(GROUPS_DIR):
+	for res in DataLoader.load_dir(GROUPS_DIR):
 		var group := res as EnemyGroupData
 		if group == null:
 			push_error("EnemiesDB: %s ist kein EnemyGroupData" % res.resource_path)

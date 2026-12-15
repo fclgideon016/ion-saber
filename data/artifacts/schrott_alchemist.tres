@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArtifactData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://core/artifact_data.gd" id="1_ad"]
+[ext_resource type="Script" path="res://core/stat_modifier.gd" id="2_sm"]
+
+[resource]
+script = ExtResource("1_ad")
+id = &"schrott_alchemist"
+display_name = "Schrott-Alchemist"
+description = "+50 % Credits je Abschuss, aber −50 % Knotenbelohnung."
+modifiers = Array[ExtResource("2_sm")]([])
+effects = {&"kill_credits": 0.5, &"node_reward": -0.5}

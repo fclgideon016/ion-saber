@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChipData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/chip_data.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+id = &"krit_chip"
+display_name = "Krit-Chip"
+description = "+10 Krit-Chance und +25 Krit-Schaden für diese Waffe."
+effect_id = &"crit"
+value_a = 10.0
+value_b = 25.0
