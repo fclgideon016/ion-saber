@@ -3,8 +3,14 @@ extends CanvasLayer
 ## Chip-Picker (P2b1, Spec §2.4): 1 aus 3 Chips nach den Knoten 2/5/8/11/14 —
 ## gedrosselte Picks sind eine dokumentierte §8-Abweichung. Sind alle Waffen-
 ## Sockel voll, wird die dritte Karte zur Credits-Ausweichoption (fester Betrag,
-## TODO(balancing) in main.CHIP_CREDITS_FALLBACK). Komplett code-erzeugt
-## (Spec §1), setup()-los (nur statics) — show_picker() vor dem Anzeigen rufen.
+## TODO(balancing) in main.CHIP_CREDITS_FALLBACK). show_picker() vor dem
+## Anzeigen rufen.
+##
+## Editor-Umbau (MR7): Die statische Struktur lebt in
+## scenes/ui/chip_picker.tscn (Root/Dim/Center/Box, Titel, DecoDivider,
+## CardsBox, Hinweis) und ist im Godot-Editor anpassbar. Dieses Skript
+## verdrahtet nur noch: Titel-Text, datengetriebene Karten (bleiben Code,
+## da aus der DB erzeugt) und die Wahl-Logik.
 
 signal chip_selected(chip_id: StringName)
 signal credits_selected(amount: int)
@@ -12,56 +18,26 @@ signal credits_selected(amount: int)
 ## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
 const BRASS := ArtDeco.BRASS
 const ION := ArtDeco.ION
-const PANEL_BG := ArtDeco.PANEL_BG
 const CARD_BG := ArtDeco.CARD_BG
 
-var _title: Label
-var _cards_box: HBoxContainer
+const CHIP_PICKER_SCENE := preload("res://scenes/ui/chip_picker.tscn")
+
 var _cards: Array = []          ## Buttons mit Meta {"kind", "id"/"amount"}
 var _credits_amount := 0
 var _node_index := 0
 
+@onready var _title: Label = %Title
+@onready var _cards_box: HBoxContainer = %CardsBox
+
+
+## Statische Fabrik (Konvention Phase B): instanziert die .tscn-Szene.
+static func create() -> ChipPicker:
+	return CHIP_PICKER_SCENE.instantiate() as ChipPicker
+
 
 func _ready() -> void:
-	layer = 32
+	## Layer (32) und visible stehen in der Szene.
 	visible = false
-	_build()
-
-
-func _build() -> void:
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(root)
-	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.03, 0.82)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(center)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-
-	_title = Label.new()
-	_title.text = "CHIP-FUND"
-	_title.add_theme_font_size_override("font_size", 26)
-	_title.add_theme_color_override("font_color", BRASS)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_title)
-	box.add_child(ArtDeco.deco_divider(200.0))  ## Ornament-Trenner unter dem Titel
-
-	_cards_box = HBoxContainer.new()
-	_cards_box.add_theme_constant_override("separation", 14)
-	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(_cards_box)
-
-	var hint := Label.new()
-	hint.text = "Chip wählen — er wird per Klick auf eine Waffen-Kachel eingesetzt (Rechtsklick bricht ab)."
-	hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", ArtDeco.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
 
 
 ## Öffnet den Picker: 3 Chip-Angebote; credits_amount > 0 ersetzt die dritte

@@ -16,10 +16,6 @@ signal quit_requested
 signal menu_toggled(open: bool)  ## M4c-Feedback: Öffnen/Schließen pausiert zusätzlich.
 signal bot_toggled  ## M6: Simulations-Bot umschalten (F9 parallel möglich).
 
-## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
-const BRASS := ArtDeco.BRASS
-const ION := ArtDeco.ION
-
 const GAME_MENU_SCENE := preload("res://scenes/ui/game_menu.tscn")
 
 
@@ -28,8 +24,6 @@ static func create() -> GameMenu:
 	return GAME_MENU_SCENE.instantiate() as GameMenu
 
 
-@onready var _root: Control = %Root
-@onready var _panel: PanelContainer = %Panel
 @onready var _fullscreen_button: Button = %FullscreenButton
 
 
@@ -41,17 +35,9 @@ func setup() -> void:
 
 
 func _ready() -> void:
-	## Panel-Stil + Deco-Doppelrahmen (bleiben Code, Editor-Szene hält Struktur).
-	## Die Zierrahmen der Buttons zeichnet DecoButton (ui/deco_button.gd, @tool)
-	## direkt im Editor und zur Laufzeit — hier nur Verdrahtung.
-	var style := StyleBoxFlat.new()
-	style.bg_color = ArtDeco.CARD_BG
-	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.9)
-	style.set_border_width_all(2)
-	style.set_content_margin_all(22)
-	_panel.add_theme_stylebox_override("panel", style)
-	ArtDeco.add_double_frame(_panel, 5.0)  ## Messing-Doppellinie (Deco-Rahmen)
-
+	## Panel-Stil + Deco-Doppelrahmen zeichnet DecoPanel (ui/deco_panel.gd,
+	## @tool) direkt im Editor und zur Laufzeit; die Zierrahmen der Buttons
+	## zeichnet DecoButton — hier nur noch Verdrahtung.
 	%ControlsButton.pressed.connect(func(): controls_requested.emit())
 	_fullscreen_button.pressed.connect(_toggle_fullscreen)
 	%BotButton.pressed.connect(func(): bot_toggled.emit())  ## M6: Simulations-Bot

@@ -4,62 +4,38 @@ extends CanvasLayer
 ## (Nutzerbeschluss), verkettet NACH dem Chip-Picker derselben Knoten —
 ## dokumentierte §8-Abweichung (ursprünglich 5 + 9, kollidierte mit der Werft).
 ## Keine Credits-Ausweichoption: Artefakte sind einmalige Build-Entscheidungen.
-## Komplett code-erzeugt (Spec §1), setup()-los — show_picker() vorher rufen.
+## show_picker() vorher rufen.
+##
+## Editor-Umbau (MR7): Die statische Struktur lebt in
+## scenes/ui/artifact_picker.tscn (Root/Dim/Center/Box, Titel, DecoDivider,
+## CardsBox, Hinweis) und ist im Godot-Editor anpassbar. Dieses Skript
+## verdrahtet nur noch: Titel-Text, datengetriebene Karten (bleiben Code,
+## da aus der DB erzeugt) und die Wahl-Logik.
 
 signal artifact_selected(artifact_id: StringName)
 
 ## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
 const BRASS := ArtDeco.BRASS
 const ION := ArtDeco.ION
-const PANEL_BG := ArtDeco.PANEL_BG
 const CARD_BG := ArtDeco.CARD_BG
 
-var _title: Label
-var _cards_box: HBoxContainer
+const ARTIFACT_PICKER_SCENE := preload("res://scenes/ui/artifact_picker.tscn")
+
 var _cards: Array = []          ## Buttons mit Meta {"id"}
 var _node_index := 0
 
+@onready var _title: Label = %Title
+@onready var _cards_box: HBoxContainer = %CardsBox
+
+
+## Statische Fabrik (Konvention Phase B): instanziert die .tscn-Szene.
+static func create() -> ArtifactPicker:
+	return ARTIFACT_PICKER_SCENE.instantiate() as ArtifactPicker
+
 
 func _ready() -> void:
-	layer = 33
+	## Layer (33) und visible stehen in der Szene.
 	visible = false
-	_build()
-
-
-func _build() -> void:
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(root)
-	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.04, 0.03, 0.82)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(center)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-
-	_title = Label.new()
-	_title.text = "ARTEFAKT-FUND"
-	_title.add_theme_font_size_override("font_size", 26)
-	_title.add_theme_color_override("font_color", BRASS)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_title)
-	box.add_child(ArtDeco.deco_divider(200.0))  ## Ornament-Trenner unter dem Titel
-
-	_cards_box = HBoxContainer.new()
-	_cards_box.add_theme_constant_override("separation", 14)
-	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(_cards_box)
-
-	var hint := Label.new()
-	hint.text = "Artefakt wählen — es gilt für den gesamten Run (Trade-offs inklusive)."
-	hint.add_theme_font_size_override("font_size", 13)
-	hint.add_theme_color_override("font_color", ArtDeco.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
 
 
 ## Öffnet den Picker mit bis zu 3 noch nicht besessenen Artefakten.

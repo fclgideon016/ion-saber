@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/game_menu.gd" id="1_gm"]
 [ext_resource type="Script" path="res://ui/deco_divider.gd" id="2_dd"]
 [ext_resource type="Script" path="res://ui/deco_button.gd" id="3_db"]
+[ext_resource type="Script" path="res://ui/deco_panel.gd" id="4_dp"]
 
 [node name="GameMenu" type="CanvasLayer"]
 layer = 42
@@ -39,6 +40,10 @@ grow_vertical = 2
 [node name="Panel" type="PanelContainer" parent="Root/Center"]
 unique_name_in_owner = true
 layout_mode = 2
+script = ExtResource("4_dp")
+frame_inset = 5.0
+content_margin = 22.0
+border_width = 2
 
 [node name="Box" type="VBoxContainer" parent="Root/Center/Panel"]
 layout_mode = 2

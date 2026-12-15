@@ -260,7 +260,7 @@ func _on_shipyard_done() -> void:
 ## an dritte Stelle (fester Betrag, fixierter P2b1-Beschluss).
 func _show_chip_picker() -> void:
 	if chip_picker == null:
-		chip_picker = ChipPicker.new()
+		chip_picker = ChipPicker.create()  # Editor-Umbau MR7: Szene scenes/ui/chip_picker.tscn
 		chip_picker.chip_selected.connect(_on_chip_selected)
 		chip_picker.credits_selected.connect(_on_chip_credits)
 		add_child(chip_picker)
@@ -333,7 +333,7 @@ func _continue_after_chips() -> void:
 ## Artefakte sind einmalige Build-Entscheidungen.
 func _show_artifact_picker() -> void:
 	if artifact_picker == null:
-		artifact_picker = ArtifactPicker.new()
+		artifact_picker = ArtifactPicker.create()  # Editor-Umbau MR7: Szene scenes/ui/artifact_picker.tscn
 		artifact_picker.artifact_selected.connect(_on_artifact_selected)
 		add_child(artifact_picker)
 	var offers: Array = []
