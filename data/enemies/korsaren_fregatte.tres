@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/enemy_data.gd" id="1_ed"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"korsaren_fregatte"
+display_name = "Korsaren-Fregatte"
+hull = 48.0
+shield = 15.0
+damage = 9.0
+attack_interval = 1.6
+pattern = &"fan"
+projectiles = 3
+credits = 8
+is_boss = false

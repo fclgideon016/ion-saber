@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyGroupData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/enemy_group_data.gd" id="1_gd"]
+[ext_resource type="Script" path="res://core/enemy_group_entry.gd" id="2_ge"]
+
+[sub_resource type="Resource" id="Resource_g1"]
+script = ExtResource("2_ge")
+id = &"schild_korvette"
+count = 1
+
+[sub_resource type="Resource" id="Resource_g2"]
+script = ExtResource("2_ge")
+id = &"korsaren_fregatte"
+count = 1
+
+[sub_resource type="Resource" id="Resource_g3"]
+script = ExtResource("2_ge")
+id = &"schrott_drohne"
+count = 2
+
+[resource]
+script = ExtResource("1_gd")
+id = &"schild_konvoi"
+display_name = "Schild-Konvoi"
+composition = Array[ExtResource("2_ge")](["Resource_g1","Resource_g2","Resource_g3"])

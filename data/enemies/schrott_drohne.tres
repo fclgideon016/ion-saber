@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/enemy_data.gd" id="1_ed"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"schrott_drohne"
+display_name = "Schrott-Drohne"
+hull = 22.0
+shield = 0.0
+damage = 5.0
+attack_interval = 1.1
+pattern = &"single"
+projectiles = 1
+credits = 4
+is_boss = false

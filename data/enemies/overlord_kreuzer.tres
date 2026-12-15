@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/enemy_data.gd" id="1_ed"]
+
+[resource]
+script = ExtResource("1_ed")
+id = &"overlord_kreuzer"
+display_name = "Overlord-Kreuzer"
+hull = 180.0
+shield = 50.0
+damage = 11.2
+attack_interval = 2.2
+pattern = &"boss_salvo"
+projectiles = 12
+credits = 60
+is_boss = true

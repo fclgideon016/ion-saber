@@ -1,10 +1,15 @@
 class_name EnemiesDB
 extends RefCounted
-## Gegner-Datenbank (Spec §2.1): 5 Gegnertypen der Zone 1 und die 6 festen
-## Gegnergruppen der 16-Knoten-Testzone. static var + _build().
+## Gegner-Datenbank (Spec §2.1): lädt die 5 Gegnerprofile aus res://data/enemies
+## und die 6 festen Gegnergruppen aus res://data/groups (Editor-Umbau MR7:
+## Daten → .tres — Werte damit im Inspektor editierbar). API unverändert.
+##
+## Knoten-Zuordnung (LINEAR_ZONE) bleibt hier: sie ist Zonen-Struktur, keine
+## Gegner-Daten. Gegner-Profile: .tres pro Gegner; Gruppen: .tres pro Gruppe
+## mit EnemyGroupEntry-Unterressourcen.
 
-static var _enemies: Array[EnemyData] = []
-static var _groups: Array[Dictionary] = []
+const ENEMIES_DIR := "res://data/enemies"
+const GROUPS_DIR := "res://data/groups"
 
 ## Lineare Testzone Phase 1: Knoten (1-basiert) -> Gruppenname.
 ## Früh/Mitte/Spät-Phasen laut Spec-Tabelle; Wiederholungen verteilen die
@@ -31,9 +36,13 @@ const LINEAR_ZONE := {
 }
 
 
+static var _enemies: Array[EnemyData] = []
+static var _groups: Array[Dictionary] = []
+
+
 static func get_all() -> Array[EnemyData]:
 	if _enemies.is_empty():
-		_build()
+		_load_enemies()
 	return _enemies
 
 
@@ -45,9 +54,11 @@ static func get_by_id(id: StringName) -> EnemyData:
 	return null
 
 
-## composition: Array aus Dictionaries {"id": StringName, "count": int}.
+## composition: Array aus Dictionaries {"id": StringName, "count": int}
+## (altes Format — EnemyGroupData.tres wird beim Laden darauf abgebildet).
 static func get_group(group_id: StringName) -> Dictionary:
-	_build_groups()
+	if _groups.is_empty():
+		_load_groups()
 	for group in _groups:
 		if group["id"] == group_id:
 			return group
@@ -60,82 +71,54 @@ static func get_group_for_node(node_index: int) -> Dictionary:
 	return get_group(LINEAR_ZONE.get(node_index, &"patrouille_a"))
 
 
-static func _build_groups() -> void:
-	if not _groups.is_empty():
-		return
-	_groups = [
-		{
-			"id": &"patrouille_a",
-			"name": "Patrouille A",
-			"composition": [{"id": &"schrott_drohne", "count": 3}, {"id": &"korsaren_fregatte", "count": 1}],
-		},
-		{
-			"id": &"schwarm_spaeher",
-			"name": "Schwarm-Späher",
-			"composition": [{"id": &"schrott_drohne", "count": 5}],
-		},
-		{
-			"id": &"schild_konvoi",
-			"name": "Schild-Konvoi",
-			"composition": [
-				{"id": &"schild_korvette", "count": 1},
-				{"id": &"korsaren_fregatte", "count": 1},
-				{"id": &"schrott_drohne", "count": 2},
-			],
-		},
-		{
-			"id": &"schwerer_stosstrupp",
-			"name": "Schwerer Stoßtrupp",
-			"composition": [{"id": &"artillerie_kreuzer", "count": 1}, {"id": &"schrott_drohne", "count": 3}],
-		},
-		{
-			"id": &"vanguard_flottille",
-			"name": "Vanguard-Flottille",
-			"composition": [
-				{"id": &"artillerie_kreuzer", "count": 1},
-				{"id": &"korsaren_fregatte", "count": 2},
-				{"id": &"schrott_drohne", "count": 2},
-			],
-		},
-		{
-			"id": &"overlord_verband",
-			"name": "Overlord-Verband",
-			"composition": [
-				{"id": &"overlord_kreuzer", "count": 1},
-				{"id": &"schild_korvette", "count": 1},
-				{"id": &"schrott_drohne", "count": 2},
-			],
-		},
-	]
+## Lädt alle .tres aus einem Ordner (Export-sicher: .remap-Suffix wird
+## abgeschnitten, Reihenfolge alphabetisch sortiert).
+static func _load_dir(dir_path: String) -> Array[Resource]:
+	var out: Array[Resource] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		push_error("EnemiesDB: Ordner nicht lesbar: %s" % dir_path)
+		return out
+	var names: Array[String] = []
+	dir.list_dir_begin()
+	var fname := dir.get_next()
+	while fname != "":
+		if not dir.current_is_dir() and (fname.ends_with(".tres") or fname.ends_with(".tres.remap")):
+			names.append(fname.trim_suffix(".remap"))
+		fname = dir.get_next()
+	dir.list_dir_end()
+	names.sort()
+	for n in names:
+		var res: Resource = load(dir_path + "/" + n)
+		if res != null:
+			out.append(res)
+		else:
+			push_error("EnemiesDB: Ressource nicht ladbar: %s/%s" % [dir_path, n])
+	return out
 
 
-static func _build() -> void:
-	_enemies = [
-		_make(&"schrott_drohne", "Schrott-Drohne", 22.0, 0.0, 5.0, 1.1, &"single", 1, 4),
-		_make(&"korsaren_fregatte", "Korsaren-Fregatte", 48.0, 15.0, 9.0, 1.6, &"fan", 3, 8),
-		_make(&"schild_korvette", "Schild-Korvette", 40.0, 35.0, 6.0, 2.0, &"single", 1, 9),
-		_make(&"artillerie_kreuzer", "Artillerie-Kreuzer", 65.0, 10.0, 16.0, 2.8, &"single", 1, 12),
-		## TODO(balancing): Messreihe 1 — Overlord gewinnt das End-1v1 oft
-		## (Niederlagen mit 42/43 Kills: alle Begleiter tot, Boss überlebt).
-		## Boss-DPS −20 % (Schaden 14 → 11,2), Endgegner-Check bleibt.
-		_make(&"overlord_kreuzer", "Overlord-Kreuzer", 180.0, 50.0, 11.2, 2.2, &"boss_salvo", 12, 60, true),
-	]
+static func _load_enemies() -> void:
+	_enemies.clear()
+	for res in _load_dir(ENEMIES_DIR):
+		var enemy := res as EnemyData
+		if enemy != null:
+			_enemies.append(enemy)
+		else:
+			push_error("EnemiesDB: %s ist kein EnemyData" % res.resource_path)
 
 
-static func _make(
-	id: StringName, display_name: String, hull: float, shield: float, damage: float,
-	interval: float, pattern: StringName, projectiles: int, credits: int,
-	is_boss: bool = false
-) -> EnemyData:
-	var enemy := EnemyData.new()
-	enemy.id = id
-	enemy.display_name = display_name
-	enemy.hull = hull
-	enemy.shield = shield
-	enemy.damage = damage
-	enemy.attack_interval = interval
-	enemy.pattern = pattern
-	enemy.projectiles = projectiles
-	enemy.credits = credits
-	enemy.is_boss = is_boss
-	return enemy
+static func _load_groups() -> void:
+	_groups.clear()
+	for res in _load_dir(GROUPS_DIR):
+		var group := res as EnemyGroupData
+		if group == null:
+			push_error("EnemiesDB: %s ist kein EnemyGroupData" % res.resource_path)
+			continue
+		var composition: Array = []
+		for entry in group.composition:
+			composition.append({"id": entry.id, "count": entry.count})
+		_groups.append({
+			"id": group.id,
+			"name": group.display_name,
+			"composition": composition,
+		})
