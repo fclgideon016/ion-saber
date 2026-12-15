@@ -12,4 +12,4 @@ count = 5
 script = ExtResource("1_gd")
 id = &"schwarm_spaeher"
 display_name = "Schwarm-Späher"
-composition = Array[ExtResource("2_ge")](SubResource("Resource_g1"))
+composition = Array[ExtResource("2_ge")]([SubResource("Resource_g1")])

@@ -22,4 +22,4 @@ count = 2
 script = ExtResource("1_gd")
 id = &"schild_konvoi"
 display_name = "Schild-Konvoi"
-composition = Array[ExtResource("2_ge")](SubResource("Resource_g1"), SubResource("Resource_g2"), SubResource("Resource_g3"))
+composition = Array[ExtResource("2_ge")]([SubResource("Resource_g1"), SubResource("Resource_g2"), SubResource("Resource_g3")])

@@ -20,5 +20,5 @@ script = ExtResource("1_ad")
 id = &"ueberladungs_relais"
 display_name = "Überladungs-Relais"
 description = "+40 % Angriffstempo, aber −25 % maximale Hülle."
-modifiers = Array[ExtResource("2_sm")](SubResource("Resource_m1"), SubResource("Resource_m2"))
+modifiers = Array[ExtResource("2_sm")]([SubResource("Resource_m1"), SubResource("Resource_m2")])
 effects = {}

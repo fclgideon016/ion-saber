@@ -22,4 +22,4 @@ count = 2
 script = ExtResource("1_gd")
 id = &"overlord_verband"
 display_name = "Overlord-Verband"
-composition = Array[ExtResource("2_ge")](SubResource("Resource_g1"), SubResource("Resource_g2"), SubResource("Resource_g3"))
+composition = Array[ExtResource("2_ge")]([SubResource("Resource_g1"), SubResource("Resource_g2"), SubResource("Resource_g3")])
