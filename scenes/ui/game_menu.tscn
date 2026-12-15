@@ -1,0 +1,102 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/game_menu.gd" id="1_gm"]
+[ext_resource type="Script" path="res://ui/deco_divider.gd" id="2_dd"]
+
+[node name="GameMenu" type="CanvasLayer"]
+layer = 42
+visible = false
+script = ExtResource("1_gm")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.02, 0.03, 0.02, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+text = "SPIELMENÜ"
+
+[node name="Divider" type="Control" parent="Root/Center/Panel/Box"]
+custom_minimum_size = Vector2(220, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_dd")
+length = 220.0
+
+[node name="Hint" type="Label" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+text = "Der Kampf läuft im Echtzeit-Loop weiter (keine taktische Pause)."
+
+[node name="ControlsButton" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+text = "Steuerung & Tastenbelegung"
+
+[node name="FullscreenButton" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+text = "VOLLBILD (F11)"
+
+[node name="BotButton" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+text = "BOT (F9)"
+
+[node name="ToStartButton" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+text = "Zum Startbildschirm"
+
+[node name="QuitButton" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+text = "Spiel beenden"
+
+[node name="BackButton" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 42)
+layout_mode = 2
+text = "Zurück (Esc)"

@@ -66,7 +66,7 @@ func _ready() -> void:
 	## Gefecht auf dem Startbildschirm sichtbar).
 	battlefield.visible = false
 	hud.visible = false
-	game_menu = GameMenu.new()
+	game_menu = GameMenu.create()  # Editor-Umbau MR7: Szene scenes/ui/game_menu.tscn
 	game_menu.setup()  # setup() vor add_child() — strikt (Spec §5)
 	game_menu.controls_requested.connect(func(): ControlsView.open(self))
 	game_menu.to_start_requested.connect(_on_to_start)

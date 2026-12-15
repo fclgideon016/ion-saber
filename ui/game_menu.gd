@@ -4,6 +4,11 @@ extends CanvasLayer
 ## erreichbar. Zeigt Steuerung/Tastenbelegung, Rückkehr zum Startbildschirm
 ## und Beenden — OHNE taktische Pause: der Echtzeit-Kampfloop läuft weiter,
 ## keine get_tree().paused-Nutzung, Tooltips (Layer 50) bleiben aktiv.
+##
+## Editor-Umbau (MR7, Phase B2): Die statische Struktur lebt jetzt in
+## scenes/ui/game_menu.tscn (Root/Dim/Center/Panel/Box + Buttons) und kann
+## im Godot-Editor angepasst werden. Dynamisches Styling (Art-Déco-Button-
+## Rahmen, Doppelrahmen am Panel) bleibt Code in _ready().
 
 signal controls_requested
 signal to_start_requested
@@ -15,78 +20,49 @@ signal bot_toggled  ## M6: Simulations-Bot umschalten (F9 parallel möglich).
 const BRASS := ArtDeco.BRASS
 const ION := ArtDeco.ION
 
-var _root: Control
-var _fullscreen_button: Button
+const GAME_MENU_SCENE := preload("res://scenes/ui/game_menu.tscn")
+
+
+## Statische Fabrik (Konvention Phase B): instanziert die .tscn-Szene.
+static func create() -> GameMenu:
+	return GAME_MENU_SCENE.instantiate() as GameMenu
+
+
+@onready var _root: Control = %Root
+@onready var _panel: PanelContainer = %Panel
+@onready var _fullscreen_button: Button = %FullscreenButton
+@onready var _buttons: Array[Button] = [
+	%ControlsButton, %FullscreenButton, %BotButton,
+	%ToStartButton, %QuitButton, %BackButton,
+]
 
 
 func setup() -> void:
-	## setup() vor add_child() — strikt (Spec §5).
+	## setup() vor add_child() — strikt (Spec §5). Layer/visible stehen
+	## zusätzlich in der Szene; bleibt als Vertrag erhalten (idempotent).
 	layer = 42
 	visible = false
 
 
 func _ready() -> void:
-	_root = Control.new()
-	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_root)
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.03, 0.02, 0.8)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Bewusst NICHT blockierend für die Maus im Kampffeld? Doch — Klicks auf
-	# das Menü sollen nicht durchsickern; dim friert Maus-Events ein.
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_root.add_child(dim)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(center)
-
-	var panel := PanelContainer.new()
+	## Panel-Stil + Deco-Doppelrahmen (bleiben Code, Editor-Szene hält Struktur).
 	var style := StyleBoxFlat.new()
 	style.bg_color = ArtDeco.CARD_BG
 	style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.9)
 	style.set_border_width_all(2)
 	style.set_content_margin_all(22)
-	panel.add_theme_stylebox_override("panel", style)
-	ArtDeco.add_double_frame(panel, 5.0)  ## Messing-Doppellinie (Deco-Rahmen)
-	center.add_child(panel)
+	_panel.add_theme_stylebox_override("panel", style)
+	ArtDeco.add_double_frame(_panel, 5.0)  ## Messing-Doppellinie (Deco-Rahmen)
 
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	panel.add_child(box)
-
-	var title := Label.new()
-	title.text = "SPIELMENÜ"
-	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", BRASS)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	box.add_child(ArtDeco.deco_divider(220.0))  ## Ornament-Trenner unter dem Titel
-
-	var hint := Label.new()
-	hint.text = "Der Kampf läuft im Echtzeit-Loop weiter (keine taktische Pause)."
-	hint.add_theme_font_size_override("font_size", 12)
-	hint.add_theme_color_override("font_color", ION)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
-
-	_button(box, "Steuerung & Tastenbelegung", func(): controls_requested.emit())
-	_fullscreen_button = _button(box, "VOLLBILD (F11)", _toggle_fullscreen)
+	for button in _buttons:
+		ArtDeco.style_button(button, 15)
+	%ControlsButton.pressed.connect(func(): controls_requested.emit())
+	_fullscreen_button.pressed.connect(_toggle_fullscreen)
+	%BotButton.pressed.connect(func(): bot_toggled.emit())  ## M6: Simulations-Bot
+	%ToStartButton.pressed.connect(func(): _close(); to_start_requested.emit())
+	%QuitButton.pressed.connect(func(): quit_requested.emit())
+	%BackButton.pressed.connect(_close)
 	_refresh_fullscreen_label()
-	_button(box, "BOT (F9)", func(): bot_toggled.emit())  ## M6: Simulations-Bot
-	_button(box, "Zum Startbildschirm", func(): _close(); to_start_requested.emit())
-	_button(box, "Spiel beenden", func(): quit_requested.emit())
-	_button(box, "Zurück (Esc)", func(): _close())
-
-
-func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(320, 42)
-	ArtDeco.style_button(button, 15)
-	button.pressed.connect(on_pressed)
-	parent.add_child(button)
-	return button
 
 
 ## Vollbild-Umschalter (F11 oder Menü-Button): behebt versetzte/große
