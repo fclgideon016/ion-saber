@@ -4,106 +4,38 @@ extends CanvasLayer
 ## Runs per Mausklick — Hauptmenü (Run starten / Steuerung / Beenden) und
 ## Waffenwahl 1 aus 7 mit pause-sicheren Tooltips. RunState.reset_run()
 ## übernimmt der Aufrufer (main) beim Run-Start.
+##
+## Editor-Umbau (MR7): Die statische Struktur liegt in
+## res://scenes/ui/start_screen.tscn (im Editor anpassbar). Dieses Skript
+## verdrahtet nur noch: Art-Déco-Styles (Laufzeit-Zeichnung), Signale und die
+## datengetriebenen Waffen-Karten. setup() entfällt — _ready nutzt @onready.
 
 signal run_started(weapon_id: StringName)
 
-## Art-Déco-Theme: Farben zentral aus dem Style-Helper (Stil-Umbau).
-const BRASS := ArtDeco.BRASS
-const ION := ArtDeco.ION
-const PARCHMENT := ArtDeco.PARCHMENT
+const START_SCENE := preload("res://scenes/ui/start_screen.tscn")
 
-var _menu_root: Control
-var _weapon_root: Control
+@onready var _menu_root: Control = %MenuRoot
+@onready var _weapon_root: Control = %WeaponRoot
+@onready var _weapon_grid: GridContainer = %WeaponGrid
+
+
+## Editor-Umbau (MR7): statt .new() instanziert main die Szene — diese Fabrik
+## hält die Konvention (setup() vor add_child() — hier gibt es kein setup()).
+static func create() -> StartScreen:
+	return START_SCENE.instantiate() as StartScreen
 
 
 func _ready() -> void:
-	_menu_root = _build_menu_view()
-	add_child(_menu_root)
-	_weapon_root = _build_weapon_view()
-	add_child(_weapon_root)
-	_weapon_root.visible = false
-
-
-func _build_menu_view() -> Control:
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = ArtDeco.DIM
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(center)
-
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-
-	var title := Label.new()
-	title.text = "ION SABER"
-	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", BRASS)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-
-	var subtitle := Label.new()
-	subtitle.text = "Sci-Fi-Roguelite-Auto-Battler — Build statt Mikromanagement"
-	subtitle.add_theme_font_size_override("font_size", 15)
-	subtitle.add_theme_color_override("font_color", PARCHMENT)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(subtitle)
-	box.add_child(ArtDeco.deco_divider(260.0))  ## Ornament-Trenner unter dem Titel
-
-	box.add_child(_spacer(10))
-	_button(box, "Run starten", func(): _show_weapons())
-	_button(box, "Steuerung", func(): ControlsView.open(self))
-	_button(box, "Beenden", func(): get_tree().quit())
-
-	var hint := Label.new()
-	hint.text = "Reine Maussteuerung — Shortcuts (1/2/4, F9, Esc) optional"
-	hint.add_theme_font_size_override("font_size", 12)
-	hint.add_theme_color_override("font_color", ION)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_spacer(6))
-	box.add_child(hint)
-	return root
-
-
-func _build_weapon_view() -> Control:
-	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = ArtDeco.DIM
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(center)
-
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-
-	var title := Label.new()
-	title.text = "Wähle deine Startwaffe (Tier I, 1 Chip-Sockel)"
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", BRASS)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-
-	var subtitle := Label.new()
-	subtitle.text = "Kauf, Auto-Merge und Reparatur folgen in der Werft (Knoten 3 / 6 / 9)."
-	subtitle.add_theme_font_size_override("font_size", 13)
-	subtitle.add_theme_color_override("font_color", PARCHMENT)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(subtitle)
-
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	box.add_child(grid)
-
+	## Art-Déco-Styling der Szenen-Buttons (Zeichnung bleibt Laufzeit-Code).
+	for button: Button in [%StartButton, %ControlsButton, %QuitButton]:
+		ArtDeco.style_button(button, 16)
+	ArtDeco.style_button(%BackButton, 13)
+	## Verdrahtung (gleiche Pfade wie vor dem Umbau).
+	%StartButton.pressed.connect(_show_weapons)
+	%ControlsButton.pressed.connect(func(): ControlsView.open(self))
+	%QuitButton.pressed.connect(func(): get_tree().quit())
+	%BackButton.pressed.connect(_show_menu)
+	## Waffen-Karten: datengetrieben (WeaponsDB) — bleiben Code.
 	for weapon in WeaponsDB.get_all():
 		var weapon_id: StringName = weapon.id
 		var panel := PanelContainer.new()
@@ -116,17 +48,8 @@ func _build_weapon_view() -> Control:
 		ArtDeco.style_button(button, 14)
 		button.pressed.connect(func(): run_started.emit(weapon_id))
 		panel.add_child(button)
-		grid.add_child(panel)
-
-	var back := Button.new()
-	back.text = "Zurück"
-	back.custom_minimum_size = Vector2(180, 36)
-	ArtDeco.style_button(back, 13)
-	back.pressed.connect(func(): _show_menu())
-	var back_center := CenterContainer.new()
-	back_center.add_child(back)
-	box.add_child(back_center)
-	return root
+		_weapon_grid.add_child(panel)
+	_weapon_root.visible = false
 
 
 ## Schließt den Startbildschirm nach Run-Start (inkl. evtl. offener
@@ -170,18 +93,3 @@ func _show_weapons() -> void:
 func _show_menu() -> void:
 	_weapon_root.visible = false
 	_menu_root.visible = true
-
-
-func _button(parent: VBoxContainer, text: String, on_pressed: Callable) -> void:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(320, 46)
-	ArtDeco.style_button(button, 16)
-	button.pressed.connect(on_pressed)
-	parent.add_child(button)
-
-
-func _spacer(height: int) -> Control:
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, height)
-	return spacer

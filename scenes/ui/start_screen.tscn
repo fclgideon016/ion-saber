@@ -1,0 +1,150 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/start_screen.gd" id="1_ss"]
+[ext_resource type="Script" path="res://ui/deco_divider.gd" id="2_dd"]
+
+[node name="StartScreen" type="CanvasLayer"]
+script = ExtResource("1_ss")
+
+[node name="MenuRoot" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.035, 0.025, 0.92)
+
+[node name="Center" type="CenterContainer" parent="MenuRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="MenuRoot/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="MenuRoot/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+text = "ION SABER"
+
+[node name="Subtitle" type="Label" parent="MenuRoot/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+text = "Sci-Fi-Roguelite-Auto-Battler — Build statt Mikromanagement"
+
+[node name="Divider" type="Control" parent="MenuRoot/Center/Box"]
+custom_minimum_size = Vector2(260, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_dd")
+length = 260.0
+
+[node name="Spacer1" type="Control" parent="MenuRoot/Center/Box"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="MenuRoot/Center/Box"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Run starten"
+
+[node name="ControlsButton" type="Button" parent="MenuRoot/Center/Box"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Steuerung"
+
+[node name="QuitButton" type="Button" parent="MenuRoot/Center/Box"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+text = "Beenden"
+
+[node name="Spacer2" type="Control" parent="MenuRoot/Center/Box"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="MenuRoot/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+text = "Reine Maussteuerung — Shortcuts (1/2/4, F9, Esc) optional"
+
+[node name="WeaponRoot" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="WeaponRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.035, 0.025, 0.92)
+
+[node name="Center" type="CenterContainer" parent="WeaponRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="WeaponRoot/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="WeaponRoot/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+text = "Wähle deine Startwaffe (Tier I, 1 Chip-Sockel)"
+
+[node name="Subtitle" type="Label" parent="WeaponRoot/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "Kauf, Auto-Merge und Reparatur folgen in der Werft (Knoten 3 / 6 / 9)."
+
+[node name="WeaponGrid" type="GridContainer" parent="WeaponRoot/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="BackCenter" type="CenterContainer" parent="WeaponRoot/Center/Box"]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="WeaponRoot/Center/Box/BackCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+text = "Zurück"

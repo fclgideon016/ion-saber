@@ -74,8 +74,9 @@ func _ready() -> void:
 	game_menu.menu_toggled.connect(_on_menu_toggled)
 	game_menu.bot_toggled.connect(_toggle_bot)
 	add_child(game_menu)
-	# M4c: eigener Startbildschirm (Layer 40) statt Overlay — tooltip-fähig.
-	start_screen = StartScreen.new()
+	# M4c: eigener Startbildschirm statt Overlay — tooltip-faehig.
+	# Editor-Umbau MR7: Szene instanziert (create()-Fabrik, setup() entfaellt).
+	start_screen = StartScreen.create()
 	start_screen.run_started.connect(_start_run)
 	add_child(start_screen)
 	# M6: Simulations-Bot (F9 / MENÜ-Button) — statics überleben Szenen-Reloads.
