@@ -20,5 +20,5 @@ script = ExtResource("1_ad")
 id = &"aegis_inverter"
 display_name = "Aegis-Inverter"
 description = "Reflektor +100 % — erlittener Schaden wird zur Hälfte zurückgespiegelt; dafür fällt der Schildregen auf 0."
-modifiers = Array[ExtResource("2_sm")](["Resource_m1", "Resource_m2"])
+modifiers = Array[ExtResource("2_sm")](SubResource("Resource_m1"), SubResource("Resource_m2"))
 effects = {}

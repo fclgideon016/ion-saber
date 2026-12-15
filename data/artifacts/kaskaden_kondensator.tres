@@ -14,5 +14,5 @@ script = ExtResource("1_ad")
 id = &"kaskaden_kondensator"
 display_name = "Kaskaden-Kondensator"
 description = "Splitter-Splash-Radius +80 %, aber Angriffstempo −10 %."
-modifiers = Array[ExtResource("2_sm")](["Resource_m1"])
+modifiers = Array[ExtResource("2_sm")](SubResource("Resource_m1"))
 effects = {&"splash_radius": 0.8}

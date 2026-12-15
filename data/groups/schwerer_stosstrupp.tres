@@ -17,4 +17,4 @@ count = 3
 script = ExtResource("1_gd")
 id = &"schwerer_stosstrupp"
 display_name = "Schwerer Stoßtrupp"
-composition = Array[ExtResource("2_ge")](["Resource_g1","Resource_g2"])
+composition = Array[ExtResource("2_ge")](SubResource("Resource_g1"), SubResource("Resource_g2"))
