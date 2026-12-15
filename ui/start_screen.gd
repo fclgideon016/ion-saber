@@ -26,10 +26,8 @@ static func create() -> StartScreen:
 
 
 func _ready() -> void:
-	## Art-Déco-Styling der Szenen-Buttons (Zeichnung bleibt Laufzeit-Code).
-	for button: Button in [%StartButton, %ControlsButton, %QuitButton]:
-		ArtDeco.style_button(button, 16)
-	ArtDeco.style_button(%BackButton, 13)
+	## Die Szenen-Buttons sind DecoButton-Knoten (ui/deco_button.gd, @tool):
+	## Zierrahmen im Editor sichtbar, Laufzeit-Styling übernimmt der Knoten.
 	## Verdrahtung (gleiche Pfade wie vor dem Umbau).
 	%StartButton.pressed.connect(_show_weapons)
 	%ControlsButton.pressed.connect(func(): ControlsView.open(self))

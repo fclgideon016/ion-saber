@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/game_menu.gd" id="1_gm"]
 [ext_resource type="Script" path="res://ui/deco_divider.gd" id="2_dd"]
+[ext_resource type="Script" path="res://ui/deco_button.gd" id="3_db"]
 
 [node name="GameMenu" type="CanvasLayer"]
 layer = 42
@@ -67,36 +68,48 @@ text = "Der Kampf läuft im Echtzeit-Loop weiter (keine taktische Pause)."
 
 [node name="ControlsButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true
+script = ExtResource("3_db")
+font_size = 15
 custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
 text = "Steuerung & Tastenbelegung"
 
 [node name="FullscreenButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true
+script = ExtResource("3_db")
+font_size = 15
 custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
 text = "VOLLBILD (F11)"
 
 [node name="BotButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true
+script = ExtResource("3_db")
+font_size = 15
 custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
 text = "BOT (F9)"
 
 [node name="ToStartButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true
+script = ExtResource("3_db")
+font_size = 15
 custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
 text = "Zum Startbildschirm"
 
 [node name="QuitButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true
+script = ExtResource("3_db")
+font_size = 15
 custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
 text = "Spiel beenden"
 
 [node name="BackButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true
+script = ExtResource("3_db")
+font_size = 15
 custom_minimum_size = Vector2(320, 42)
 layout_mode = 2
 text = "Zurück (Esc)"
