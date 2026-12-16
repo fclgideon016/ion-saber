@@ -356,6 +356,10 @@ func _build_weapons_panel() -> void:
 		tile_style.set_content_margin_all(6)
 		tile.add_theme_stylebox_override("panel", tile_style)
 		tile.custom_minimum_size = Vector2(0, 56)
+		## EXPAND_FILL: GridContainer verteilt Extra-Breite nur an Spalten,
+		## deren Kacheln expandieren — ohne das bleiben die Kacheln schmal.
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_weapon_tiles.append(tile)
 		_tile_styles.append(tile_style)
 		## P2b1: Kacheln sind klickbar (Chip-Equipping), sonst reine Anzeige.
