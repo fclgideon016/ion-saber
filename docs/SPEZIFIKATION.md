@@ -417,13 +417,21 @@ gdparse 0 Fehler pro Commit, visuelle Abnahme per Screenshot.
   (`texture.get_size()` × Anzeige-Scale, siehe §3). Die Texturmaße-Kette bleibt
   die Invariante: IDs und Werte der Daten sind identisch geblieben
 
-**Phase B — Screens → `.tscn` (PAUSIERT, Nutzerbeschluss „Pixel sofort, ganz"):
-zugunsten des Pixel-Umbaus zurückgestellt; bereits erledigt:** start_screen,
-game_menu, chip_picker, artifact_picker als `.tscn` mit @tool-Deco-Klassen
-(`DecoDivider`, `DecoButton`, `DecoPanel` — zeichnen bereits im Editor).
-**Noch offen (nach dem Pixel-Umbau klären):** tooltip, controls_view, shipyard
-als `.tscn` im Pixel/Deco-Look; HUD liegt als Code-Gerüst neu vor (M3) und kann
-später in eine `.tscn` überführt werden. battle/main bleibt Logik-Skript.
-Strikte Regel Spec §5 bleibt: `setup()` vor `add_child()`. Gezeichnete
-Ornamente (`artdeco.gd`) bleiben Skript, hängen aber an editor-editierbaren
-Knoten.
+**Phase B — Screens → `.tscn` (ABGESCHLOSSEN, M6):** start_screen, game_menu,
+chip_picker, artifact_picker, **tooltip, controls_view, hud, shipyard** als
+`.tscn` mit @tool-Deco-Klassen (`DecoDivider`, `DecoButton`, `DecoPanel` —
+zeichnen bereits im Editor; `DecoPanel` mit `bg_color`/`frame_inset`/
+`content_margin`/`border_width` im Inspector konfigurierbar). HUD (M6b):
+komplette Struktur als Szenen-Knoten (Kopf-Streifen, drei Panels, Boss-Balken,
+Chip-Banner) mit StyleBox-SubResources im Inspector; `hud.gd` hält nur Logik +
+dynamische Befüllung (Stats/Crew/Kacheln aus der Szene einsammeln, Crew-Texte
+weiterhin aus `CrewDB`). Werft (M6c): statischer Rahmen als Szene,
+Angebots-Karten weiterhin dynamisch per Code (pro Besuch neu aufgebaut).
+battle/main bleibt Logik-Skript. Strikte Regel Spec §5 bleibt: `setup()` vor
+`add_child()`. Gezeichnete Ornamente (`artdeco.gd`) bleiben Skript, hängen aber
+an editor-editierbaren Knoten.
+**Verifikations-Pflicht (M6):** neben gdparse (0 Fehler) zusätzlich headless
+Godot (`--import --editor` + Laufzeit) — gdparse findet keine Scope-Fehler
+(Beispiel: undeclared `i` in `get_slot_info`) und keine Laufzeit-Fehler
+(Beispiel: `chip.mechanic_text` → `chip.description` nach dem .tres-Umbau,
+gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).

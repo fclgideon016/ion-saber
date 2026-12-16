@@ -112,6 +112,10 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 - Daten in `data/` als `.tres`-Ressourcen (Editor-Umbau MR7: Gegner, Gruppen,
   Waffen, Items, Chips, Artefakte im Inspektor editierbar); Datenbanken
   (`core/*_db.gd`) sind Loader mit Cache, API unverändert; strikt `setup()` vor `add_child()`
+- Screens in `scenes/ui/` als `.tscn` (Editor-Umbau M6: HUD, Werft, Tooltip,
+  Steuerung, Spielmenü, Picker, Startbildschirm) — Layout/StyleBoxes direkt im
+  Godot-Editor anpassbar; Art-Déco-Komponenten (`DecoPanel`, `DecoButton`,
+  `DecoDivider`) sind @tool und zeichnen bereits im Editor
 - **Chip-Umsockeln (M5):** Chip-Klick an der Waffen-Kachel nimmt ihn kostenlos
   ins 6-Slot-Inventar im Spielmenü; Inventar-Klick startet den Chip-Modus
   (Menü pausiert den Kampf, HUD bleibt bedienbar) — Klick auf eine Kachel
