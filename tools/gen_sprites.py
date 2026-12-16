@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Sprite-Generator für Ion Saber (Editor-/Pixel-Umbau).
+
+Erzeugt alle Pixel-Art-Sprites in der projektweiten Art-Déco-Palette
+(siehe ui/artdeco.gd) als PNG nach assets/sprites/. Seitenansicht:
+Spielerschiff Bug nach rechts, Gegner Bug nach links (wird hier aus der
+rechts-facing-Form gespiegelt). Deterministisch, keine Zufälle.
+
+Aufruf:  python3 tools/gen_sprites.py   (aus dem Repo-Root)
+Benötigt: Pillow (pip install pillow)
+"""
+
+import math
+import os
+from PIL import Image
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
+
+# ---- Art-Déco-Palette (1:1 aus ui/artdeco.gd) -------------------------------
+BG = (0x0d, 0x14, 0x10, 255)          # tiefes Dunkelgrün (Grund)
+DARK = (0x10, 0x16, 0x13, 255)        # Umriss/Vertiefung
+GUNMETAL = (0x23, 0x2a, 0x2e, 255)    # Rumpf-Basis
+GUNMETAL_D = (0x1a, 0x1f, 0x23, 255)  # Rumpf-Schatten (Unterseite)
+SLATE = (0x39, 0x42, 0x4a, 255)       # Deck (Licht von oben)
+SLATE_D = (0x2c, 0x34, 0x3b, 255)     # Deck-Schatten
+BRASS = (0xc8, 0xa8, 0x56, 255)       # poliertes Messing
+BRASS_DIM = (0x9e, 0x7e, 0x38, 255)   # verblasstes Messing
+PARCHMENT = (0xd9, 0xdd, 0xd2, 255)   # helle Fenster/Schrift
+ION = (0x8f, 0xe6, 0xa3, 255)         # Ionenschaden/Triebwerke
+ION_D = (0x4f, 0x8f, 0x63, 255)       # Ionenschatten
+KINETIC = (0xd8, 0x8a, 0x5a, 255)     # kinetischer Schaden
+SHIELD = (0x6f, 0xb6, 0xd8, 255)      # Schild
+DANGER = (0xd9, 0x5f, 0x45, 255)      # Explosion
+CRIT = (0xff, 0xd9, 0x7a, 255)        # heiße Kernpunkte
+WHITE = (0xff, 0xff, 0xff, 255)
+
+
+class Grid:
+    """Kleines Pixel-Canvas mit Spiegel-Helfern (Seitenansicht)."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.g = [[None] * w for _ in range(h)]
+
+    def put(self, x, y, c):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.g[y][x] = c
+
+    def hline(self, x0, x1, y, c):
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            self.put(x, y, c)
+
+    def rect(self, x0, y0, x1, y1, c):
+        for y in range(min(y0, y1), max(y0, y1) + 1):
+            self.hline(x0, x1, y, c)
+
+    def span_sym(self, cy, dy, x0, x1, c):
+        """Span auf cy-dy UND cy+dy (symmetrische Rumpfhälfte)."""
+        self.hline(x0, x1, cy - dy, c)
+        if dy:
+            self.hline(x0, x1, cy + dy, c)
+
+    def image(self, flip_x=False):
+        img = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
+        p = img.load()
+        for y in range(self.h):
+            for x in range(self.w):
+                c = self.g[y][x]
+                if c is not None:
+                    px = (self.w - 1 - x) if flip_x else x
+                    p[px, y] = c
+        return img
+
+    def outline(self, color=DARK):
+        """1-px-Kontur: Nachbarn belegter Pixel, die selbst leer sind."""
+        add = []
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.g[y][x] is not None:
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < self.w and 0 <= ny < self.h and self.g[ny][nx] is not None:
+                        add.append((x, y))
+                        break
+        for x, y in add:
+            self.g[y][x] = color
+
+
+def save(grid, name, flip_x=False):
+    img = grid.image(flip_x)
+    os.makedirs(OUT, exist_ok=True)
+    img.save(os.path.join(OUT, name))
+    print(f"  {name}  {img.size[0]}x{img.size[1]}")
+
+
+# ---- Spielerschiff (36x22, Bug rechts, 3 Triebwerke, 4 Waffen-Aufnahmen) ----
+def player_cruiser():
+    W, H, cy = 36, 22, 11
+    g = Grid(W, H)
+    # Rumpf: langer Sechskant, Bug spitz rechts
+    g.hline(4, 33, cy, GUNMETAL)
+    g.span_sym(cy, 1, 5, 34, GUNMETAL)
+    g.span_sym(cy, 2, 8, 33, GUNMETAL)
+    g.span_sym(cy, 3, 13, 32, GUNMETAL)
+    g.span_sym(cy, 4, 18, 30, GUNMETAL)
+    # Deck oben hell, Bauch unten dunkel (Licht oben links)
+    g.span_sym(cy, 1, 6, 30, SLATE)
+    g.span_sym(cy, 2, 9, 29, SLATE)
+    g.span_sym(cy, 3, 14, 27, SLATE_D)
+    g.span_sym(cy, 4, 19, 25, SLATE_D)
+    # Bug-Kern (Ion) + Cockpit-Fenster
+    g.put(34, cy, ION)
+    g.put(33, cy, CRIT)
+    g.rect(24, cy - 2, 27, cy - 1, PARCHMENT)
+    # Geschwungene Flügel (nach hinten gezogen, symmetrisch)
+    g.span_sym(cy, 5, 12, 22, GUNMETAL)
+    g.span_sym(cy, 6, 11, 20, GUNMETAL)
+    g.span_sym(cy, 7, 10, 17, GUNMETAL)
+    g.span_sym(cy, 8, 10, 14, GUNMETAL)
+    g.span_sym(cy, 9, 10, 12, GUNMETAL)
+    g.span_sym(cy, 6, 12, 18, SLATE_D)
+    g.span_sym(cy, 7, 11, 15, SLATE_D)
+    # Messing-Zierleiste entlang der Rumpfmitte + Rumpfkante
+    g.hline(6, 31, cy, BRASS_DIM)
+    g.put(5, cy - 1, BRASS_DIM)
+    g.put(5, cy + 1, BRASS_DIM)
+    # 3 Heck-Triebwerke (links) mit Ion-Glow
+    g.span_sym(cy, 1, 2, 4, GUNMETAL_D)
+    g.put(3, cy, GUNMETAL_D)
+    g.put(1, cy - 1, ION)
+    g.put(1, cy + 1, ION)
+    g.put(2, cy - 3, ION_D)
+    g.put(2, cy + 3, ION_D)
+    # 4 Waffen-Aufnahmen: Flügel ±, Heck ± (besetzt = Ion-leuchtend)
+    g.put(13, cy - 7, ION)
+    g.put(13, cy + 7, ION)
+    g.put(6, cy - 2, ION)
+    g.put(6, cy + 2, ION)
+    # Brücke oben
+    g.rect(16, cy - 6, 20, cy - 6, SLATE)
+    g.outline()
+    save(g, "player_cruiser.png")
+
+
+# ---- Gegnertypen (Bug links — rechts-facing entworfen, dann gespiegelt) ----
+def schrott_drohne():
+    W, H, cy = 24, 16, 8
+    g = Grid(W, H)
+    g.hline(1, 23, cy, GUNMETAL)
+    g.span_sym(cy, 1, 3, 22, GUNMETAL)
+    g.span_sym(cy, 2, 6, 20, GUNMETAL)
+    g.span_sym(cy, 3, 10, 16, GUNMETAL)
+    g.span_sym(cy, 1, 4, 18, SLATE)
+    g.span_sym(cy, 2, 7, 16, SLATE_D)
+    g.put(23, cy, ION)          # Triebwerk (heckseitig, rechts)
+    g.put(22, cy - 1, ION_D)
+    g.put(22, cy + 1, ION_D)
+    g.hline(2, 5, cy, BRASS_DIM)  # Antennen-/Trim-Linien
+    g.put(3, cy - 4, BRASS_DIM)
+    g.put(2, cy - 5, BRASS_DIM)
+    g.put(3, cy + 4, BRASS_DIM)
+    g.put(2, cy + 5, BRASS_DIM)
+    g.put(20, cy - 1, PARCHMENT)  # Sensor-Auge
+    g.outline()
+    save(g, "schrott_drohne.png", flip_x=True)
+
+
+def korsaren_fregatte():
+    W, H, cy = 28, 18, 9
+    g = Grid(W, H)
+    g.hline(3, 27, cy, GUNMETAL)
+    g.span_sym(cy, 1, 4, 26, GUNMETAL)
+    g.span_sym(cy, 2, 7, 25, GUNMETAL)
+    g.span_sym(cy, 3, 13, 22, GUNMETAL)
+    g.span_sym(cy, 1, 5, 22, SLATE)
+    g.span_sym(cy, 2, 8, 20, SLATE_D)
+    g.span_sym(cy, 3, 14, 18, SLATE_D)
+    # Bug-Kanone (kinetisch dunkel, Messing-Mündung)
+    g.hline(0, 4, cy, GUNMETAL_D)
+    g.put(0, cy, KINETIC)
+    # Rücken-Finne
+    g.span_sym(cy, 4, 14, 18, GUNMETAL)
+    g.span_sym(cy, 5, 15, 17, GUNMETAL)
+    g.put(16, cy - 5, BRASS_DIM)
+    g.hline(5, 24, cy, BRASS_DIM)
+    g.put(27, cy, ION)
+    g.put(26, cy - 1, ION_D)
+    g.put(26, cy + 1, ION_D)
+    g.put(21, cy - 1, PARCHMENT)
+    g.outline()
+    save(g, "korsaren_fregatte.png", flip_x=True)
+
+
+def schild_korvette():
+    W, H, cy = 30, 20, 10
+    g = Grid(W, H)
+    # Hex-Rumpf
+    g.hline(3, 29, cy, GUNMETAL)
+    g.span_sym(cy, 1, 3, 29, GUNMETAL)
+    g.span_sym(cy, 2, 4, 28, GUNMETAL)
+    g.span_sym(cy, 3, 7, 27, GUNMETAL)
+    g.span_sym(cy, 4, 12, 24, GUNMETAL)
+    g.span_sym(cy, 1, 4, 25, SLATE)
+    g.span_sym(cy, 2, 5, 24, SLATE)
+    g.span_sym(cy, 3, 8, 22, SLATE_D)
+    g.span_sym(cy, 4, 13, 21, SLATE_D)
+    # Schild-Projektoren an der Bugkante (Schild-Blau)
+    g.put(2, cy - 1, SHIELD)
+    g.put(2, cy + 1, SHIELD)
+    g.put(3, cy - 2, SHIELD)
+    g.put(3, cy + 2, SHIELD)
+    g.put(2, cy, CRIT)
+    # Hex-Ring (Messing, dezent versetzt)
+    for x, y in ((6, cy - 4), (6, cy + 4), (10, cy - 6), (10, cy + 6),
+                 (16, cy - 6), (16, cy + 6), (22, cy - 5), (22, cy + 5)):
+        g.put(x, y, BRASS_DIM)
+    g.hline(5, 26, cy, BRASS_DIM)
+    g.rect(12, cy - 2, 15, cy - 1, PARCHMENT)  # Brückenfenster
+    g.put(29, cy, ION)
+    g.outline()
+    save(g, "schild_korvette.png", flip_x=True)
+
+
+def artillerie_kreuzer():
+    W, H, cy = 36, 22, 11
+    g = Grid(W, H)
+    # Schwerer Slab-Rumpf
+    g.hline(4, 35, cy, GUNMETAL)
+    g.span_sym(cy, 1, 4, 34, GUNMETAL)
+    g.span_sym(cy, 2, 6, 34, GUNMETAL)
+    g.span_sym(cy, 3, 8, 33, GUNMETAL)
+    g.span_sym(cy, 4, 13, 32, GUNMETAL)
+    g.span_sym(cy, 1, 5, 30, SLATE)
+    g.span_sym(cy, 2, 7, 29, SLATE)
+    g.span_sym(cy, 3, 9, 27, SLATE_D)
+    g.span_sym(cy, 4, 14, 26, SLATE_D)
+    # 2 schwere Türme (oben) mit Rohren nach vorn (links)
+    for tx in (10, 20):
+        g.rect(tx, cy - 7, tx + 6, cy - 5, GUNMETAL)
+        g.rect(tx, cy - 7, tx + 6, cy - 6, SLATE)
+        g.hline(4, tx - 1, cy - 6, GUNMETAL_D)
+        g.put(3, cy - 6, KINETIC)
+    g.hline(6, 32, cy, BRASS_DIM)
+    g.put(35, cy - 1, ION)
+    g.put(35, cy + 1, ION)
+    g.rect(24, cy - 2, 27, cy - 1, PARCHMENT)
+    g.outline()
+    save(g, "artillerie_kreuzer.png", flip_x=True)
+
+
+def overlord_kreuzer():
+    W, H, cy = 40, 24, 12
+    g = Grid(W, H)
+    g.hline(3, 39, cy, GUNMETAL)
+    g.span_sym(cy, 1, 3, 38, GUNMETAL)
+    g.span_sym(cy, 2, 5, 37, GUNMETAL)
+    g.span_sym(cy, 3, 7, 36, GUNMETAL)
+    g.span_sym(cy, 4, 10, 35, GUNMETAL)
+    g.span_sym(cy, 5, 14, 33, GUNMETAL)
+    g.span_sym(cy, 6, 20, 31, GUNMETAL)
+    g.span_sym(cy, 1, 4, 34, SLATE)
+    g.span_sym(cy, 2, 6, 33, SLATE)
+    g.span_sym(cy, 3, 8, 31, SLATE)
+    g.span_sym(cy, 4, 11, 29, SLATE_D)
+    g.span_sym(cy, 5, 15, 27, SLATE_D)
+    g.span_sym(cy, 6, 21, 25, SLATE_D)
+    # Sunburst-Bug: Messing-Strahlen von der Bugspitze
+    g.put(0, cy, BRASS)
+    g.put(1, cy, BRASS)
+    g.put(1, cy - 1, BRASS_DIM)
+    g.put(1, cy + 1, BRASS_DIM)
+    g.put(0, cy - 2, BRASS_DIM)
+    g.put(0, cy + 2, BRASS_DIM)
+    g.put(2, cy - 2, BRASS_DIM)
+    g.put(2, cy + 2, BRASS_DIM)
+    # 3 Türme + Brücke
+    for tx in (10, 19, 28):
+        g.rect(tx, cy - 9, tx + 4, cy - 7, GUNMETAL)
+        g.rect(tx, cy - 9, tx + 4, cy - 8, SLATE)
+        g.hline(5, tx - 1, cy - 8, GUNMETAL_D)
+        g.put(4, cy - 8, KINETIC)
+    g.rect(22, cy - 10, 25, cy - 10, PARCHMENT)  # Brückenfenster
+    g.hline(5, 37, cy, BRASS_DIM)
+    # 3 Heck-Düsen (rechts)
+    for ey in (cy - 3, cy, cy + 3):
+        g.rect(37, ey, 39, ey, GUNMETAL_D)
+        g.put(39, ey, ION if ey == cy else ION_D)
+    g.put(39, cy - 1, ION_D)
+    g.put(39, cy + 1, ION_D)
+    g.outline()
+    save(g, "overlord_kreuzer.png", flip_x=True)
+
+
+# ---- Projektile / VFX / Icons -----------------------------------------------
+def projectile(name, col):
+    W, H, cx, cy = 9, 5, 4, 2
+    g = Grid(W, H)
+    g.hline(0, 8, cy, col)
+    g.span_sym(cy, 1, 1, 7, col)
+    g.span_sym(cy, 2, 2, 6, col)
+    g.rect(3, cy - 1, 5, cy + 1, WHITE)
+    g.put(cx, cy, WHITE)
+    g.outline(DARK)
+    save(g, name)
+
+
+def explosion_frames():
+    """4 Frames 16x16: heller Kern -> Ion/Amber-Blob -> Ring -> Trümmer."""
+    cx = cy = 8
+    # Frame 0: Blitz-Kern
+    g = Grid(16, 16)
+    g.rect(cx - 1, cy - 1, cx + 1, cy + 1, WHITE)
+    for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+        g.put(cx + dx, cy + dy, ION)
+    save(g, "explosion_0.png")
+    # Frame 1: Blob
+    g = Grid(16, 16)
+    g.hline(cx - 5, cx + 5, cy, CRIT)
+    for dy in (-2, 2):
+        g.hline(cx - 4, cx + 4, cy + dy, ION)
+    for dy in (-1, 1):
+        g.hline(cx - 5, cx + 5, cy + dy, ION)
+    g.rect(cx - 2, cy - 2, cx + 2, cy + 2, WHITE)
+    for dx, dy in ((6, -2), (6, 2), (-6, -2), (-6, 2)):
+        g.put(cx + dx, cy + dy, KINETIC)
+    save(g, "explosion_1.png")
+    # Frame 2: Ring
+    g = Grid(16, 16)
+    ring = [(0, 3), (1, 3), (2, 2), (3, 1), (3, 0), (3, -1), (2, -2),
+            (1, -3), (0, -3), (-1, -3), (-2, -2), (-3, -1), (-3, 0),
+            (-3, 1), (-2, 2), (-1, 3)]
+    for dx, dy in ring:
+        g.put(cx + dx, cy + dy, DANGER)
+    for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+        g.put(cx + dx, cy + dy, KINETIC)
+    for dx, dy in ((5, -4), (-5, 4), (4, 5), (-4, -5)):
+        g.put(cx + dx, cy + dy, BRASS_DIM)
+    save(g, "explosion_2.png")
+    # Frame 3: Trümmer (verweht)
+    g = Grid(16, 16)
+    for dx, dy, c in ((7, -1, BRASS_DIM), (-6, 2, BRASS_DIM), (2, 6, KINETIC),
+                      (-3, -6, DANGER), (5, 4, DANGER), (-7, -3, KINETIC),
+                      (0, -7, ION_D), (0, 7, ION_D)):
+        g.put(cx + dx, cy + dy, c)
+    save(g, "explosion_3.png")
+
+
+def drone_icon():
+    """12x8 Icon für Drohnen-Slots im HUD."""
+    g = Grid(12, 8)
+    g.hline(1, 11, 4, GUNMETAL)
+    g.hline(3, 10, 3, SLATE)
+    g.hline(3, 10, 5, SLATE_D)
+    g.hline(2, 7, 2, GUNMETAL)
+    g.hline(2, 7, 6, GUNMETAL)
+    g.put(0, 4, ION)
+    g.put(11, 4, ION_D)
+    g.outline()
+    save(g, "drone_icon.png")
+
+
+def shield_rim():
+    """14x14 Schild-Blase (Pixel-Ring) — Radius je Schiff per Skalierung."""
+    g = Grid(14, 14)
+    pts = []
+    cx = cy = 7
+    r = 6
+    for a in range(0, 360, 10):
+        x = round(cx + r * math.cos(math.radians(a)))
+        y = round(cy + r * math.sin(math.radians(a)))
+        pts.append((x, y))
+    for x, y in pts:
+        g.put(x, y, SHIELD)
+    # Lichtkante oben links
+    g.put(cx - 4, cy - 4, PARCHMENT)
+    g.put(cx - 5, cy - 3, PARCHMENT)
+    save(g, "shield_rim.png")
+
+
+if __name__ == "__main__":
+    print("Generiere Sprites nach", os.path.abspath(OUT))
+    player_cruiser()
+    schrott_drohne()
+    korsaren_fregatte()
+    schild_korvette()
+    artillerie_kreuzer()
+    overlord_kreuzer()
+    projectile("projectile_ion.png", ION)
+    projectile("projectile_kinetic.png", KINETIC)
+    explosion_frames()
+    drone_icon()
+    shield_rim()
+    print("Fertig.")
