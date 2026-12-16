@@ -56,7 +56,7 @@ func _ready() -> void:
 	## M4d: Gegner-Hover-Probe — Mausposition gegen die Treffer-Ellipsen/
 	## Rechtecke der lebenden Gegner prüfen, Tooltip mit Live-Werten zeigen.
 	Tooltip.instance.probe = _enemy_tooltip_probe
-	hud = Hud.new()
+	hud = load("res://scenes/ui/hud.tscn").instantiate()  ## M6b: Szene (Panels im Editor editierbar)
 	add_child(hud)
 	hud.setup(battlefield, null)
 	hud.menu_pressed.connect(_toggle_menu)

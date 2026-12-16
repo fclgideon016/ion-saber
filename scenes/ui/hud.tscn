@@ -1,0 +1,1032 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://ui/deco_divider.gd" id="2_dd"]
+[ext_resource type="Script" path="res://ui/deco_button.gd" id="3_db"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_schaden.png" id="10_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_krit_chance.png" id="11_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_krit_schaden.png" id="12_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_tempo.png" id="13_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_huelle.png" id="14_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_schild.png" id="15_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_s_regen.png" id="16_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_reflektor.png" id="17_st"]
+[ext_resource type="Texture2D" path="res://assets/sprites/stat_h_regen.png" id="18_st"]
+
+[sub_resource type="StyleBoxFlat" id="strip_style"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.086, 0.114, 0.106, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.784314, 0.658824, 0.337255, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="bottom_panel_style"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.086, 0.114, 0.106, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.784314, 0.658824, 0.337255, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="boss_panel_style"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.086, 0.114, 0.106, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85098, 0.372549, 0.270588, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="banner_style"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.086, 0.114, 0.106, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.560784, 0.901961, 0.639216, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="tile1_style"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09, 0.12, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.658824, 0.337255, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="tile2_style"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09, 0.12, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.658824, 0.337255, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="tile3_style"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09, 0.12, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.658824, 0.337255, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="tile4_style"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09, 0.12, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.784314, 0.658824, 0.337255, 0.4)
+
+[node name="Hud" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="HeadStrip" type="Panel" parent="."]
+offset_right = 1280.0
+offset_bottom = 34.0
+theme_override_styles/panel = SubResource("strip_style")
+
+[node name="Row" type="HBoxContainer" parent="HeadStrip"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="HeadStrip/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 14
+text = "ION SABER"
+
+[node name="NodeLabel" type="Label" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 13
+text = "Knoten —"
+
+[node name="DebuffLabel" type="Label" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.594118, 1)
+theme_override_font_sizes/font_size = 13
+text = "Debuff: —"
+
+[node name="Spacer" type="Control" parent="HeadStrip/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TimerLabel" type="Label" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 13
+text = "Bereit"
+
+[node name="EmergencyLabel" type="Label" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.372549, 0.270588, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+
+[node name="SpeedLabel" type="Label" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tempo: 1x"
+
+[node name="CreditsLabel" type="Label" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.780392, 0.415686, 1)
+theme_override_font_sizes/font_size = 13
+text = "Credits: 0"
+
+[node name="MenuButton" type="Button" parent="HeadStrip/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 24)
+layout_mode = 2
+script = ExtResource("3_db")
+font_size = 12
+text = "MENÜ (Esc)"
+
+[node name="ShipPanel" type="Panel" parent="."]
+offset_left = 8.0
+offset_top = 486.0
+offset_right = 418.0
+offset_bottom = 712.0
+theme_override_styles/panel = SubResource("bottom_panel_style")
+
+[node name="Box" type="VBoxContainer" parent="ShipPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="ShipPanel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "SCHIFF"
+
+[node name="Divider" type="Control" parent="ShipPanel/Box"]
+custom_minimum_size = Vector2(160, 10)
+layout_mode = 2
+script = ExtResource("2_dd")
+length = 160.0
+
+[node name="Bars" type="HBoxContainer" parent="ShipPanel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HullCol" type="VBoxContainer" parent="ShipPanel/Box/Bars"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="ShipPanel/Box/Bars/HullCol"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeadLabel" type="Label" parent="ShipPanel/Box/Bars/HullCol/Head"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "HÜLLE"
+
+[node name="HullText" type="Label" parent="ShipPanel/Box/Bars/HullCol/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="HullBg" type="ColorRect" parent="ShipPanel/Box/Bars/HullCol"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="HullFill" type="ColorRect" parent="ShipPanel/Box/Bars/HullCol/HullBg"]
+unique_name_in_owner = true
+offset_right = 0.0
+offset_bottom = 10.0
+color = Color(0.47451, 0.694118, 0.517647, 1)
+
+[node name="ShieldCol" type="VBoxContainer" parent="ShipPanel/Box/Bars"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Head" type="HBoxContainer" parent="ShipPanel/Box/Bars/ShieldCol"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeadLabel" type="Label" parent="ShipPanel/Box/Bars/ShieldCol/Head"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "SCHILD"
+
+[node name="ShieldText" type="Label" parent="ShipPanel/Box/Bars/ShieldCol/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="ShieldBg" type="ColorRect" parent="ShipPanel/Box/Bars/ShieldCol"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="ShieldFill" type="ColorRect" parent="ShipPanel/Box/Bars/ShieldCol/ShieldBg"]
+unique_name_in_owner = true
+offset_right = 0.0
+offset_bottom = 10.0
+color = Color(0.435294, 0.713726, 0.847059, 1)
+
+[node name="StatsGrid" type="GridContainer" parent="ShipPanel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Cell1" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell1"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("10_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Schaden"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell2" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell2"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("11_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Krit-Chance"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell3" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell3"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("12_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Krit-Schd."
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell4" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell4"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("13_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell4"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Tempo"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell5" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell5"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("14_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell5"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Hülle"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell5"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell6" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell6"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("15_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell6"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Schild"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell6"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell7" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell7"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("16_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell7"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "S-Regen"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell7"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell8" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell8"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("17_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell8"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Reflektor"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell8"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Cell9" type="HBoxContainer" parent="ShipPanel/Box/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_constants/separation = 5
+
+[node name="Icon" type="TextureRect" parent="ShipPanel/Box/StatsGrid/Cell9"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture_filter = 1
+texture = ExtResource("18_st")
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="ShipPanel/Box/StatsGrid/Cell9"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "H-Regen"
+
+[node name="Value" type="Label" parent="ShipPanel/Box/StatsGrid/Cell9"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="CrewPanel" type="Panel" parent="."]
+offset_left = 426.0
+offset_top = 486.0
+offset_right = 746.0
+offset_bottom = 712.0
+theme_override_styles/panel = SubResource("bottom_panel_style")
+
+[node name="Box" type="VBoxContainer" parent="CrewPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="CrewPanel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "CREW"
+
+[node name="Divider" type="Control" parent="CrewPanel/Box"]
+custom_minimum_size = Vector2(140, 10)
+layout_mode = 2
+script = ExtResource("2_dd")
+length = 140.0
+
+[node name="CrewBox" type="VBoxContainer" parent="CrewPanel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="CrewRow1" type="HBoxContainer" parent="CrewPanel/Box/CrewBox"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_constants/separation = 6
+
+[node name="Role" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow1"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 11
+text = "Platz 1"
+
+[node name="Name" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow1"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Bonus" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.594118, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="CrewRow2" type="HBoxContainer" parent="CrewPanel/Box/CrewBox"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_constants/separation = 6
+
+[node name="Role" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow2"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 11
+text = "Platz 2"
+
+[node name="Name" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow2"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Bonus" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.594118, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="CrewRow3" type="HBoxContainer" parent="CrewPanel/Box/CrewBox"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_constants/separation = 6
+
+[node name="Role" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow3"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 11
+text = "Platz 3"
+
+[node name="Name" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow3"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Bonus" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.594118, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="CrewRow4" type="HBoxContainer" parent="CrewPanel/Box/CrewBox"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_constants/separation = 6
+
+[node name="Role" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow4"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 11
+text = "Platz 4"
+
+[node name="Name" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow4"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Bonus" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.594118, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="CrewRow5" type="HBoxContainer" parent="CrewPanel/Box/CrewBox"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_constants/separation = 6
+
+[node name="Role" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow5"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 11
+text = "Platz 5"
+
+[node name="Name" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow5"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.866667, 0.823529, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="Bonus" type="Label" parent="CrewPanel/Box/CrewBox/CrewRow5"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.594118, 1)
+theme_override_font_sizes/font_size = 11
+text = "—"
+
+[node name="WeaponsPanel" type="Panel" parent="."]
+offset_left = 754.0
+offset_top = 486.0
+offset_right = 1272.0
+offset_bottom = 712.0
+theme_override_styles/panel = SubResource("bottom_panel_style")
+
+[node name="Box" type="VBoxContainer" parent="WeaponsPanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="WeaponsPanel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "WAFFEN"
+
+[node name="Divider" type="Control" parent="WeaponsPanel/Box"]
+custom_minimum_size = Vector2(180, 10)
+layout_mode = 2
+script = ExtResource("2_dd")
+length = 180.0
+
+[node name="TileGrid" type="GridContainer" parent="WeaponsPanel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="Tile1" type="PanelContainer" parent="WeaponsPanel/Box/TileGrid"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("tile1_style")
+
+[node name="TileBox" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile1"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox/Top"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+texture_filter = 1
+visible = false
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Name" type="Label" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox/Top/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "— leer —"
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="BarBg" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox/Top/TextCol"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="Fill" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox/Top/TextCol/BarBg"]
+offset_right = 0.0
+offset_bottom = 5.0
+color = Color(0.784314, 0.658824, 0.337255, 1)
+
+[node name="SocketsRow" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile1/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Tile2" type="PanelContainer" parent="WeaponsPanel/Box/TileGrid"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("tile2_style")
+
+[node name="TileBox" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile2"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox/Top"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+texture_filter = 1
+visible = false
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Name" type="Label" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox/Top/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "— leer —"
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="BarBg" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox/Top/TextCol"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="Fill" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox/Top/TextCol/BarBg"]
+offset_right = 0.0
+offset_bottom = 5.0
+color = Color(0.784314, 0.658824, 0.337255, 1)
+
+[node name="SocketsRow" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile2/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Tile3" type="PanelContainer" parent="WeaponsPanel/Box/TileGrid"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("tile3_style")
+
+[node name="TileBox" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile3"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox/Top"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+texture_filter = 1
+visible = false
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Name" type="Label" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox/Top/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "— leer —"
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="BarBg" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox/Top/TextCol"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="Fill" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox/Top/TextCol/BarBg"]
+offset_right = 0.0
+offset_bottom = 5.0
+color = Color(0.784314, 0.658824, 0.337255, 1)
+
+[node name="SocketsRow" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile3/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Tile4" type="PanelContainer" parent="WeaponsPanel/Box/TileGrid"]
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("tile4_style")
+
+[node name="TileBox" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile4"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox/Top"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+texture_filter = 1
+visible = false
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
+
+[node name="Name" type="Label" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox/Top/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "— leer —"
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="BarBg" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox/Top/TextCol"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="Fill" type="ColorRect" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox/Top/TextCol/BarBg"]
+offset_right = 0.0
+offset_bottom = 5.0
+color = Color(0.784314, 0.658824, 0.337255, 1)
+
+[node name="SocketsRow" type="HBoxContainer" parent="WeaponsPanel/Box/TileGrid/Tile4/TileBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BossPanel" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 176.0
+offset_top = 44.0
+offset_right = 616.0
+offset_bottom = 102.0
+theme_override_styles/panel = SubResource("boss_panel_style")
+
+[node name="Box" type="VBoxContainer" parent="BossPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 3
+
+[node name="Head" type="HBoxContainer" parent="BossPanel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BossNameLabel" type="Label" parent="BossPanel/Box/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.85098, 0.372549, 0.270588, 1)
+theme_override_font_sizes/font_size = 14
+text = "Boss"
+
+[node name="BossHpLabel" type="Label" parent="BossPanel/Box/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.87, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 / 0"
+
+[node name="BossShieldBg" type="ColorRect" parent="BossPanel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="BossShieldFill" type="ColorRect" parent="BossPanel/Box/BossShieldBg"]
+unique_name_in_owner = true
+offset_right = 0.0
+offset_bottom = 6.0
+color = Color(0.435294, 0.713726, 0.847059, 1)
+
+[node name="BossHullBg" type="ColorRect" parent="BossPanel/Box"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+color = Color(0.05, 0.07, 0.05, 1)
+
+[node name="BossHullFill" type="ColorRect" parent="BossPanel/Box/BossHullBg"]
+unique_name_in_owner = true
+offset_right = 0.0
+offset_bottom = 12.0
+color = Color(0.47451, 0.694118, 0.517647, 1)
+
+[node name="ChipBanner" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 380.0
+offset_top = 50.0
+offset_right = 900.0
+offset_bottom = 96.0
+theme_override_styles/panel = SubResource("banner_style")
+
+[node name="ChipBannerLabel" type="Label" parent="ChipBanner"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "CHIP BESTÜCKEN"
