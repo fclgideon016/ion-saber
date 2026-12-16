@@ -23,9 +23,9 @@ grow_vertical = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.62
 grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 0
 mouse_filter = 0
 color = Color(0.02, 0.03, 0.02, 0.8)
 
@@ -33,7 +33,7 @@ color = Color(0.02, 0.03, 0.02, 0.8)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.62
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -64,12 +64,34 @@ mouse_filter = 2
 script = ExtResource("2_dd")
 length = 220.0
 
+[node name="InventoryTitle" type="Label" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "CHIP-INVENTAR — Klick: Chip einsetzen"
+
+[node name="InventoryBox" type="HBoxContainer" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="InventoryHint" type="Label" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+text = " "
+
 [node name="Hint" type="Label" parent="Root/Center/Panel/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
-text = "Der Kampf läuft im Echtzeit-Loop weiter (keine taktische Pause)."
+text = "Der Kampf ist pausiert, solange das Menü offen ist."
 
 [node name="ControlsButton" type="Button" parent="Root/Center/Panel/Box"]
 unique_name_in_owner = true

@@ -15,6 +15,9 @@ signal to_start_requested
 signal quit_requested
 signal menu_toggled(open: bool)  ## M4c-Feedback: Öffnen/Schließen pausiert zusätzlich.
 signal bot_toggled  ## M6: Simulations-Bot umschalten (F9 parallel möglich).
+## M5 (Nutzerbeschluss): Klick auf einen belegten Inventar-Slot — der Chip
+## wird zur Auswahl gestellt (Chip-Modus im HUD) und in eine Waffe umgesockelt.
+signal inventory_chip_clicked(index: int)
 
 const GAME_MENU_SCENE := preload("res://scenes/ui/game_menu.tscn")
 
@@ -25,6 +28,8 @@ static func create() -> GameMenu:
 
 
 @onready var _fullscreen_button: Button = %FullscreenButton
+@onready var _inventory_box: HBoxContainer = %InventoryBox
+@onready var _inventory_hint: Label = %InventoryHint
 
 
 func setup() -> void:
@@ -75,3 +80,56 @@ func _close() -> void:
 		return
 	visible = false
 	menu_toggled.emit(false)
+
+
+## M5: Inventar-Slots (6) neu zeichnen — belegt = Chip-Icon (klickbar, Tooltip),
+## leer = Raute. Rebuild statt Update, damit Tooltips nicht mehrfach haengen.
+func refresh_inventory(ids: Array) -> void:
+	if _inventory_box == null:
+		return
+	for c in _inventory_box.get_children():
+		_inventory_box.remove_child(c)
+		c.queue_free()
+	for i in RunState.CHIP_INVENTORY_MAX:
+		var slot := PanelContainer.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.09, 0.12, 0.09)
+		style.border_color = Color(ArtDeco.BRASS.r, ArtDeco.BRASS.g, ArtDeco.BRASS.b, 0.4)
+		style.set_border_width_all(1)
+		style.set_content_margin_all(6)
+		slot.add_theme_stylebox_override("panel", style)
+		slot.custom_minimum_size = Vector2(44, 44)
+		_inventory_box.add_child(slot)
+		var icon := TextureRect.new()
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if i < ids.size():
+			var chip_id: StringName = ids[i]
+			icon.texture = ArtDeco.CHIP_ICONS.get(chip_id)
+			slot.mouse_filter = Control.MOUSE_FILTER_STOP
+			var index := i
+			slot.gui_input.connect(func(event: InputEvent):
+				if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+					inventory_chip_clicked.emit(index))
+			var chip: ChipData = ChipsDB.get_by_id(chip_id)
+			if chip != null and Tooltip.instance != null:
+				var title: String = chip.display_name
+				var info_text: String = chip.mechanic_text
+				Tooltip.instance.attach_provider(slot, func():
+					return {"title": title, "lines": [
+						{"text": info_text, "color": ArtDeco.PARCHMENT},
+						{"text": "Klick: Chip in eine Waffe einsetzen (freier Sockel nötig)", "color": ArtDeco.MUTED},
+					]})
+		else:
+			icon.texture = ArtDeco.SOCKET_TEXTURE
+			icon.custom_minimum_size = Vector2(28, 28)
+			icon.modulate = Color(1, 1, 1, 0.4)
+		slot.add_child(icon)
+
+
+## M5: Hinweis-Zeile unter dem Inventar (Feedback beim Umsockeln — das
+## Chip-Banner des HUD liegt unter dem Menue und waere hier unsichtbar).
+func set_inventory_hint(msg: String, color: Color) -> void:
+	if _inventory_hint != null:
+		_inventory_hint.text = msg
+		_inventory_hint.add_theme_color_override("font_color", color)

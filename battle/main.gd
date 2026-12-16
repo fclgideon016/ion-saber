@@ -37,6 +37,7 @@ var artifact_picker: ArtifactPicker = null  ## P2c: 1-aus-3-Artefakt-Wahl
 var _pending_chip: ChipData = null       ## gewählter Chip im Equipping-Modus
 var _pending_offers: Array = []          ## Picker-Angebote (Rechtsklick-Abbruch zeigt sie erneut)
 var _pending_credits_fallback := 0
+var _pending_from_inventory := -1        ## M5: Index im Inventar (Umsockeln via Menü)
 var _artifact_after_chip := false        ## P2c: verkettete Picker an Knoten 5/11
 var _shipyard_after_pickers := false     ## Werft NACH dem Chip-Picker (Knoten 8/14)
 var _overlay: CanvasLayer = null
@@ -75,6 +76,8 @@ func _ready() -> void:
 	game_menu.quit_requested.connect(func(): get_tree().quit())
 	game_menu.menu_toggled.connect(_on_menu_toggled)
 	game_menu.bot_toggled.connect(_toggle_bot)
+	## M5: Inventar-Slots im Menü — Klick startet den Chip-Modus (Umsockeln).
+	game_menu.inventory_chip_clicked.connect(_on_inventory_chip_clicked)
 	add_child(game_menu)
 	# M4c: eigener Startbildschirm statt Overlay — tooltip-faehig.
 	# Editor-Umbau MR7: Szene instanziert (create()-Fabrik, setup() entfaellt).
@@ -176,6 +179,8 @@ func _toggle_menu() -> void:
 
 func _on_menu_toggled(open: bool) -> void:
 	Engine.time_scale = 0.0 if open else RunState.speed
+	if open and game_menu != null:
+		game_menu.refresh_inventory(RunState.chip_inventory)  ## M5: Inventar frisch
 
 
 func _on_to_start() -> void:
@@ -301,6 +306,23 @@ func _on_weapon_tile_clicked(slot: int) -> void:
 
 ## M5 (Nutzerbeschluss): Chip von einer Waffe abnehmen — kostenlos, ins
 ## Inventar (max. 6 Slots). Bei vollem Inventar bleibt der Chip gesteckt.
+## M5: Inventar-Chip gewählt (Spielmenü) — Chip-Modus im HUD; der Kampf
+## pausiert (Menü offen), das HUD bleibt bedienbar → Klick auf eine Kachel.
+func _on_inventory_chip_clicked(index: int) -> void:
+	if player == null or index < 0 or index >= RunState.chip_inventory.size():
+		return
+	if player.total_free_sockets() == 0:
+		game_menu.set_inventory_hint("Keine freien Sockel — erst Waffe aufrüsten/Tier erhöhen", ArtDeco.DANGER)
+		return
+	var chip_id: StringName = RunState.chip_inventory[index]
+	var chip: ChipData = ChipsDB.get_by_id(chip_id)
+	if chip == null:
+		return
+	_pending_chip = chip
+	_pending_from_inventory = index
+	hud.enter_chip_mode(chip.display_name)
+
+
 func _on_chip_remove_requested(slot_index: int, chip_index: int) -> void:
 	if player == null:
 		return
@@ -323,6 +345,17 @@ func _equip_pending_chip(slot: int) -> bool:
 	if not player.socket_chip(slot, _pending_chip.id):
 		hud.flash_socket_reject(slot)  # „Sockel voll“/„leerer Slot“ — Auswahl bleibt
 		return false
+	if _pending_from_inventory >= 0:
+		## M5: Umsockeln aus dem Inventar — KEIN Picker-Weiterschalten
+		## (Knoten-Flow lief bereits; Chip verlässt das Inventar).
+		RunState.chip_from_inventory(_pending_from_inventory)
+		_pending_from_inventory = -1
+		_pending_chip = null
+		hud.exit_chip_mode()
+		if game_menu != null and game_menu.visible:
+			game_menu.refresh_inventory(RunState.chip_inventory)
+			game_menu.set_inventory_hint("Chip in Waffe %d eingesetzt — weitere Chips oder Zurück (Esc)" % (slot + 1), ArtDeco.ION)
+		return true
 	_pending_chip = null
 	hud.exit_chip_mode()
 	_continue_after_chips()
@@ -334,6 +367,12 @@ func _on_chip_mode_cancelled() -> void:
 	## der Picker öffnet sich erneut mit denselben Angeboten.
 	_pending_chip = null
 	hud.exit_chip_mode()
+	if _pending_from_inventory >= 0:
+		## M5: Inventar-Abbruch — Chip BLEIBT im Inventar (kein Picker nötig).
+		_pending_from_inventory = -1
+		if game_menu != null and game_menu.visible:
+			game_menu.set_inventory_hint("Abgebrochen — Chip bleibt im Inventar", ArtDeco.MUTED)
+		return
 	if chip_picker != null:
 		chip_picker.show_picker(RunState.node_index - 1, _pending_offers, _pending_credits_fallback)
 
