@@ -95,27 +95,40 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 
 ## 3. Präsentation (1280×720)
 
-- Eigenes Schiff links unten (4 sichtbare Waffenslots), Gegner rechts oben, seitliches
-  HUD; **keine Schiffsbewegung** — Dynamik über Projektile, Strahlen, Muzzle-Flashes,
-  Einschlänge, Schilde, Partikel.
-- **Geometrischer Art-Déco-Stil (Stil-Umbau, dokumentierte Abweichung §8):** scharfe
-  Vektor-/Polygon-Formen statt Pixel-Raster — keine Nearest-Neighbor-Pflicht, kein
-  Dithering, kein Ruß/Abrieb; weiter untersagt: Blur/Glow. Tiefe durch mehrschichtige
-  Flächen, harte Schattierungen und feine goldene Trennlinien. Palette: sehr dunkles
-  Grün, Gunmetal, mattes Schiefergrau, Messing/Gold (#C8A856 / #9E7E38), klare
-  Funktionsfarben. Zentrale Kapselung (Palette, Rahmen-, Button-Styles, geometrische
-  Zeichenhelfer) im Style-Helper `ui/artdeco.gd`.
-- Schiffe/Gegner als gestufte Deco-Silhouetten per `_draw()` — transparente
-  Platzhalter-Texturen in den früheren Texturmaßen halten die Hitbox-Mechanik
-  (`texture.get_size()`) exakt unverändert. Anatomie je Typ: klarer Bug,
-  Rumpf, Flügel/Stützstreben, Heck-Triebwerke (dunkles Gehäuse + heller
-  Energiekern); Flächenschichtung (dunkler Grund/Schattenkante, Gunmetal-Basis,
-  Schiefer-Deck, heller Kern), harte Licht-/Schattenkante je Rumpfseite
-  (Lichtquelle oben links), Messing-Zierleisten; Merkmale: Spielerkreuzer mit
-  4 Waffen-Aufnahmen (besetzt = ION-leuchtend, Redraw bei Kauf), Fregatte mit
-  Bug-Kanone, Korvette mit Schild-Ring + Projektoren, Artillerie mit 2 schweren
-  Türmen, Overlord mit Sunburst-Bug + 3 Türmen + Brückenaufbau. Kampffeld:
-  dunkle geometrische Sternkarte, Radar-Zirkel, Messing-Doppelrahmen.
+- **Kampfscreen-Layout (Pixel-Umbau):** Kampffeld in **Seitenansicht 1280×480**
+  (obere 2/3): Spielerschiff links (Bug nach rechts), Gegner-Staffeln rechts
+  gestaffelt (Bug nach links); unteres 1/3 = **HUD 1280×240** mit zwei Panels
+  (links „Schiff & Crew", rechts „Waffen & Drohnen") plus schlanker
+  **Kopf-Streifen** (1280×34: Knoten, Debuff-Platzhalter, Tempo, Credits,
+  Timer, MENÜ). **Keine Schiffsbewegung** — Dynamik über Projektile, Strahlen,
+  Muzzle-Flashes, Einschläge, Schilde, Partikel.
+- **Kleine Schiffe als Pixel-Art-Sprites (Seitenansicht):** Basismaße 24×16 bis
+  40×24 Pixel, generiert durch die deterministische Pillow-Pipeline
+  `tools/gen_sprites.py` → `assets/sprites/*.png` (Spielercruiser 36×22,
+  5 Gegnertypen, Projektile, 4-Frame-Explosionen, Drohnen-Icon, Schild-Rand);
+  klar gestufte Art-Déco-Silhouetten, 1-px-Kontur, Licht oben, Messing-Akzente;
+  lesbar bei 1×/2×/4×. Anzeige-Skalen: Spieler ×2 (72×44), Gegner-Basis ×2 mit
+  Tier-Staffelung, Projektile ×2, Explosionen ×2 (Nearest-Neighbor).
+- **Geometrischer Art-Déco-Stil als Pixel-Art (Nutzerbeschluss):** gestufte
+  Kanten/Ziggurat-Absätze, Symmetrie, Sunburst-/Medallion-Motive,
+  Flächenschichtung — als scharfe Pixel-Stufen (Nearest-Neighbor,
+  `default_texture_filter=0`); kein Blur/Glow, keine verwaschene Skalierung.
+  Palette 1:1 aus dem Style-Helper `ui/artdeco.gd`: dunkles Grün #0d1410,
+  Gunmetal #232a2e, Schiefer #39424a, Messing #C8A856 / #9E7E38, klare
+  Funktionsfarben (Hülle, Schild, Ion, Kinetik, Krit, Credits, Gefahr).
+- **Synchronisierte Hitboxen & Schilde:** Hitbox, Schildring und Projektil-
+  einschläge sind an die **echten Sprite-Maße** synchronisiert —
+  `contains_point()` nutzt `texture.get_size() × scale` (Spieler −(4,4),
+  Gegner −(2,2)), der Schildring legt `radius = Sprite-Diagonale × 0,5 × scale
+  + 2` um das Schiffszentrum, Gegner-Mündung an der Bugspitze (`(-w/2, 0) ×
+  scale`), Spieler-Mündungen an den 4 Slot-Aufnahmen.
+- **Schiffs-Statusanzeigen:** Mini-Balken (Hülle/Schild) über regulären
+  Gegnern, Boss-Balken im HUD; kompakte Werte-Übersicht im linken HUD-Panel
+  (Hülle/Schild/Energie/Moral + 5 feste Crew-Plätze + 9 Stats).
+- **Crew & Drohnen (Struktur+UI ohne Effekt, Nutzerbeschluss):** 5 feste
+  Crew-Positionen ohne Drag & Drop (`core/crew_db.gd`, Neutral-Boni +0 %,
+  Mechanik Phase 3), 2 Drohnen-Slots als Platzhalter, Knoten-Debuffs
+  (z. B. Ionensturm) als Label-Platzhalter im Kopf-Streifen.
 - Code-erzeugtes UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
 - **UI-Rahmenwerk (MR5):** Panels, Karten, Buttons und Tooltips tragen echte
   gestufte Deco-Rahmen — Treppenstufen-Ecken (Ziggurat, 2 Stufen), Doppellinien
@@ -124,17 +137,17 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
   Ornament-Trenner (Medallion + Strahlen + Dreiecks-Abschlüsse) unter Titeln
   und zwischen Blöcken; Buttons mit zustandsabhängiger Stufenkontur
   (normal/hover/pressed/disabled). Alles zentral in `ui/artdeco.gd`, gezeichnet
-  per `draw`-Signal auf dem Panel (immer unter dem Content, resize-sicher,
-  verlustfrei skalierend).
-  Offen (Phase 3): Sternenkarte/Run-Navigation mit Knoten-Medaillons, Ionenschmiede.
+  per `draw`-Signal auf dem Panel (immer unter dem Content, resize-sicher).
+  Editor-editierbare Deco-Klassen (Phase B): `DecoDivider`, `DecoButton`,
+  `DecoPanel`. Offen (Phase 3): Sternenkarte/Run-Navigation mit
+  Knoten-Medaillons, Ionenschmiede.
 - **Sound:** schwerer, rauher Industrial-Art-Deco-Sound; Rate-Limiting auf häufige
   Trigger; akustische Priorisierung (Schildbruch, Kill, Boss-Salve, Schmiede, Sieg);
   Audio-Schicht über Events-Signale + Player-Pool + Bus-Routing.
-- **VFX & Screenshake:** Projektile (spitze Diamond-Formen), gezackte Kettenblitze,
-  Fokus-Strahlen, sternförmige Muzzle-Flashes, Schild-Impacts/-Bruch (Sechseck-Ringe),
-  Sekundär-Detonationen, dreieckige Partikel-Bursts — alles scharf geometrisch.
-  Screenshake bei wuchtigen Ereignissen; bei 2×/4× proportional gedämpft und zeitlich
-  gerafft.
+- **VFX & Screenshake:** Pixel-Projektile (Ion/Kinetik), gezackte Kettenblitze,
+  Fokus-Strahlen, Schild-Impacts/-Bruch (Sechseck-Ringe), Sekundär-Detonationen,
+  4-Frame-Pixel-Explosionen — scharf gestuft, kein Blur. Screenshake bei
+  wuchtigen Ereignissen; bei 2×/4× proportional gedämpft und zeitlich gerafft.
 
 ## 4. Gameplay-Loop
 
@@ -384,12 +397,18 @@ gdparse 0 Fehler pro Commit, visuelle Abnahme per Screenshot.
 - **Bekannte Zweikanaligkeit Chips:** Mechanik-Werte liest der Kampfcode aus den
   `ChipsDB`-Konstanten (TEMPO_DMG_PENALTY u. a.), `.tres` spiegeln sie —
   TODO(mr7): einen Kanon schaffen
-- **Invariante (unverändert, bewusst geschützt):** Texturmaße-Kette
-  `texture.get_size()` / `ArtDeco.enemy_frame_size()` / Hitbox-Skalen — IDs und
-  Werte der Daten sind identisch geblieben, Hitboxen exakt wie vor dem Umbau
+- **Hitbox-Invariante (Pixel-Umbau, M2):** keine transparenten Platzhalter mehr —
+  Hitboxen/Schilde/Mündungen sind an die **echten Sprite-Maße** synchronisiert
+  (`texture.get_size()` × Anzeige-Scale, siehe §3). Die Texturmaße-Kette bleibt
+  die Invariante: IDs und Werte der Daten sind identisch geblieben
 
-**Phase B — Screens → `.tscn` (geplant):** Reihenfolge start_screen → game_menu →
-chip_picker/artifact_picker → tooltip → controls_view → shipyard → hud →
-battle/main (battlefield bleibt Logik-Skript). Strikte Regel Spec §5 bleibt:
-`setup()` vor `add_child()`. Gezeichnete Ornamente/Silhouetten (`artdeco.gd`)
-bleiben Skript, hängen aber an editor-editierbaren Knoten.
+**Phase B — Screens → `.tscn` (PAUSIERT, Nutzerbeschluss „Pixel sofort, ganz"):
+zugunsten des Pixel-Umbaus zurückgestellt; bereits erledigt:** start_screen,
+game_menu, chip_picker, artifact_picker als `.tscn` mit @tool-Deco-Klassen
+(`DecoDivider`, `DecoButton`, `DecoPanel` — zeichnen bereits im Editor).
+**Noch offen (nach dem Pixel-Umbau klären):** tooltip, controls_view, shipyard
+als `.tscn` im Pixel/Deco-Look; HUD liegt als Code-Gerüst neu vor (M3) und kann
+später in eine `.tscn` überführt werden. battle/main bleibt Logik-Skript.
+Strikte Regel Spec §5 bleibt: `setup()` vor `add_child()`. Gezeichnete
+Ornamente (`artdeco.gd`) bleiben Skript, hängen aber an editor-editierbaren
+Knoten.

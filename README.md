@@ -15,8 +15,12 @@ Tierstufe, Reparatur).
 - **Auto-Kampf ohne Timer:** Sieg = alle Gegner besiegt, Niederlage = Hülle 0;
   Notfall-Sicherung ab 90 s (eskalierender Gegner-Schaden); Todesanimationen für
   Spieler- und Gegnerschiffe; Sieg räumt Projektile (keine nachträglichen Tode)
-- **Zentriertes 4:3-Kampffeld (960×720)** zwischen zwei HUD-Säulen: Stats links
-  (9 additive Stats, live), Status/Waffen/Aktionen rechts — alles per Code erzeugt
+- **Pixel-Umbau-Layout:** Kampffeld in Seitenansicht 1280×480 (obere 2/3) —
+  Spielerschiff links (Bug rechts), Gegner-Staffeln rechts (Bug links);
+  unteres 1/3 = HUD (links „Schiff & Crew“ mit Hülle/Schild/Energie/Moral,
+  5 festen Crew-Plätzen und 9 Stats, rechts „Waffen & Drohnen“ mit
+  Nachlade-Status); schlanker Kopf-Streifen (Knoten/Debuff/Tempo/Credits) —
+  alles per Code erzeugt
 - **Lebens-/Schildbalken** über regulären Gegnern; großer Art-Deco-**Bossbalken**
   (Name, HP-Zahlen, Schildleiste) beim Overlord-Verband an Knoten 16
 - **Rechteck-Hitboxen exakt auf den Sprites**, Sub-Stepping gegen Tunneling bei 2×/4×
@@ -96,8 +100,10 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 
 ## Technik
 
-- Logisch 1280×720, `canvas_items`-Stretch + `keep`-Aspect, Linear-Filter
-  (Vektor-Stil, sauberes Rendering auch bei 2560×1440), komplett code-erzeugtes
+- Logisch 1280×720, `canvas_items`-Stretch + `keep`-Aspect, **Nearest-Neighbor-
+  Filter** (`default_texture_filter=0`, scharfe Pixel-Art auch skaliert),
+  Pixel-Sprites aus der deterministischen Pillow-Pipeline `tools/gen_sprites.py`
+  (→ `assets/sprites/`, Art-Déco-Palette, austauschbar), komplett code-erzeugtes
   UI, Vollbild als Fenster-Standard
 - Autoloads: `Events` (Signal-Bus), `RunState` (zentraler Run-Zustand, atomarer
   `reset_run()`)
@@ -111,11 +117,13 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 
 ```
 autoload/   Events, RunState
-core/       Datenklassen, Datenbank-Loader, Stat-System
+core/       Datenklassen, Datenbank-Loader, Stat-System, Crew
 data/       .tres-Daten: enemies/ groups/ weapons/ items/ chips/ artifacts/
+assets/     Pixel-Art-Sprites (Art-Déco-Palette, aus tools/gen_sprites.py)
+tools/      gen_sprites.py — deterministische Pixel-Sprite-Pipeline (Pillow)
 battle/     Kampffeld, Schiffe, Projektile, VFX
 ui/         Art-Déco-Theme-Helper + Code-erzeugte Ansichten (Start, Steuerung,
-            Menü, Werft, HUD, Tooltip)
+            Menü, Werft, HUD, Tooltip) + @tool-Deco-Klassen
 docs/       Zusammenfassung der Gesamtspezifikation
 ```
 
