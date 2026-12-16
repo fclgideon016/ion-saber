@@ -30,6 +30,7 @@ ION = (0x8f, 0xe6, 0xa3, 255)         # Ionenschaden/Triebwerke
 ION_D = (0x4f, 0x8f, 0x63, 255)       # Ionenschatten
 KINETIC = (0xd8, 0x8a, 0x5a, 255)     # kinetischer Schaden
 SHIELD = (0x6f, 0xb6, 0xd8, 255)      # Schild
+HULL = (0x79, 0xb1, 0x84, 255)        # Huelle
 DANGER = (0xd9, 0x5f, 0x45, 255)      # Explosion
 CRIT = (0xff, 0xd9, 0x7a, 255)        # heiße Kernpunkte
 WHITE = (0xff, 0xff, 0xff, 255)
@@ -503,6 +504,225 @@ def weapon_taktischer_taktgeber():
     save(g, "weapon_taktischer_taktgeber.png")
 
 
+# ---- HUD-Icons: Stats, Chips, Sockel ----------------------------------------
+## Kleine, einpraegsame Art-Deco-Piktogramme (12x12 bzw. 9x9) — geometrische
+## Grundformen (Oktagon/Ring/Chevron/Stern), Funktionsfarbe = Bedeutung.
+
+def octagon(g, fill, outline_c=None, top_light=None, trim=None):
+    """Deco-Oktagon (12x12, cy=6) — gefuellt oder als Ring."""
+    x0, x1, cy = 2, 9, 6
+    rows = [(x0 + 2, x1 - 2), (x0 + 1, x1 - 1), (x0, x1), (x0, x1),
+            (x0, x1), (x0, x1), (x0, x1), (x0, x1), (x0 + 1, x1 - 1),
+            (x0 + 2, x1 - 2)]
+    for i, (a, b) in enumerate(rows):
+        y = cy - 4 + i
+        if fill is not None:
+            g.hline(a, b, y, fill)
+        else:
+            g.put(a, y, outline_c)
+            g.put(b, y, outline_c)
+    if fill is not None:
+        g.hline(x0, x1, cy - 4, outline_c)
+        g.hline(x0, x1, cy + 5, outline_c)
+        if top_light:
+            g.hline(x0 + 1, x1 - 1, cy - 3, top_light)
+        if trim:
+            g.hline(x0 + 1, x1 - 1, cy, trim)
+
+
+def ring(g, cx, cy, r, c):
+    for a in range(0, 360, 15):
+        x = round(cx + r * math.cos(math.radians(a)))
+        y = round(cy + r * math.sin(math.radians(a)))
+        g.put(x, y, c)
+
+
+def stat_icons():
+    """9 Stat-Symbole (12x12) fuer die linke HUD-Stats-Tabelle."""
+    # Schaden: Pfeil nach rechts (kinetisch)
+    g = Grid(12, 12)
+    g.hline(1, 6, 6, KINETIC)
+    g.hline(6, 7, 5, KINETIC)
+    g.hline(6, 7, 7, KINETIC)
+    g.put(8, 6, KINETIC)
+    g.put(9, 5, KINETIC)
+    g.put(9, 7, KINETIC)
+    g.put(10, 6, WHITE)
+    g.outline()
+    save(g, "stat_schaden.png")
+    # Krit-Chance: Fadenkreuz (Ring + Ticks + Kern)
+    g = Grid(12, 12)
+    ring(g, 6, 6, 4, CRIT)
+    for x, y in ((6, 1), (6, 11), (1, 6), (11, 6)):
+        g.put(x, y, CRIT)
+    g.put(6, 6, PARCHMENT)
+    g.outline()
+    save(g, "stat_krit_chance.png")
+    # Krit-Schaden: Stern (lange Arme + Diagonalen)
+    g = Grid(12, 12)
+    for x, y in ((6, 1), (6, 2), (6, 10), (6, 11), (1, 6), (2, 6), (10, 6), (11, 6)):
+        g.put(x, y, CRIT)
+    for x, y in ((3, 3), (4, 4), (8, 8), (9, 9), (3, 9), (4, 8), (8, 4), (9, 3)):
+        g.put(x, y, BRASS_DIM)
+    g.put(6, 6, WHITE)
+    g.outline()
+    save(g, "stat_krit_schaden.png")
+    # Tempo: Doppel-Chevron (Ion)
+    g = Grid(12, 12)
+    for i in range(4):
+        g.put(1 + i, 2 + i, ION)
+        g.put(1 + i, 10 - i, ION)
+        g.put(6 + i, 2 + i, ION)
+        g.put(6 + i, 10 - i, ION)
+    g.outline()
+    save(g, "stat_tempo.png")
+    # Huelle: gefuelltes Oktagon
+    g = Grid(12, 12)
+    octagon(g, HULL, outline_c=DARK, top_light=SLATE, trim=BRASS_DIM)
+    g.outline()
+    save(g, "stat_huelle.png")
+    # Schild: Oktagon-Ring
+    g = Grid(12, 12)
+    octagon(g, None, outline_c=SHIELD)
+    g.put(6, 6, SHIELD)
+    g.outline()
+    save(g, "stat_schild.png")
+    # Schild-Regen: Oktagon-Ring + Pfeil nach oben
+    g = Grid(12, 12)
+    octagon(g, None, outline_c=SHIELD)
+    g.hline(5, 7, 7, PARCHMENT)
+    g.hline(6, 6, 4, 6, PARCHMENT) if False else None
+    for y in range(4, 7):
+        g.put(6, y, PARCHMENT)
+    g.put(5, 5, PARCHMENT)
+    g.put(7, 5, PARCHMENT)
+    g.outline()
+    save(g, "stat_s_regen.png")
+    # Reflektor: Wand + ein- und zurueckspringender Pfeil
+    g = Grid(12, 12)
+    for y in range(2, 11):
+        g.put(9, y, BRASS_DIM)
+    g.hline(1, 6, 6, DANGER)
+    g.put(7, 5, DANGER)
+    g.put(7, 7, DANGER)
+    g.put(8, 6, DANGER)
+    g.put(6, 4, PARCHMENT)
+    g.put(5, 3, PARCHMENT)
+    g.put(6, 8, PARCHMENT)
+    g.put(5, 9, PARCHMENT)
+    g.outline()
+    save(g, "stat_reflektor.png")
+    # Huelle-Regen: gefuelltes Oktagon + Plus
+    g = Grid(12, 12)
+    octagon(g, HULL, outline_c=DARK, top_light=SLATE)
+    g.hline(4, 8, 6, PARCHMENT)
+    for y in range(4, 9):
+        g.put(6, y, PARCHMENT)
+    g.outline()
+    save(g, "stat_h_regen.png")
+
+
+def chip_icons():
+    """8 Chip-Symbole (12x12) fuer Waffen-Kacheln und Inventar."""
+    # Brecher-Chip: Schild-Ring mit Durchbruchs-Pfeil
+    g = Grid(12, 12)
+    ring(g, 6, 6, 4, BRASS)
+    for i, (x, y) in enumerate(((1, 10), (2, 9), (3, 8), (4, 7), (5, 6),
+                                (6, 5), (7, 4), (8, 3), (9, 2))):
+        g.put(x, y, KINETIC)
+    g.put(8, 2, WHITE)
+    g.put(9, 3, WHITE)
+    g.outline()
+    save(g, "chip_brecher.png")
+    # Kaskaden-Chip: Blitz-Zickzack
+    g = Grid(12, 12)
+    for x, y in ((7, 1), (6, 2), (7, 3), (5, 4), (4, 5), (5, 6), (6, 7),
+                 (4, 8), (3, 9), (2, 10)):
+        g.put(x, y, ION)
+    g.put(7, 1, CRIT)
+    g.put(7, 7, ION_D)
+    g.put(8, 8, ION_D)
+    g.outline()
+    save(g, "chip_kaskaden.png")
+    # Krit-Chip: Vierpass-Stern
+    g = Grid(12, 12)
+    for x, y in ((6, 1), (6, 2), (6, 10), (6, 11), (1, 6), (2, 6), (10, 6), (11, 6)):
+        g.put(x, y, CRIT)
+    for x, y in ((4, 4), (5, 5), (7, 7), (8, 8), (4, 8), (5, 7), (7, 5), (8, 4)):
+        g.put(x, y, BRASS)
+    g.put(6, 6, WHITE)
+    g.outline()
+    save(g, "chip_krit.png")
+    # Kryo-Chip: Asterisk (Eiskristall)
+    g = Grid(12, 12)
+    for y in range(2, 11):
+        g.put(6, y, SHIELD)
+    for i in range(4):
+        g.put(3 + i, 3 + i, SHIELD)
+        g.put(8 - i, 3 + i, SHIELD)
+        g.put(3 + i, 8 - i, SHIELD)
+        g.put(8 - i, 8 - i, SHIELD)
+    g.put(6, 6, PARCHMENT)
+    g.outline()
+    save(g, "chip_kryo.png")
+    # Resonanz-Chip: Doppel-Ring mit Kern
+    g = Grid(12, 12)
+    ring(g, 6, 6, 4, BRASS)
+    ring(g, 6, 6, 2, BRASS_DIM)
+    g.put(6, 6, CRIT)
+    g.outline()
+    save(g, "chip_resonanz.png")
+    # Saug-Chip: Tropfen + einwaerts gerichteter Pfeil
+    g = Grid(12, 12)
+    g.put(9, 3, HULL)
+    g.put(9, 9, HULL)
+    g.rect(8, 4, 10, 8, HULL)
+    g.rect(9, 5, 10, 7, HULL)
+    g.put(10, 6, SLATE)
+    g.hline(1, 5, 6, DANGER)
+    g.put(6, 5, DANGER)
+    g.put(6, 7, DANGER)
+    g.put(6, 6, CRIT)
+    g.outline()
+    save(g, "chip_saug.png")
+    # Splitter-Chip: Kern mit 4 Splitter-Pfeilen
+    g = Grid(12, 12)
+    for x, y in ((3, 3), (9, 3), (3, 9), (9, 9)):
+        g.put(x, y, KINETIC)
+    for x, y in ((4, 4), (8, 4), (4, 8), (8, 8)):
+        g.put(x, y, BRASS_DIM)
+    g.put(6, 6, KINETIC)
+    g.put(6, 6, KINETIC)
+    for x, y in ((1, 1), (11, 1), (1, 11), (11, 11)):
+        g.put(x, y, KINETIC)
+    g.outline()
+    save(g, "chip_splitter.png")
+    # Turbo-Chip: Messing-Ring + Ion-Doppelchevron
+    g = Grid(12, 12)
+    ring(g, 6, 6, 5, BRASS)
+    for i in range(2):
+        g.put(4 + i, 5 - i + i, ION)
+    for i in range(3):
+        g.put(3 + i, 4 + i, ION)
+        g.put(3 + i, 8 - i, ION)
+        g.put(6 + i, 4 + i, ION)
+        g.put(6 + i, 8 - i, ION)
+    g.outline()
+    save(g, "chip_turbo.png")
+
+
+def socket_icon():
+    """Leerer Sockel (9x9, Rauten-Ring) fuer die Sockel-Reihe an den Kacheln."""
+    g = Grid(9, 9)
+    for y in range(9):
+        for x in range(9):
+            if abs(x - 4) + abs(y - 4) == 4:
+                g.put(x, y, BRASS_DIM)
+    g.put(4, 4, GUNMETAL_D)
+    g.outline()
+    save(g, "socket_icon.png")
+
+
 def shield_rim():
     """14x14 Schild-Blase (Pixel-Ring) — Radius je Schiff per Skalierung."""
     g = Grid(14, 14)
@@ -541,4 +761,7 @@ if __name__ == "__main__":
     weapon_siphon_pulsar()
     weapon_streusalven_werfer()
     weapon_taktischer_taktgeber()
+    stat_icons()
+    chip_icons()
+    socket_icon()
     print("Fertig.")
