@@ -125,6 +125,18 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 - **Schiffs-Statusanzeigen:** Mini-Balken (Hülle/Schild) über regulären
   Gegnern, Boss-Balken im HUD; kompakte Werte-Übersicht im linken HUD-Panel
   (Hülle/Schild + 5 feste Crew-Plätze + 9 Stats).
+- **HUD dreigeteilt (M5, Nutzerbeschluss):** links „Schiff“ (Hülle/Schild +
+  9 Stats als 3×3-Tabelle mit Pixel-Symbolen), Mitte „Crew“ (5 feste
+  Plätze), rechts „Waffen“ (4 Kacheln mit Waffen-Icon, Nachlade-Balken und
+  Sockel-/Chip-Reihe: leere Sockel als Messing-Rauten, belegte als Chip-Icon
+  mit Tooltip; Chip-Klick = kostenlose Abnahme).
+- **Chip-Umsockeln (M5, Nutzerbeschlüsse: 6 Inventar-Slots, kostenlos,
+  Menü pausiert):** Spielmenü oben (Dim nur bis 62 % Höhe) — das HUD bleibt
+  sichtbar/bedienbar inkl. Tooltips; Inventar-Slots im Menü, Klick startet
+  den Chip-Modus zum Umsockeln; der Knoten-Flow wird dabei nicht
+  weitergeschaltet (kein Picker-Resume). `RunState.chip_inventory` (max. 6),
+  `Events.chip_unsocketed`, Gamelog-Buchung; Bots sockeln nie um —
+  Bot-Messreihen bleiben vergleichbar.
 - **Crew (Struktur+UI ohne Effekt, Nutzerbeschluss):** 5 feste Crew-Positionen
   ohne Drag & Drop (`core/crew_db.gd`, Neutral-Boni +0 %, Mechanik Phase 3),
   Knoten-Debuffs (z. B. Ionensturm) als Label-Platzhalter im Kopf-Streifen.

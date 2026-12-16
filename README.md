@@ -17,9 +17,10 @@ Tierstufe, Reparatur).
   Spieler- und Gegnerschiffe; Sieg räumt Projektile (keine nachträglichen Tode)
 - **Pixel-Umbau-Layout:** Kampffeld in Seitenansicht 1280×480 (obere 2/3) —
   Spielerschiff links (Bug rechts), Gegner-Staffeln rechts (Bug links);
-  unteres 1/3 = HUD (links „Schiff & Crew“ mit Hülle/Schild, 5 festen
-  Crew-Plätzen und 9 Stats, rechts die 4 Waffen-Slots mit Pixel-Icon und
-  Nachlade-Status);
+  unteres 1/3 = HUD dreigeteilt — links „Schiff“ (Hülle/Schild + 9 Stats mit
+  Pixel-Symbolen), Mitte „Crew“ (5 feste Plätze), rechts „Waffen“ (4 Slots
+  mit Pixel-Icon, Nachlade-Status und Sockel-/Chip-Reihe; Chip-Klick =
+  kostenlose Abnahme ins Inventar);
   schlanker Kopf-Streifen (Knoten/Debuff/Tempo/Credits) — alles per Code
   erzeugt. Energie-/Moral-Balken und Drohnen-Slots zurückgestellt (Phase 3)
 - **Lebens-/Schildbalken** über regulären Gegnern; großer Art-Deco-**Bossbalken**
@@ -95,7 +96,7 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 | Maus | Run starten, Waffe wählen, Werft-Käufe/Direkt-Upgrades, Reparatur, Menü-Buttons |
 | Hover | Pause-sichere Tooltips (Waffen, Items, Stats, Gegner, Knoten) |
 | 1 / 2 / 4 | Tempo 1× / 2× / 4× (optional) |
-| Esc | Spielmenü öffnen/schließen — pausiert zusätzlich, kein tree-pause |
+| Esc | Spielmenü öffnen/schließen — pausiert den Kampf (time_scale 0), HUD unten bleibt klickbar |
 | F11 | Vollbild an/aus (Standard: Vollbild) |
 | F9 | Simulations-Bot an/aus (auch im Spielmenü als BOT-Button) |
 
@@ -111,6 +112,11 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 - Daten in `data/` als `.tres`-Ressourcen (Editor-Umbau MR7: Gegner, Gruppen,
   Waffen, Items, Chips, Artefakte im Inspektor editierbar); Datenbanken
   (`core/*_db.gd`) sind Loader mit Cache, API unverändert; strikt `setup()` vor `add_child()`
+- **Chip-Umsockeln (M5):** Chip-Klick an der Waffen-Kachel nimmt ihn kostenlos
+  ins 6-Slot-Inventar im Spielmenü; Inventar-Klick startet den Chip-Modus
+  (Menü pausiert den Kampf, HUD bleibt bedienbar) — Klick auf eine Kachel
+  mit freiem Sockel setzt ihn ein. Buchung im Gamelog (`chips_unsockets`,
+  `chip_inventory_final`); Bots sockeln nie um — Messreihen vergleichbar
 - Tag-Platzhalter-Konvention: `# TODO(tags): [...]` in allen Datenklassen (Spec §2.5)
 - Stat-System additiv: `(Basis + Flat) × (1 + Prozent ÷ 100)` (Spec §2.8)
 
