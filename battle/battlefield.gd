@@ -1,23 +1,23 @@
 class_name Battlefield
 extends Node2D
-## Perspektivisches Kampffeld (Spec §3): eigenes Schiff links unten, Gegner rechts
-## oben gestaffelt und leicht skaliert — keine Schiffsbewegung. Auto-Kampf ohne
+## Kampffeld (Spec §3, Pixel-Umbau): die OBEREN 2/3 des 1280x720-Rasters
+## (1280x480) — eigenes Schiff links in Seitenansicht (Bug nach rechts),
+## Gegner rechts (Bug nach links), keine Schiffsbewegung. Auto-Kampf ohne
 ## regulären Timer (Spec §2.1) mit Notfall-Sicherung ab 90 s.
 
-## HUD-Feedback: 4:3-Kampffeld (960x720) zentriert zwischen den HUD-Säulen —
-## das ganze Feld sitzt bei x=160, damit links/rechts je 152 px Panel Platz haben.
-const FIELD_OFFSET := Vector2(160.0, 0.0)
-## Spieler unten links IM 4:3-Feld (lokale Koordinate, Feld beginnt bei x=0).
-const PLAYER_POS := Vector2(150, 470)
-## Spawn-Slots rechts oben, von vorne (unten, groß) nach hinten (oben, klein).
-## Auf das schmalere 4:3-Feld (960 px) komprimiert: max. x = 825 — selbst der
-## Overlord (~115 px Breite) bleibt innerhalb des Felds (825 + 58 < 960).
+## Pixel-Umbau: Das Feld füllt die volle Breite über dem unteren HUD (720-240).
+const FIELD_OFFSET := Vector2(0.0, 0.0)
+## Spieler links, leicht unter der Feldmitte (Seitenansicht, Bug nach rechts).
+const PLAYER_POS := Vector2(150, 300)
+## Spawn-Slots rechts, von vorne (links, nahe am Spieler) nach hinten gestaffelt.
+## Überlord (40x24 x 2.0 = 80x48 px) bleibt innerhalb des Felds (1000 + 40 < 1280).
 const ENEMY_SLOTS: Array[Vector2] = [
-	Vector2(600, 350), Vector2(760, 330), Vector2(680, 250),
-	Vector2(820, 230), Vector2(720, 160), Vector2(825, 150),
+	Vector2(640, 380), Vector2(820, 360), Vector2(740, 260),
+	Vector2(920, 240), Vector2(800, 140), Vector2(1000, 130),
 ]
-## M4b: Gegner deutlich präsenter im Pixel-Raster, gestaffelt per Slot-Tiefe.
-const ENEMY_BASE_SCALE := 2.6
+## Gegner-Skalierung im Pixel-Raster: kompakte Schiffe (24x16 bis 40x24 Basis
+## x 2.0 = 48x32 bis 80x48 auf dem Schirm), gestaffelt per Slot-Tiefe.
+const ENEMY_BASE_SCALE := 2.0
 ## Zonen-Rampe für den Gegner-Schaden (M4b, TODO(balancing)): Spec-Basisprofile
 ## gelten als Obergrenze; Knoten 1 startet sanft, linear bis zum Endwert.
 ## Messreihe 1 (100 Bot-Runs): Knoten 1–7 ≈ 0 Hüllenverlust (Klippe statt
@@ -75,11 +75,10 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	position = FIELD_OFFSET  # 4:3-Kampffeld zentriert zwischen den HUD-Säulen
+	position = FIELD_OFFSET  # obere 2/3 — das untere HUD liegt auf CanvasLayer 10
 	_rng.randomize()
-	## Art-Déco-Umbau: dunkler geometrischer Hintergrund (Sternkarte, Radar-
-	## Zirkel, Sunburst, Messing-Doppelrahmen) als Node2D mit eigenem _draw —
-	## Feld 960x720, identische Geometrie wie die frühere Pixel-Textur.
+	## Art-Déco-Hintergrund (Sternkarte, Radar-Zirkel, Sunburst, Messing-
+	## Doppelrahmen) als Node2D mit eigenem _draw — Feld 1280x480 (obere 2/3).
 	var bg := ArtDeco.Backdrop.new()
 	add_child(bg)
 	vfx = VfxLayer.new()

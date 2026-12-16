@@ -5,6 +5,17 @@ extends Sprite2D
 
 signal died(enemy: EnemyShip)
 
+## Echte Pixel-Sprites je Gegnertyp (Art-Déco-Palette, Bug nach links —
+## Generator spiegel rechts-facing-Entwürfe). Dateinamen/Großen stabil:
+## 24x16 bis 40x24 Basis (Design-Vorgabe), austauschbar per PNG.
+const SPRITES := {
+	&"schrott_drohne": preload("res://assets/sprites/schrott_drohne.png"),
+	&"korsaren_fregatte": preload("res://assets/sprites/korsaren_fregatte.png"),
+	&"schild_korvette": preload("res://assets/sprites/schild_korvette.png"),
+	&"artillerie_kreuzer": preload("res://assets/sprites/artillerie_kreuzer.png"),
+	&"overlord_kreuzer": preload("res://assets/sprites/overlord_kreuzer.png"),
+}
+
 var data: EnemyData
 var battlefield: Battlefield
 var hull: float
@@ -49,10 +60,10 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	grid_scale = scale_factor
 	position = pos.round()
 	scale = Vector2(scale_factor, scale_factor)
-	## Art-Déco-Umbau: transparente Platzhalter-Textur in den früheren
-	## Texturmaßen (Hitbox-Mechanik texture.get_size() bleibt exakt identisch),
-	## gezeichnet wird die geometrische Silhouette per _draw().
-	texture = ArtDeco.transparent_texture(ArtDeco.enemy_frame_size(data.id))
+	## Pixel-Umbau: echtes Sprite je Typ — Hitbox (texture.get_size()),
+	## Schilde (ShieldRim) und Mündung (muzzle_pos) rechnen alle vom
+	## SCHTIFT-WERT texture.get_size() ab und sind damit exakt synchronisiert.
+	texture = SPRITES.get(data.id, SPRITES[&"schrott_drohne"])
 	attack_timer = data.attack_interval * randf_range(0.4, 1.0)
 	## §3: Kompakte Lebens-/Schildbalken über REGULÄREN Gegnern — der Boss
 	## bekommt stattdessen den großen Bossbalken im HUD (battlefield.boss).
@@ -136,13 +147,8 @@ func _fire() -> void:
 			battlefield.add_trauma(0.18)
 
 
-## Art-Déco-Silhouette des Gegnertyps (gestufte Deco-Umrisse, Bug links).
-func _draw() -> void:
-	ArtDeco.draw_enemy(self, data.id)
-
-
-## Sichtbare Trefferzone (Hitbox-Fix): Rechteck exakt passend zur skalierten
-## Schiffs-Silhouette, 2 px eingezogen — Spieler-Schüsse detonieren an der
+## Sichtbare Trefferzone (Pixel-Umbau): Rechteck exakt passend zur skalierten
+## Sprite-Silhouette, 2 px eingezogen — Spieler-Schüsse detonieren an der
 ## sichtbaren Kante statt zwangsläufig im Schiffszentrum.
 func contains_point(p: Vector2) -> bool:
 	if texture == null or dead:

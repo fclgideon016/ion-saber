@@ -7,8 +7,12 @@ extends Sprite2D
 signal defeated
 
 const MAX_SLOTS := 4
-## Schiffsskalierung (M4b): prägnante Größe im Pixel-Raster (36x22 -> ~108x66).
-const PLAYER_SCALE := 3.0
+## Schiffsskalierung (Pixel-Umbau): kompakte Seitenansicht — 36x22 Basis
+## x 2.0 = 72x44 px auf dem Schirm (Design-Vorgabe: 24x16 bis 40x24 Basis).
+const PLAYER_SCALE := 2.0
+## Echtes Pixel-Sprite (Art-Déco-Palette, Bug nach rechts) — Dateiname/Größe
+## bleiben stabil, Austausch per PNG oder tools/gen_sprites.py.
+const PLAYER_TEXTURE := preload("res://assets/sprites/player_cruiser.png")
 
 var battlefield: Battlefield
 var hull: float
@@ -42,12 +46,9 @@ class WeaponRuntime:
 	var resonance_stacks := 0
 
 
-## Sichtbare Trefferzone (Spec §3, Hitbox-Fix): Rechteck exakt passend zur
-## skalierten Schiffs-Silhouette (36x22 x PLAYER_SCALE = 108x66 px), nur 4 px
-## eingezogen — die Hitbox liegt damit präzise AUF dem sichtbaren Schiff.
-## Art-Déco-Umbau: der Sprite2D trägt eine TRANSPARENTE Platzhalter-Textur in
-## den früheren Texturmaßen — Hitbox-Mechanik (texture.get_size()) bleibt
-## exakt identisch; gezeichnet wird als Vektor-Polygon in _draw().
+## Sichtbare Trefferzone (Pixel-Umbau): Rechteck exakt passend zur skalierten
+## Sprite-Silhouette (36x22 x PLAYER_SCALE = 72x44 px), nur 4 px eingezogen —
+## die Hitbox liegt präzise AUF dem sichtbaren Sprite.
 func contains_point(p: Vector2) -> bool:
 	if texture == null:
 		return false
@@ -58,17 +59,6 @@ func contains_point(p: Vector2) -> bool:
 	return d.x <= half.x and d.y <= half.y
 
 
-## Art-Déco-Silhouette (gestufte Flügel, Messing-Zierleisten, Bug-Medallion),
-## gezeichnet in den lokalen Textur-Koordinaten (36x22, Bug oben) — plus die
-## 4 Waffen-Aufnahmen (rein visuell): besetzte Slots leuchten ION-grün.
-func _draw() -> void:
-	ArtDeco.draw_player_cruiser(self)
-	var occupied := []
-	for i in MAX_SLOTS:
-		occupied.append(i < _slots.size() and _slots[i] != null)
-	ArtDeco.draw_player_weapon_sockets(self, occupied)
-
-
 func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 	## setup() vor add_child() — strikt (Spec §5).
 	battlefield = p_battlefield
@@ -77,7 +67,7 @@ func setup(p_battlefield: Battlefield, pos: Vector2) -> void:
 	hull = max_hull
 	max_shield = RunState.get_stat(StatType.Type.SHIELD)
 	shield = max_shield
-	texture = ArtDeco.transparent_texture(Vector2i(36, 22))
+	texture = PLAYER_TEXTURE  # echtes Pixel-Sprite (Sprite2D zeichnet selbst)
 	scale = Vector2(PLAYER_SCALE, PLAYER_SCALE)
 	_slots = []
 	for i in MAX_SLOTS:
@@ -117,9 +107,6 @@ func _process(delta: float) -> void:
 
 
 func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
-	## Rein visuell: Waffen-Aufnahmen in _draw() nach dem Kauf aktualisieren
-	## (queue_redraw wirkt erst nach dem synchronen Ende dieser Methode).
-	queue_redraw()
 	## Kauf-Regel (Spec §2.3; Messreihe-2-Beschluss: höhere Tierstufen direkt
 	## kaufbar): Unbesessene Waffe -> ablegen. Bereits besessen -> die höchste
 	## Kopie wird DIREKT auf die gekaufte (nächsthöhere) Tierstufe aufgewertet
@@ -349,20 +336,20 @@ func _process_death(delta: float) -> void:
 		defeated.emit()
 
 
-## Mündung je Waffen-Slot in lokalen Textur-Koordinaten (36x22, Bug oben) —
-## passend zu den sichtbaren Waffen-Aufnahmen (ArtDeco.draw_player_weapon_
-## sockets): Slot 0/1 Flügel steuerbord/backbord, 2/3 Heck. Fix: previously
-## feuerten alle Slots aus einer Punkt-Mündung am Bug (Pixel-Ära-Offset).
+## Mündung je Waffen-Slot in lokalen Sprite-Koordinaten (36x22, Seitenansicht,
+## Bug nach RECHTS): Slot 0/1 obere/untere Flügel-Aufnahme (Ion-Pixel im Sprite
+## bei x=13, y=±7), Slot 2/3 obere/untere Bug-Mündung (x=17, y=±1). Alle
+## Mündungen zeigen in Flugrichtung (+X) — passend zur Seitenansicht.
 func _slot_muzzle_local(slot_i: int) -> Vector2:
 	match slot_i:
 		0:
-			return Vector2(11.1, 3.4)
+			return Vector2(13.0, -7.0)
 		1:
-			return Vector2(-11.1, 3.4)
+			return Vector2(13.0, 7.0)
 		2:
-			return Vector2(4.0, 8.2)
+			return Vector2(17.0, -1.0)
 		_:
-			return Vector2(-4.0, 8.2)
+			return Vector2(17.0, 1.0)
 
 
 func _try_fire(rt: WeaponRuntime) -> bool:
@@ -393,7 +380,7 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 				opts["mult"] = float(rt.data.mechanic_params.get("salvo_mult", 0.8))
 				rt.tempo_bonus = minf(rt.tempo_bonus + float(rt.data.mechanic_params.get("tempo_per_proc", 3.0)), float(rt.data.mechanic_params.get("tempo_max", 30.0)))
 				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-				battlefield.spawn_player_shot(rt, muzzle + Vector2(0.0, 7.0) * PLAYER_SCALE, target, dmg, opts)
+				battlefield.spawn_player_shot(rt, muzzle + Vector2(0.0, 4.0) * PLAYER_SCALE, target, dmg, opts)
 			else:
 				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
 		&"chain_jump":

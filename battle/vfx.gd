@@ -8,6 +8,9 @@ extends Node2D
 var flash_color := ArtDeco.ION
 var enemy_color := ArtDeco.KINETIC
 
+## Pixel-Umbau: Explosions-Animation aus 4 echten Pixel-Frames (16x16, x2
+## skaliert) — Art-Déco-Palette, klar lesbar bei 1x/2x/4x.
+
 ## Koordinaten-Fix (4:3-Feld): Die Schicht hängt als Kind unter dem Battlefield
 ## (Feld-Offset x=160 + Screenshake) — die API nimmt jetzt durchgehend GLOBALE
 ## Koordinaten und rechnet intern in den lokalen Raum um. Vorher liefen alle
@@ -41,13 +44,13 @@ func shield_break(pos: Vector2) -> void:
 func kill_burst(pos: Vector2) -> void:
 	var center := _local(pos)
 	add_child(Ring.new(center, 26.0, ArtDeco.CREDITS, 0.25))
-	add_child(Flash.new(center, 7.0, ArtDeco.CRIT, 0.14))
+	add_child(PixelFrames.new(center, 2.0))
 	add_child(Shards.new(center, 8, enemy_color))
 
 
 func detonation(pos: Vector2) -> void:
 	add_child(Ring.new(_local(pos), 34.0, ArtDeco.KINETIC, 0.28))
-	add_child(Flash.new(_local(pos), 6.0, ArtDeco.KINETIC, 0.12))
+	add_child(PixelFrames.new(_local(pos), 2.0))
 
 
 func beam(from: Vector2, to: Vector2, color: Color, jagged: bool = false) -> void:
@@ -201,3 +204,33 @@ class Shards:
 				p + Vector2.from_angle(ang + 2.0 * TAU / 3.0) * s,
 			])
 			draw_colored_polygon(tri, Color(c.r, c.g, c.b, t))
+
+
+## Pixel-Explosion (Pixel-Umbau): spielt die 4 generierten Frames einmalig
+## ab (0,3 s, x2 skaliert) — deterministisch, kein Blur/Glow.
+class PixelFrames:
+	extends Sprite2D
+	const FRAMES := [
+		preload("res://assets/sprites/explosion_0.png"),
+		preload("res://assets/sprites/explosion_1.png"),
+		preload("res://assets/sprites/explosion_2.png"),
+		preload("res://assets/sprites/explosion_3.png"),
+	]
+	const LIFE := 0.3
+
+	var _time := 0.0
+	var _pix_scale := 2.0
+
+	func _init(pos: Vector2, pix_scale: float) -> void:
+		position = pos
+		_pix_scale = pix_scale
+		texture = FRAMES[0]
+		scale = Vector2(_pix_scale, _pix_scale)
+
+	func _process(delta: float) -> void:
+		_time += delta
+		var idx := int(_time / LIFE * float(FRAMES.size()))
+		if idx >= FRAMES.size():
+			queue_free()
+			return
+		texture = FRAMES[idx]

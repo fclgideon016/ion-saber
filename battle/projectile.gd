@@ -2,8 +2,8 @@ class_name Projectile
 extends Sprite2D
 ## Geradeaus fliegendes Projektil. Schiffe stehen fest (Spec §1.1), daher
 ## genügt eine ballistische Bahn mit Aufprallpunkt — keine Homing-Logik.
-## Art-Déco-Umbau: kein Textur-Bild mehr — gezeichnet wird eine spitze
-## geometrische Form (Diamond mit hellem Kern) per _draw() in ArtDeco.
+## Pixel-Umbau: echtes Pixel-Sprite (Ion-Grün Spieler, Kinetik-Orange Gegner),
+## x2 skaliert für klare Lesbarkeit bei 1x/2x/4x Tempo.
 
 var battlefield: Battlefield
 var from_player := true
@@ -22,12 +22,19 @@ var _velocity := Vector2.ZERO
 var _life := 1.0
 var _dead := false
 
+## Pixel-Sprites (9x5 Basis, x2 = 18x10 px) — lokale Achse +X = Flugrichtung.
+const TEX_ION := preload("res://assets/sprites/projectile_ion.png")
+const TEX_KINETIC := preload("res://assets/sprites/projectile_kinetic.png")
+const PROJ_SCALE := 2.0
+
 
 func setup(dir: Vector2, speed: float, start: Vector2, dist: float) -> void:
 	position = start.round()
 	_velocity = dir.normalized() * speed
 	_life = dist / maxf(speed, 1.0)
 	rotation = _velocity.angle()
+	texture = TEX_ION if from_player else TEX_KINETIC
+	scale = Vector2(PROJ_SCALE, PROJ_SCALE)
 
 
 func _process(delta: float) -> void:
@@ -69,12 +76,6 @@ func _first_enemy_hit() -> EnemyShip:
 		if enemy != null and not enemy.dead and enemy.contains_point(global_position):
 			return enemy
 	return null
-
-
-## Geometrische Projektilform (lokale Achse +X = Flugrichtung, Rotation sitzt
-## am Node) — Ion-Grün für Spieler, Kinetik-Orange für Gegner.
-func _draw() -> void:
-	ArtDeco.draw_projectile(self, from_player)
 
 
 func _impact() -> void:

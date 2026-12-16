@@ -538,7 +538,9 @@ static func draw_projectile(ci: CanvasItem, from_player: bool) -> void:
 ## rahmen mit gestuften Eck-Ornamenten. Deterministisch (fester Seed).
 class Backdrop:
 	extends Node2D
-	const FIELD := Vector2(960, 720)
+	## Pixel-Umbau: Feld füllt die OBEREN 2/3 des Bildschirms (1280x480);
+	## das untere HUD (1280x240) liegt auf CanvasLayer 10.
+	const FIELD := Vector2(1280, 480)
 
 	var _stars: Array = []
 
@@ -557,22 +559,22 @@ class Backdrop:
 		draw_rect(Rect2(Vector2.ZERO, FIELD), BG_DEEP)
 		## Mehrschichtige Flächen: große, dunkle Deco-Stufen als Tiefe.
 		draw_colored_polygon(PackedVector2Array([
-			Vector2(0, 520), Vector2(960, 420), Vector2(960, 720), Vector2(0, 720),
+			Vector2(0, 320), Vector2(1280, 280), Vector2(1280, 480), Vector2(0, 480),
 		]), Color(GUNMETAL.r, GUNMETAL.g, GUNMETAL.b, 0.35))
 		draw_colored_polygon(PackedVector2Array([
-			Vector2(0, 0), Vector2(300, 0), Vector2(0, 260),
+			Vector2(0, 0), Vector2(300, 0), Vector2(0, 200),
 		]), Color(GUNMETAL.r, GUNMETAL.g, GUNMETAL.b, 0.28))
 		draw_colored_polygon(PackedVector2Array([
-			Vector2(960, 720), Vector2(660, 720), Vector2(960, 470),
+			Vector2(1280, 480), Vector2(1000, 480), Vector2(1280, 300),
 		]), Color(GUNMETAL.r, GUNMETAL.g, GUNMETAL.b, 0.28))
-		## Konzentrische Radar-Zirkel um die Spielerposition.
+		## Konzentrische Radar-Zirkel um die Spielerposition (Seitenansicht).
 		for r in [90.0, 170.0, 260.0, 360.0]:
-			draw_arc(Vector2(150, 470), r, 0.0, TAU, 64, Color(BRASS.r, BRASS.g, BRASS.b, 0.05), 1.0)
+			draw_arc(Vector2(150, 300), r, 0.0, TAU, 64, Color(BRASS.r, BRASS.g, BRASS.b, 0.05), 1.0)
 		## Sunburst-Strahlen aus den oberen Ecken (dezente Messing-Linien).
 		for i in 7:
 			var ang := PI * (0.12 + 0.13 * float(i))
 			draw_line(Vector2(0, 0), Vector2.from_angle(ang) * 480.0, Color(BRASS.r, BRASS.g, BRASS.b, 0.06), 1.0)
-			draw_line(Vector2(960, 0), Vector2(960, 0) + Vector2.from_angle(PI - ang) * 480.0, Color(BRASS.r, BRASS.g, BRASS.b, 0.06), 1.0)
+			draw_line(Vector2(1280, 0), Vector2(1280, 0) + Vector2.from_angle(PI - ang) * 480.0, Color(BRASS.r, BRASS.g, BRASS.b, 0.06), 1.0)
 		## Geometrische Sternkarte: Rauten, Plus- und Kreuzmarken.
 		for star in _stars:
 			var pos: Vector2 = star["pos"]
