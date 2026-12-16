@@ -210,7 +210,8 @@ func _socket_chip_line(i: int, rt: WeaponRuntime) -> Dictionary:
 
 func get_slot_info() -> Array:
 	var infos: Array = []
-	for rt in _slots:
+	for i in _slots.size():
+		var rt = _slots[i]
 		if rt == null:
 			infos.append({"name": "— leer —", "tier": 0, "frac": 0.0, "id": &"", "sockets": 0, "chips": []})
 		else:
