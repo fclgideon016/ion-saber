@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/tooltip.gd" id="1_tt"]
+[ext_resource type="Script" path="res://ui/deco_panel.gd" id="2_dp"]
+
+[node name="Tooltip" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_tt")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 100
+tooltip_text = "Pause-sicherer Art-Déco-Tooltip (Panel folgt der Maus)."
+script = ExtResource("2_dp")
+bg_color = Color(0.086, 0.114, 0.106, 0.94)
+frame_inset = 3.0
+content_margin = 10.0
+border_width = 1
+
+[node name="Box" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 15
+text = "Titel"
+
+[node name="Body" type="RichTextLabel" parent="Panel/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.85098, 0.866667, 0.823529, 1)
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "Inhalt"

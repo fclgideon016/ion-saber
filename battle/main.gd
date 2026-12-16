@@ -52,7 +52,7 @@ func _ready() -> void:
 	battlefield = Battlefield.new()
 	add_child(battlefield)
 	Events.battle_ended.connect(_on_battle_ended)
-	add_child(Tooltip.new())  # Pause-sichere Tooltip-Schicht (Layer 50, Singleton)
+	add_child(load("res://scenes/ui/tooltip.tscn").instantiate())  # M6a: Szene (Deco-Panel im Editor)
 	## M4d: Gegner-Hover-Probe — Mausposition gegen die Treffer-Ellipsen/
 	## Rechtecke der lebenden Gegner prüfen, Tooltip mit Live-Werten zeigen.
 	Tooltip.instance.probe = _enemy_tooltip_probe

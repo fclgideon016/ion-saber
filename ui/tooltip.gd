@@ -4,15 +4,18 @@ extends CanvasLayer
 ## Pause), daher sind die Tooltips event-getrieben über mouse_entered/exited —
 ## sie funktionieren damit über jedem Overlay. Für Nicht-Control-Objekte
 ## (Gegner im Kampffeld) dient ein Probe-Callable mit Maus-Polling.
+## Editor-Umbau (M6a): Die Knotenstruktur lebt in scenes/ui/tooltip.tscn
+## (DecoPanel = Zierrahmen im Editor sichtbar/konfigurierbar); dieses Skript
+## hält nur noch Logik + dynamische Verdrahtung.
 
 static var instance: Tooltip = null
 
 ## Liefert {"title": String, "lines": Array} oder null — für dynamische Hover-Proben.
 var probe: Callable = Callable()
 
-var _panel: PanelContainer
-var _title: Label
-var _body: RichTextLabel
+@onready var _panel: PanelContainer = %Panel
+@onready var _title: Label = %Title
+@onready var _body: RichTextLabel = %Body
 var _visible_frame := 0
 ## True, solange der AKTUELLE Tooltip von der Probe (Gegner-Hover) stammt —
 ## sonst würde die Probe (null außerhalb von Gegnern) Control-Tooltips wegwerfen.
@@ -21,31 +24,6 @@ var _probe_shown := false
 
 func _ready() -> void:
 	instance = self
-	layer = 50
-	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = ArtDeco.PANEL_BG
-	style.border_color = Color(ArtDeco.BRASS.r, ArtDeco.BRASS.g, ArtDeco.BRASS.b, 0.9)
-	style.set_border_width_all(1)
-	style.set_content_margin_all(10)
-	_panel.add_theme_stylebox_override("panel", style)
-	ArtDeco.add_double_frame(_panel, 3.0)  ## Deco-Rahmen auch im Tooltip
-	_panel.visible = false
-	_panel.z_index = 100
-	add_child(_panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	_panel.add_child(box)
-	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 15)
-	_title.add_theme_color_override("font_color", ArtDeco.BRASS)
-	box.add_child(_title)
-	_body = RichTextLabel.new()
-	_body.bbcode_enabled = true
-	_body.fit_content = true
-	_body.custom_minimum_size = Vector2(300, 0)
-	_body.scroll_active = false
-	box.add_child(_body)
 
 
 func _process(_delta: float) -> void:

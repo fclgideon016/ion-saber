@@ -7,6 +7,10 @@ extends PanelContainer
 ## harmlos). Hinweis: frame_inset wird beim attach gebunden — Änderungen im
 ## Inspector greifen nach dem Neuladen der Szene.
 
+@export var bg_color: Color = ArtDeco.CARD_BG:
+	set(value):
+		bg_color = value
+		_apply_style()
 @export var frame_inset := 5.0:
 	set(value):
 		frame_inset = value
@@ -29,7 +33,7 @@ func _apply_style() -> void:
 	if not is_inside_tree():
 		return
 	var style := ArtDeco.panel_style(
-		ArtDeco.CARD_BG,
+		bg_color,
 		Color(ArtDeco.BRASS.r, ArtDeco.BRASS.g, ArtDeco.BRASS.b, 0.9),
 		border_width
 	)
