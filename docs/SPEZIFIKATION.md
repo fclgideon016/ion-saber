@@ -98,14 +98,14 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
 - **Kampfscreen-Layout (Pixel-Umbau):** Kampffeld in **Seitenansicht 1280×480**
   (obere 2/3): Spielerschiff links (Bug nach rechts), Gegner-Staffeln rechts
   gestaffelt (Bug nach links); unteres 1/3 = **HUD 1280×240** mit zwei Panels
-  (links „Schiff & Crew", rechts „Waffen & Drohnen") plus schlanker
+  (links „Schiff & Crew", rechts „Waffen") plus schlanker
   **Kopf-Streifen** (1280×34: Knoten, Debuff-Platzhalter, Tempo, Credits,
   Timer, MENÜ). **Keine Schiffsbewegung** — Dynamik über Projektile, Strahlen,
   Muzzle-Flashes, Einschläge, Schilde, Partikel.
 - **Kleine Schiffe als Pixel-Art-Sprites (Seitenansicht):** Basismaße 24×16 bis
   40×24 Pixel, generiert durch die deterministische Pillow-Pipeline
   `tools/gen_sprites.py` → `assets/sprites/*.png` (Spielercruiser 36×22,
-  5 Gegnertypen, Projektile, 4-Frame-Explosionen, Drohnen-Icon, Schild-Rand);
+  5 Gegnertypen, Projektile, 4-Frame-Explosionen, Drohnen-Icon, Schild-Rand, 7 Waffen-Icons je Waffen-ID);
   klar gestufte Art-Déco-Silhouetten, 1-px-Kontur, Licht oben, Messing-Akzente;
   lesbar bei 1×/2×/4×. Anzeige-Skalen: Spieler ×2 (72×44), Gegner-Basis ×2 mit
   Tier-Staffelung, Projektile ×2, Explosionen ×2 (Nearest-Neighbor).

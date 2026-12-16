@@ -212,10 +212,10 @@ func get_slot_info() -> Array:
 	var infos: Array = []
 	for rt in _slots:
 		if rt == null:
-			infos.append({"name": "— leer —", "tier": 0, "frac": 0.0})
+			infos.append({"name": "— leer —", "tier": 0, "frac": 0.0, "id": &""})
 		else:
 			var frac: float = clampf(rt.cooldown_left / maxf(rt.data.cooldown(rt.tier), 0.01), 0.0, 1.0)
-			infos.append({"name": rt.data.display_name, "tier": rt.tier, "frac": frac})
+			infos.append({"name": rt.data.display_name, "tier": rt.tier, "frac": frac, "id": rt.data.id})
 	return infos
 
 

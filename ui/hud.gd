@@ -40,6 +40,7 @@ var _hull_text: Label
 var _shield_text: Label
 var _slot_labels: Array = []
 var _slot_fills: Array = []
+var _slot_icons: Array = []
 var _stat_labels: Array = []
 var _boss_panel: Panel
 var _boss_name_label: Label
@@ -62,6 +63,18 @@ const STAT_ORDER: Array[StatType.Type] = [
 	StatType.Type.REFLECTOR,
 	StatType.Type.HULL_REGEN,
 ]
+
+## Waffen-Icons (Pixel-Piktogramme aus tools/gen_sprites.py) je Waffen-ID —
+## angezeigt in den Waffen-Kacheln (Nearest-Neighbor, Anzeige 2x = 40x28).
+const WEAPON_ICONS := {
+	&"bogen_emitter": preload("res://assets/sprites/weapon_bogen_emitter.png"),
+	&"impuls_repeater": preload("res://assets/sprites/weapon_impuls_repeater.png"),
+	&"phasen_lanze": preload("res://assets/sprites/weapon_phasen_lanze.png"),
+	&"rail_beschleuniger": preload("res://assets/sprites/weapon_rail_beschleuniger.png"),
+	&"siphon_pulsar": preload("res://assets/sprites/weapon_siphon_pulsar.png"),
+	&"streusalven_werfer": preload("res://assets/sprites/weapon_streusalven_werfer.png"),
+	&"taktischer_taktgeber": preload("res://assets/sprites/weapon_taktischer_taktgeber.png"),
+}
 
 ## Kompakte Anzeige-Namen für die 2-spaltige Stats-Tabelle.
 const STAT_SHORT := {
@@ -365,9 +378,21 @@ func _build_weapons_panel() -> void:
 		## P2b1: Kacheln sind klickbar (Chip-Equipping), sonst reine Anzeige.
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
 		tile.gui_input.connect(_on_tile_gui_input.bind(i))
-		var tile_box := VBoxContainer.new()
-		tile_box.add_theme_constant_override("separation", 3)
+		var tile_box := HBoxContainer.new()
+		tile_box.add_theme_constant_override("separation", 10)
 		tile.add_child(tile_box)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(40, 28)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.visible = false
+		tile_box.add_child(icon)
+		_slot_icons.append(icon)
+		var text_col := VBoxContainer.new()
+		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		text_col.add_theme_constant_override("separation", 3)
+		tile_box.add_child(text_col)
 		var name_label := Label.new()
 		name_label.text = "— leer —"
 		name_label.add_theme_font_size_override("font_size", 14)
@@ -380,7 +405,7 @@ func _build_weapons_panel() -> void:
 		var bar_bg := ColorRect.new()
 		bar_bg.color = Color(0.05, 0.07, 0.05)
 		bar_bg.custom_minimum_size = Vector2(0, 5)
-		tile_box.add_child(bar_bg)
+		text_col.add_child(bar_bg)
 		var fill := ColorRect.new()
 		fill.color = BRASS
 		fill.size = Vector2(0, 5)
@@ -514,14 +539,18 @@ func _process(_delta: float) -> void:
 			var info: Dictionary = infos[i]
 			var label: Label = _slot_labels[i]
 			var fill: ColorRect = _slot_fills[i]
+			var icon: TextureRect = _slot_icons[i]
 			if info["tier"] == 0:
 				label.text = "— leer —"
 				label.add_theme_color_override("font_color", Color(0.5, 0.52, 0.48))
 				fill.size.x = 0.0
+				icon.visible = false
 			else:
 				label.text = "%s T%d" % [info["name"], info["tier"]]
 				label.add_theme_color_override("font_color", ION)
 				fill.size.x = maxf(fill.get_parent().size.x, 1.0) * float(info["frac"])
+				icon.texture = WEAPON_ICONS.get(info["id"])
+				icon.visible = icon.texture != null
 	if battlefield.battle_active:
 		_timer_label.text = "Kampf: %.0f s" % battlefield.battle_time
 	elif RunState.node_index > RunState.NODES_PER_ZONE:

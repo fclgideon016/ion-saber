@@ -360,6 +360,149 @@ def drone_icon():
     save(g, "drone_icon.png")
 
 
+# ---- Waffen-Icons (20x14, Seitenansicht, Bug rechts) ------------------------
+## Je Waffentyp ein Piktogramm (Rumpf Gunmetal, Deck Slate, Messing-Zier,
+## Funktionsfarbe = Schadensart/Mechanik). Angezeigt in den HUD-Waffen-Kacheln.
+
+def icon_base(g, cy, x0, x1):
+    """Gemeinsamer Gehaeuse-Slab mit Deck-Licht und Messing-Zierlinie."""
+    g.rect(x0, cy - 2, x1, cy + 2, GUNMETAL)
+    g.hline(x0 + 1, x1 - 1, cy - 2, SLATE)
+    g.hline(x0 + 1, x1 - 1, cy + 2, GUNMETAL_D)
+    g.hline(x0 + 1, x1 - 1, cy, BRASS_DIM)
+
+
+def weapon_bogen_emitter():
+    """Bogen-Emitter (Ketten-Uebersprung): Bogen + 3 Sprung-Knoten."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 8, 17)
+    # Bogen: geschwungener Messing-Bogen nach vorn (rechts)
+    for i, (x, y) in enumerate(((6, 2), (5, 3), (4, 4), (4, 5), (3, 6), (3, 8),
+                                (4, 9), (4, 10), (5, 11), (6, 12))):
+        g.put(x, y, BRASS)
+    g.hline(4, 8, cy, ION)  # Sehne mit Ion-Kern
+    g.put(9, cy, CRIT)
+    # 3 Sprung-Knoten (Kette) in Ion
+    for x, y in ((13, 2), (16, 7), (13, 12)):
+        g.put(x, y, ION)
+    g.put(15, 4, ION_D)
+    g.put(15, 10, ION_D)
+    g.outline()
+    save(g, "weapon_bogen_emitter.png")
+
+
+def weapon_impuls_repeater():
+    """Impuls-Repeater (Rhythmus-Salve): Doppellauf + Takt-Marker."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 7, 17)
+    # Doppellauf nach vorn
+    g.rect(2, cy - 3, 8, cy - 2, GUNMETAL_D)
+    g.rect(2, cy + 2, 8, cy + 3, GUNMETAL_D)
+    g.put(1, cy - 2, ION)
+    g.put(1, cy + 2, ION)
+    # Rhythmus-Marker (3 Takte) auf dem Gehaeuse
+    for x in (10, 13, 16):
+        g.put(x, cy - 4, CRIT)
+    g.outline()
+    save(g, "weapon_impuls_repeater.png")
+
+
+def weapon_phasen_lanze():
+    """Phasen-Lanze (Fokus-Strahl): lange Lanze mit Strahl-Spitze."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 9, 17)
+    # Lanzen-Schaft (Slate) + Ion-Spitze
+    g.rect(3, cy - 1, 9, cy + 1, SLATE)
+    g.put(2, cy, ION)
+    g.put(1, cy, ION)
+    g.put(0, cy, WHITE)
+    # Fokus-Strahl-Marker ueber der Spitze
+    g.put(2, cy - 3, ION_D)
+    g.put(3, cy - 4, ION_D)
+    g.put(4, cy - 5, ION_D)
+    g.put(2, cy + 3, ION_D)
+    g.put(3, cy + 4, ION_D)
+    g.put(4, cy + 5, ION_D)
+    g.outline()
+    save(g, "weapon_phasen_lanze.png")
+
+
+def weapon_rail_beschleuniger():
+    """Schwerer Rail-Beschleuniger (Panzerbrechend): lange Schiene + Kinetik-Kern."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 9, 17)
+    # Rail-Schienen oben/unten, Geschoss in der Mitte
+    g.hline(1, 9, cy - 3, GUNMETAL_D)
+    g.hline(1, 9, cy + 3, GUNMETAL_D)
+    g.hline(0, 4, cy, KINETIC)
+    g.put(5, cy, CRIT)
+    # Beschleunigungs-Ringe
+    for x in (6, 8):
+        g.put(x, cy - 1, BRASS_DIM)
+        g.put(x, cy + 1, BRASS_DIM)
+    g.outline()
+    save(g, "weapon_rail_beschleuniger.png")
+
+
+def weapon_siphon_pulsar():
+    """Siphon-Pulsar (Lebensraub): Puls-Orb mit einwaerts gerichteten Pfeilen."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 10, 17)
+    # Orb (Schild-Blau, Kern CRIT)
+    g.rect(4, cy - 3, 8, cy + 3, SHIELD)
+    g.rect(5, cy - 2, 7, cy + 2, SHIELD)
+    g.put(6, cy, CRIT)
+    # Einwaerts-Pfeile (Saug-Richtung rechts)
+    for y in (cy - 4, cy, cy + 4):
+        g.put(2, y, ION_D)
+        g.put(3, y, ION_D)
+    g.put(3, cy - 3, ION_D)
+    g.put(3, cy + 3, ION_D)
+    g.outline()
+    save(g, "weapon_siphon_pulsar.png")
+
+
+def weapon_streusalven_werfer():
+    """Streusalven-Werfer (4 Splitter, Zufallsziele): 4-Rohr-Werfer."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 9, 17)
+    # 4 Rohre gestaffelt nach vorn
+    for i, y in enumerate((cy - 4, cy - 1, cy + 2, cy + 5)):
+        g.hline(3 + (i % 2), 8, y, GUNMETAL_D)
+        g.put(2 + (i % 2), y, KINETIC)
+    # Splitter-Marker
+    g.put(4, cy - 6, KINETIC)
+    g.put(5, cy + 6, KINETIC)
+    g.outline()
+    save(g, "weapon_streusalven_werfer.png")
+
+
+def weapon_taktischer_taktgeber():
+    """Taktischer Taktgeber (Impuls-Kaskade): Kaskaden-Pyramide + Takt-Medallion."""
+    W, H, cy = 20, 14, 7
+    g = Grid(W, H)
+    icon_base(g, cy, 9, 17)
+    # Medallion (Kaskaden-Start)
+    g.rect(4, cy - 3, 8, cy + 3, BRASS_DIM)
+    g.put(6, cy, CRIT)
+    g.put(6, cy - 2, BRASS)
+    g.put(6, cy + 2, BRASS)
+    # Kaskaden-Stufen nach rechts (absteigend)
+    g.put(11, cy - 4, ION)
+    g.put(11, cy + 4, ION)
+    g.put(14, cy - 5, ION_D)
+    g.put(14, cy + 5, ION_D)
+    g.put(18, cy, ION)
+    g.outline()
+    save(g, "weapon_taktischer_taktgeber.png")
+
+
 def shield_rim():
     """14x14 Schild-Blase (Pixel-Ring) — Radius je Schiff per Skalierung."""
     g = Grid(14, 14)
@@ -391,4 +534,11 @@ if __name__ == "__main__":
     explosion_frames()
     drone_icon()
     shield_rim()
+    weapon_bogen_emitter()
+    weapon_impuls_repeater()
+    weapon_phasen_lanze()
+    weapon_rail_beschleuniger()
+    weapon_siphon_pulsar()
+    weapon_streusalven_werfer()
+    weapon_taktischer_taktgeber()
     print("Fertig.")

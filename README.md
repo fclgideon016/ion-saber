@@ -18,7 +18,8 @@ Tierstufe, Reparatur).
 - **Pixel-Umbau-Layout:** Kampffeld in Seitenansicht 1280×480 (obere 2/3) —
   Spielerschiff links (Bug rechts), Gegner-Staffeln rechts (Bug links);
   unteres 1/3 = HUD (links „Schiff & Crew“ mit Hülle/Schild, 5 festen
-  Crew-Plätzen und 9 Stats, rechts die 4 Waffen-Slots mit Nachlade-Status);
+  Crew-Plätzen und 9 Stats, rechts die 4 Waffen-Slots mit Pixel-Icon und
+  Nachlade-Status);
   schlanker Kopf-Streifen (Knoten/Debuff/Tempo/Credits) — alles per Code
   erzeugt. Energie-/Moral-Balken und Drohnen-Slots zurückgestellt (Phase 3)
 - **Lebens-/Schildbalken** über regulären Gegnern; großer Art-Deco-**Bossbalken**
