@@ -17,10 +17,10 @@ Tierstufe, Reparatur).
   Spieler- und Gegnerschiffe; Sieg räumt Projektile (keine nachträglichen Tode)
 - **Pixel-Umbau-Layout:** Kampffeld in Seitenansicht 1280×480 (obere 2/3) —
   Spielerschiff links (Bug rechts), Gegner-Staffeln rechts (Bug links);
-  unteres 1/3 = HUD (links „Schiff & Crew“ mit Hülle/Schild/Energie/Moral,
-  5 festen Crew-Plätzen und 9 Stats, rechts „Waffen & Drohnen“ mit
-  Nachlade-Status); schlanker Kopf-Streifen (Knoten/Debuff/Tempo/Credits) —
-  alles per Code erzeugt
+  unteres 1/3 = HUD (links „Schiff & Crew“ mit Hülle/Schild, 5 festen
+  Crew-Plätzen und 9 Stats, rechts die 4 Waffen-Slots mit Nachlade-Status);
+  schlanker Kopf-Streifen (Knoten/Debuff/Tempo/Credits) — alles per Code
+  erzeugt. Energie-/Moral-Balken und Drohnen-Slots zurückgestellt (Phase 3)
 - **Lebens-/Schildbalken** über regulären Gegnern; großer Art-Deco-**Bossbalken**
   (Name, HP-Zahlen, Schildleiste) beim Overlord-Verband an Knoten 16
 - **Rechteck-Hitboxen exakt auf den Sprites**, Sub-Stepping gegen Tunneling bei 2×/4×

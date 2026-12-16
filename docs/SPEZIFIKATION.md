@@ -124,11 +124,14 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
   scale`), Spieler-Mündungen an den 4 Slot-Aufnahmen.
 - **Schiffs-Statusanzeigen:** Mini-Balken (Hülle/Schild) über regulären
   Gegnern, Boss-Balken im HUD; kompakte Werte-Übersicht im linken HUD-Panel
-  (Hülle/Schild/Energie/Moral + 5 feste Crew-Plätze + 9 Stats).
-- **Crew & Drohnen (Struktur+UI ohne Effekt, Nutzerbeschluss):** 5 feste
-  Crew-Positionen ohne Drag & Drop (`core/crew_db.gd`, Neutral-Boni +0 %,
-  Mechanik Phase 3), 2 Drohnen-Slots als Platzhalter, Knoten-Debuffs
-  (z. B. Ionensturm) als Label-Platzhalter im Kopf-Streifen.
+  (Hülle/Schild + 5 feste Crew-Plätze + 9 Stats).
+- **Crew (Struktur+UI ohne Effekt, Nutzerbeschluss):** 5 feste Crew-Positionen
+  ohne Drag & Drop (`core/crew_db.gd`, Neutral-Boni +0 %, Mechanik Phase 3),
+  Knoten-Debuffs (z. B. Ionensturm) als Label-Platzhalter im Kopf-Streifen.
+- **Zurückgestellt nach Screenshot-Feedback (Nutzerbeschluss):** Energie-/
+  Moral-Balken und Drohnen-Slots im HUD ENTFERNT (Platzersparnis, Stats- bzw.
+  Waffen-Bereich bekam die Fläche) — Rückkehr in Phase 3 zusammen mit der
+  Mechanik.
 - Code-erzeugtes UI mit gemeinsamem Art-Deco-Fundament; pause-sichere Tooltips.
 - **UI-Rahmenwerk (MR5):** Panels, Karten, Buttons und Tooltips tragen echte
   gestufte Deco-Rahmen — Treppenstufen-Ecken (Ziggurat, 2 Stufen), Doppellinien

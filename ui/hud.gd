@@ -7,9 +7,11 @@ signal weapon_tile_clicked(slot: int)
 signal chip_mode_cancelled
 ## Pixel-Umbau (Design-Brief): schlanker KOPF-STREIFEN oben (Knoten/Sektor inkl.
 ## Debuff-Platzhalter, Spieltempo, Ressourcen) + unteres HUD (unteres 1/3,
-## y=486..712): LINKS "Schiff & Crew" (Hülle/Schild/Energie/Moral + 5 FESTE
-## Crew-Plätze ohne Drag & Drop, dazu die 9 additiven Stats kompakt), RECHTS
-## "Waffen & Drohnen" (4 Waffen-Slots mit Nachlade-Status, 2 Drohnen-Slots).
+## y=486..712): LINKS "Schiff & Crew" (Hülle/Schild + 5 FESTE Crew-Plätze ohne
+## Drag & Drop, dazu die 9 additiven Stats kompakt), RECHTS "Waffen" (4
+## Waffen-Slots mit Nachlade-Status).
+## Energie-/Moral-Balken und Drohnen-Slots auf Nutzerbeschluss ENTFERNT
+## (Platzersparnis); Rückkehr in Phase 3 zusammen mit der Mechanik.
 
 ## Unterer HUD-Bereich (Design-Vorgabe: unteres 1/3 = 240 px).
 const HUD_TOP := 486.0
@@ -34,8 +36,6 @@ var _emergency_label: Label
 ## Unteres HUD
 var _hull_fill: ColorRect
 var _shield_fill: ColorRect
-var _energy_fill: ColorRect
-var _morale_fill: ColorRect
 var _hull_text: Label
 var _shield_text: Label
 var _slot_labels: Array = []
@@ -49,7 +49,6 @@ var _boss_shield_fill: ColorRect
 var _boss_shield_bg: ColorRect
 ## Statische Tooltip-Flächen (deferred verdrahtet, M4d-Muster)
 var _crew_rows: Array = []
-var _drone_slots: Array = []
 
 ## Reihenfolge der 9 additiven Stats (Spec §2.8) — kompakt im linken Panel.
 const STAT_ORDER: Array[StatType.Type] = [
@@ -90,9 +89,6 @@ const STAT_INFO := {
 	StatType.Type.HULL_REGEN: "Hüllen-Punkte pro Sekunde — nur durch Items; Hülle wird ansonsten NUR in der Werft repariert.",
 }
 
-## Energie/Moral (Design-Brief): Struktur+UI OHNE EFFEKT (Nutzerbeschluss) —
-## statische 100 %-Anzeigen, Mechanik-Anbindung in Phase 3.
-const PLACEHOLDER_VALUE := 1.0
 
 var _stat_rows: Array = []
 var _weapon_tiles: Array = []
@@ -141,10 +137,6 @@ func _attach_tooltips() -> void:
 		Tooltip.instance.attach(_crew_rows[i], "%s — %s" % [String(entry["role"]), String(entry["name"])], [
 			"Fester Crew-Platz %d/5 — kein Drag & Drop (No-Go)." % (i + 1),
 			"Passiver Bonus: %s (Neutral-Wert, Mechanik in Phase 3)." % String(entry["bonus_text"]),
-		])
-	for i in _drone_slots.size():
-		Tooltip.instance.attach(_drone_slots[i], "Drohnen-Slot %d" % (i + 1), [
-			"Drohnen-Bays folgen in Phase 3 — Struktur+UI ohne Effekt.",
 		])
 
 
@@ -273,10 +265,6 @@ func _build_ship_crew_panel() -> void:
 	_hull_fill = _bar(bars, ArtDeco.HULL, 10)
 	_shield_text = _mini_header(bars, "SCHILD")
 	_shield_fill = _bar(bars, ArtDeco.SHIELD, 10)
-	_mini_header(bars, "ENERGIE")
-	_energy_fill = _bar(bars, ArtDeco.ION, 10)
-	_mini_header(bars, "MORAL")
-	_morale_fill = _bar(bars, ArtDeco.CRIT, 10)
 
 	## Spalte 2: 5 FESTE Crew-Plätze (kein Drag & Drop — reine Anzeige).
 	var crew := VBoxContainer.new()
@@ -328,7 +316,7 @@ func _build_ship_crew_panel() -> void:
 
 
 func _build_weapons_panel() -> void:
-	## RECHTS (x=644..1272): Waffen-Slots (Nachlade-Status) + Drohnen-Slots.
+	## RECHTS (x=644..1272): 4 Waffen-Slots (Nachlade-Status) in voller Breite.
 	var panel := Panel.new()
 	panel.position = Vector2(644, HUD_TOP)
 	panel.size = Vector2(628, HUD_H)
@@ -345,23 +333,20 @@ func _build_weapons_panel() -> void:
 	box.offset_bottom = -6
 	panel.add_child(box)
 
-	var title := _strip_label("WAFFEN & DROHNEN", BRASS, 13)
+	var title := _strip_label("WAFFEN", BRASS, 13)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	box.add_child(ArtDeco.deco_divider(180.0))
 
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 12)
-	box.add_child(columns)
-
-	## 4 Waffen-Kacheln (2x2-Raster) mit Nachlade-Balken — klickbar im
-	## Chip-Modus (P2b1), Tooltips M4d.
+	## 4 Waffen-Kacheln (2x2-Raster, volle Panelbreite) mit Nachlade-Balken —
+	## klickbar im Chip-Modus (P2b1), Tooltips M4d.
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 10)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(grid)
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(grid)
 	for i in PlayerShip.MAX_SLOTS:
 		var tile := PanelContainer.new()
 		var tile_style := StyleBoxFlat.new()
@@ -370,6 +355,7 @@ func _build_weapons_panel() -> void:
 		tile_style.set_border_width_all(1)
 		tile_style.set_content_margin_all(6)
 		tile.add_theme_stylebox_override("panel", tile_style)
+		tile.custom_minimum_size = Vector2(0, 56)
 		_weapon_tiles.append(tile)
 		_tile_styles.append(tile_style)
 		## P2b1: Kacheln sind klickbar (Chip-Equipping), sonst reine Anzeige.
@@ -380,7 +366,7 @@ func _build_weapons_panel() -> void:
 		tile.add_child(tile_box)
 		var name_label := Label.new()
 		name_label.text = "— leer —"
-		name_label.add_theme_font_size_override("font_size", 12)
+		name_label.add_theme_font_size_override("font_size", 14)
 		name_label.add_theme_color_override("font_color", ION)
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		# Lange Namen sauber mit ... kürzen, statt über den Kachelrand zu laufen.
@@ -398,48 +384,6 @@ func _build_weapons_panel() -> void:
 		grid.add_child(tile)
 		_slot_labels.append(name_label)
 		_slot_fills.append(fill)
-
-	## Drohnen-Slots (Design-Brief): 2 feste Slots, Struktur+UI ohne Effekt
-	## (Nutzerbeschluss) — Drohnen-Mechanik in Phase 3.
-	var drones := VBoxContainer.new()
-	drones.add_theme_constant_override("separation", 6)
-	drones.custom_minimum_size = Vector2(175, 0)
-	columns.add_child(drones)
-	var drone_title := _strip_label("DROHNEN", Color(BRASS.r, BRASS.g, BRASS.b, 0.8), 11)
-	drone_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	drones.add_child(drone_title)
-	for d in 2:
-		var slot := PanelContainer.new()
-		var slot_style := StyleBoxFlat.new()
-		slot_style.bg_color = Color(0.09, 0.12, 0.09)
-		slot_style.border_color = Color(BRASS.r, BRASS.g, BRASS.b, 0.4)
-		slot_style.set_border_width_all(1)
-		slot_style.set_content_margin_all(6)
-		slot.add_theme_stylebox_override("panel", slot_style)
-		slot.mouse_filter = Control.MOUSE_FILTER_STOP
-		drones.add_child(slot)
-		_drone_slots.append(slot)
-		var slot_box := HBoxContainer.new()
-		slot_box.add_theme_constant_override("separation", 8)
-		slot.add_child(slot_box)
-		var icon := TextureRect.new()
-		icon.texture = preload("res://assets/sprites/drone_icon.png")
-		icon.custom_minimum_size = Vector2(24, 16)
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		slot_box.add_child(icon)
-		var text := VBoxContainer.new()
-		slot_box.add_child(text)
-		var name_label := Label.new()
-		name_label.text = "Drohne %d" % (d + 1)
-		name_label.add_theme_font_size_override("font_size", 11)
-		name_label.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
-		text.add_child(name_label)
-		var state := Label.new()
-		state.text = "— leer (Phase 3) —"
-		state.add_theme_font_size_override("font_size", 10)
-		state.add_theme_color_override("font_color", ArtDeco.MUTED)
-		text.add_child(state)
 
 
 ## Kompakter Zeilenkopf (Name + Live-Zahl) über einem Mini-Balken.
@@ -561,9 +505,6 @@ func _process(_delta: float) -> void:
 		_shield_fill.size.x = bar_w * clampf(player.shield / maxf(player.max_shield, 1.0), 0.0, 1.0)
 		_hull_text.text = "%d / %d" % [int(round(player.hull)), int(round(player.max_hull))]
 		_shield_text.text = "%d / %d" % [int(round(player.shield)), int(round(player.max_shield))]
-		## Energie/Moral: Struktur+UI ohne Effekt — statisch voll (Phase 3).
-		_energy_fill.size.x = bar_w * PLACEHOLDER_VALUE
-		_morale_fill.size.x = bar_w * PLACEHOLDER_VALUE
 		var infos := player.get_slot_info()
 		for i in _slot_labels.size():
 			var info: Dictionary = infos[i]
