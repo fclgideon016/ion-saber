@@ -249,7 +249,7 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 
 func _show_shipyard() -> void:
 	if shipyard == null:
-		shipyard = Shipyard.new()
+		shipyard = load("res://scenes/ui/shipyard.tscn").instantiate()  ## M6c: Szene (Editor-Umbau)
 		shipyard.setup(player)  # setup() vor add_child() — strikt (Spec §5)
 		shipyard.shipyard_done.connect(_on_shipyard_done)
 		add_child(shipyard)

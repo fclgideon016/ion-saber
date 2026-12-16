@@ -114,7 +114,7 @@ func refresh_inventory(ids: Array) -> void:
 			var chip: ChipData = ChipsDB.get_by_id(chip_id)
 			if chip != null and Tooltip.instance != null:
 				var title: String = chip.display_name
-				var info_text: String = chip.mechanic_text
+				var info_text: String = chip.description
 				Tooltip.instance.attach_provider(slot, func():
 					return {"title": title, "lines": [
 						{"text": info_text, "color": ArtDeco.PARCHMENT},

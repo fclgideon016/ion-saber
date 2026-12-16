@@ -1,0 +1,88 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/shipyard.gd" id="1_sy"]
+[ext_resource type="Script" path="res://ui/deco_divider.gd" id="2_dd"]
+[ext_resource type="Script" path="res://ui/deco_button.gd" id="3_db"]
+
+[node name="Shipyard" type="CanvasLayer"]
+layer = 30
+visible = false
+script = ExtResource("1_sy")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.035, 0.025, 0.92)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Root/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+text = "IONEN-WERFT"
+
+[node name="CreditsLabel" type="Label" parent="Root/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.901961, 0.639216, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+text = "Credits: 0"
+
+[node name="CardsRow" type="HBoxContainer" parent="Root/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Divider" type="Control" parent="Root/Center/Box"]
+custom_minimum_size = Vector2(360, 10)
+layout_mode = 2
+script = ExtResource("2_dd")
+length = 360.0
+
+[node name="RepairButton" type="Button" parent="Root/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 44)
+layout_mode = 2
+script = ExtResource("3_db")
+font_size = 15
+text = "Reparieren"
+
+[node name="RerollButton" type="Button" parent="Root/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 44)
+layout_mode = 2
+script = ExtResource("3_db")
+font_size = 15
+text = "Neu mischen"
+
+[node name="ContinueButton" type="Button" parent="Root/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 44)
+layout_mode = 2
+script = ExtResource("3_db")
+font_size = 15
+text = "Weiter"

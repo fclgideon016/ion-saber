@@ -51,13 +51,15 @@ var player: PlayerShip = null
 ## nutzt exakt denselben Pfad wie der Maus-Klick (button.pressed.emit()).
 var _bot_cards: Array = []
 
-var _layer_root: Control
-var _title_label: Label
-var _credits_label: Label
-var _cards_row: HBoxContainer
-var _repair_button: Button
-var _reroll_button: Button
-var _continue_button: Button
+## Editor-Umbau (M6c): Die statische Knotenstruktur lebt in
+## scenes/ui/shipyard.tscn (DecoDivider/DecoButton im Editor sichtbar);
+## dieses Skript hält Logik + die dynamischen Angebots-Karten.
+@onready var _title_label: Label = %Title
+@onready var _credits_label: Label = %CreditsLabel
+@onready var _cards_row: HBoxContainer = %CardsRow
+@onready var _repair_button: Button = %RepairButton
+@onready var _reroll_button: Button = %RerollButton
+@onready var _continue_button: Button = %ContinueButton
 
 
 func setup(p_player: PlayerShip) -> void:
@@ -68,56 +70,9 @@ func setup(p_player: PlayerShip) -> void:
 
 
 func _ready() -> void:
-	_layer_root = Control.new()
-	_layer_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_layer_root)
-	var dim := ColorRect.new()
-	dim.color = ArtDeco.DIM
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_layer_root.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_layer_root.add_child(center)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
-
-	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 34)
-	_title_label.add_theme_color_override("font_color", BRASS)
-	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_title_label)
-
-	_credits_label = Label.new()
-	_credits_label.add_theme_font_size_override("font_size", 18)
-	_credits_label.add_theme_color_override("font_color", ION)
-	_credits_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_credits_label)
-
-	_cards_row = HBoxContainer.new()
-	_cards_row.add_theme_constant_override("separation", 14)
-	_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(_cards_row)
-
-	box.add_child(ArtDeco.deco_divider(360.0))  ## Ornament-Trenner unter dem Angebot
-
-	_repair_button = Button.new()
-	_repair_button.custom_minimum_size = Vector2(360, 44)
-	ArtDeco.style_button(_repair_button, 15)
 	_repair_button.pressed.connect(_on_repair)
-	box.add_child(_repair_button)
-
-	_reroll_button = Button.new()
-	_reroll_button.custom_minimum_size = Vector2(360, 44)
-	ArtDeco.style_button(_reroll_button, 15)
 	_reroll_button.pressed.connect(_on_reroll)
-	box.add_child(_reroll_button)
-
-	_continue_button = Button.new()
-	_continue_button.custom_minimum_size = Vector2(360, 44)
-	ArtDeco.style_button(_continue_button, 15)
 	_continue_button.pressed.connect(_on_continue)
-	box.add_child(_continue_button)
 
 	Events.credits_changed.connect(_on_credits_changed)
 
