@@ -39,6 +39,12 @@ var shipyard_visits := 0
 ## Belegung (Equipping) folgt in P2b; hier liegen Datenbasis, Reset und Helper.
 var socketed_chips: Dictionary = {}
 
+## M5 (Nutzerbeschluss): Chip-Inventar im Spielmenü — 6 Slots zum Lagern.
+## Abnehmen von Waffen ist kostenlos; Ums sockeln ist reine Anzeige-/
+## Mechanik-Neuordnung (Bots sockeln nie um — Messreihen vergleichbar).
+const CHIP_INVENTORY_MAX := 6
+var chip_inventory: Array[StringName] = []
+
 ## Phase 2 (P2c): besessene Artefakte (je 1x pro Run).
 var owned_artifacts: Array[ArtifactData] = []
 
@@ -64,6 +70,7 @@ func reset_run() -> void:
 	owned_items = []
 	shipyard_visits = 0
 	socketed_chips = {}
+	chip_inventory = []
 	owned_artifacts = []
 	stats = Stats.new()
 	Events.credits_changed.emit(credits)
@@ -125,6 +132,37 @@ func socket_chip(slot_index: int, chip_id: StringName) -> void:
 	if not socketed_chips.has(slot_index):
 		socketed_chips[slot_index] = []
 	socketed_chips[slot_index].append(chip_id)
+
+
+## M5: Chip von einer Waffe abnehmen (Nutzerbeschluss: kostenlos, Inventar 6).
+## Gibt false zurück, wenn der Chip-Index ungültig ist — Aufrufer zeigt
+## eine Rückmeldung („Inventar voll“/„kein Chip“) über das HUD.
+func unsocket_chip(slot_index: int, chip_index: int) -> StringName:
+	var chips: Array = chips_in_slot(slot_index)
+	if chip_index < 0 or chip_index >= chips.size():
+		return &""
+	var chip_id: StringName = chips[chip_index]
+	chips.remove_at(chip_index)
+	if chips.is_empty():
+		socketed_chips.erase(slot_index)
+	return chip_id
+
+
+## M5: Chip ins Inventar legen (false = Inventar voll).
+func chip_to_inventory(chip_id: StringName) -> bool:
+	if chip_inventory.size() >= CHIP_INVENTORY_MAX:
+		return false
+	chip_inventory.append(chip_id)
+	return true
+
+
+## M5: Chip aus dem Inventar nehmen (fürs Um sockeln in eine Waffe).
+func chip_from_inventory(index: int) -> StringName:
+	if index < 0 or index >= chip_inventory.size():
+		return &""
+	var chip_id: StringName = chip_inventory[index]
+	chip_inventory.remove_at(index)
+	return chip_id
 
 
 func item_stack_count(item_id: StringName) -> int:

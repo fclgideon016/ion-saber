@@ -35,6 +35,7 @@ signal item_acquired(item_id: StringName)
 ## Chips (P2b1: Picker + Klick-Equipping, Gamelog-Buchung)
 signal chip_offered(node_index: int, offer_ids: Array)
 signal chip_socketed(chip_id: StringName, slot_index: int)
+signal chip_unsocketed(chip_id: StringName, slot_index: int)  ## M5: Abnahme (kostenlos) ins Inventar
 signal chip_credits_taken(amount: int)
 
 ## Artefakte (P2c: 1-aus-3 nach Knoten 5/11, Gamelog-Buchung)

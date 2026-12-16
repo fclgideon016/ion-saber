@@ -212,10 +212,14 @@ func get_slot_info() -> Array:
 	var infos: Array = []
 	for rt in _slots:
 		if rt == null:
-			infos.append({"name": "— leer —", "tier": 0, "frac": 0.0, "id": &""})
+			infos.append({"name": "— leer —", "tier": 0, "frac": 0.0, "id": &"", "sockets": 0, "chips": []})
 		else:
 			var frac: float = clampf(rt.cooldown_left / maxf(rt.data.cooldown(rt.tier), 0.01), 0.0, 1.0)
-			infos.append({"name": rt.data.display_name, "tier": rt.tier, "frac": frac, "id": rt.data.id})
+			infos.append({
+				"name": rt.data.display_name, "tier": rt.tier, "frac": frac, "id": rt.data.id,
+				"sockets": rt.data.socket_count(rt.tier),   ## M5: Sockel-Reihe an der Kachel
+				"chips": RunState.chips_in_slot(i),          ## M5: Chip-Icons + Abnahme per Klick
+			})
 	return infos
 
 

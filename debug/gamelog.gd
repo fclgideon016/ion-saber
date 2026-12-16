@@ -25,6 +25,7 @@ var _current_node_rec: Dictionary = {}
 var _open_shipyard_rec: Dictionary = {}
 var _weapons: Array = []                    ## {id, tier} — aus Events geführt
 var _chips: Array = []                      ## {id, slot} — P2b1, aus Events geführt
+var _chip_unsockets: Array = []             ## {id, slot} — M5: Abnahmen ins Inventar
 var _artifacts: Array = []                  ## [id] — P2c, aus Events geführt
 var _run_started_msec := 0
 var _battle_kills_start := 0
@@ -52,6 +53,7 @@ func _ready() -> void:
 	Events.item_acquired.connect(_on_item_acquired)
 	Events.chip_offered.connect(_on_chip_offered)
 	Events.chip_socketed.connect(_on_chip_socketed)
+	Events.chip_unsocketed.connect(_on_chip_unsocketed)
 	Events.chip_credits_taken.connect(_on_chip_credits_taken)
 	Events.artifact_offered.connect(_on_artifact_offered)
 	Events.artifact_acquired.connect(_on_artifact_acquired)
@@ -118,6 +120,7 @@ func _on_run_started() -> void:
 	}
 	_weapons = []
 	_chips = []
+	_chip_unsockets = []
 	_artifacts = []
 	_current_node_rec = {}
 	_open_shipyard_rec = {}
@@ -223,6 +226,16 @@ func _on_chip_socketed(chip_id: StringName, slot_index: int) -> void:
 		_current_node_rec["chip"]["resolved"] = {"kind": "chip", "id": String(chip_id), "slot": slot_index}
 
 
+## M5 (Nutzerbeschluss): Chip-Abnahme ins Inventar (kostenlos) — Buchung als
+## eigene Liste; Bots sockeln nie um, Messreihen bleiben unverändert.
+func _on_chip_unsocketed(chip_id: StringName, slot_index: int) -> void:
+	for i in range(_chips.size() - 1, -1, -1):
+		if _chips[i]["id"] == String(chip_id) and _chips[i]["slot"] == slot_index:
+			_chips.remove_at(i)
+			break
+	_chip_unsockets.append({"id": String(chip_id), "slot": slot_index})
+
+
 func _on_chip_credits_taken(amount: int) -> void:
 	if not _current_node_rec.is_empty() and _current_node_rec.has("chip"):
 		_current_node_rec["chip"]["resolved"] = {"kind": "credits", "amount": amount}
@@ -278,6 +291,8 @@ func _finalize_run(victory: bool) -> void:
 	_rec["weapons_final"] = _weapons.duplicate(true)
 	_rec["items_final"] = _item_counts()
 	_rec["chips_final"] = _chips.duplicate(true)
+	_rec["chips_unsockets"] = _chip_unsockets.duplicate(true)
+	_rec["chip_inventory_final"] = RunState.chip_inventory.duplicate()
 	_rec["artifacts_final"] = _artifacts.duplicate(true)
 	var p = main.get("player") if main != null else null
 	var hull := -1.0
@@ -384,6 +399,8 @@ func _leak_audit() -> Dictionary:
 		issues.append("speed=%.1f" % RunState.speed)
 	if not RunState.socketed_chips.is_empty():
 		issues.append("socketed_chips nicht leer (%d)" % RunState.socketed_chips.size())
+	if not RunState.chip_inventory.is_empty():
+		issues.append("chip_inventory nicht leer (%d)" % RunState.chip_inventory.size())
 	if not RunState.owned_artifacts.is_empty():
 		issues.append("owned_artifacts nicht leer (%d)" % RunState.owned_artifacts.size())
 	return {"ok": issues.is_empty(), "issues": issues}

@@ -62,6 +62,8 @@ func _ready() -> void:
 	## P2b1: Klick-Equipping an den Waffen-Kacheln des HUD.
 	hud.weapon_tile_clicked.connect(_on_weapon_tile_clicked)
 	hud.chip_mode_cancelled.connect(_on_chip_mode_cancelled)
+	## M5: Chip-Abnahme (Sockel-Reihe an der Kachel) — kostenlos ins Inventar.
+	hud.chip_remove_requested.connect(_on_chip_remove_requested)
 	## Kampf-UI/Kampffeld erst nach Run-Start zeigen (M4c-Fix: nichts vom
 	## Gefecht auf dem Startbildschirm sichtbar).
 	battlefield.visible = false
@@ -295,6 +297,24 @@ func _on_chip_credits(amount: int) -> void:
 
 func _on_weapon_tile_clicked(slot: int) -> void:
 	_equip_pending_chip(slot)
+
+
+## M5 (Nutzerbeschluss): Chip von einer Waffe abnehmen — kostenlos, ins
+## Inventar (max. 6 Slots). Bei vollem Inventar bleibt der Chip gesteckt.
+func _on_chip_remove_requested(slot_index: int, chip_index: int) -> void:
+	if player == null:
+		return
+	var chip_id: StringName = RunState.unsocket_chip(slot_index, chip_index)
+	if chip_id == &"":
+		return
+	if not RunState.chip_to_inventory(chip_id):
+		RunState.socket_chip(slot_index, chip_id)  ## zurueckstecken
+		hud.flash_message("INVENTAR VOLL (%d/%d) — Chip bleibt gesteckt" % [
+			RunState.CHIP_INVENTORY_MAX, RunState.CHIP_INVENTORY_MAX], ArtDeco.DANGER)
+		return
+	Events.chip_unsocketed.emit(chip_id, slot_index)
+	if game_menu != null and game_menu.visible:
+		game_menu.refresh_inventory(RunState.chip_inventory)
 
 
 func _equip_pending_chip(slot: int) -> bool:

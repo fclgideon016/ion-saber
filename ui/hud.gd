@@ -5,6 +5,9 @@ signal menu_pressed
 ## P2b1: Klick-Equipping — Klick auf Waffen-Kachel im Chip-Modus, Rechtsklick bricht ab.
 signal weapon_tile_clicked(slot: int)
 signal chip_mode_cancelled
+## M5: Klick auf einen eingesteckten Chip (Sockel-Reihe an der Kachel) —
+## Abnahme ins Inventar (Nutzerbeschluss: kostenlos, 6 Slots, im Spielmenue).
+signal chip_remove_requested(slot_index: int, chip_index: int)
 ## Pixel-Umbau (Design-Brief): schlanker KOPF-STREIFEN oben (Knoten/Sektor inkl.
 ## Debuff-Platzhalter, Spieltempo, Ressourcen) + unteres HUD (unteres 1/3,
 ## y=486..712): LINKS "Schiff & Crew" (Hülle/Schild + 5 FESTE Crew-Plätze ohne
@@ -41,6 +44,8 @@ var _shield_text: Label
 var _slot_labels: Array = []
 var _slot_fills: Array = []
 var _slot_icons: Array = []
+var _socket_rows: Array = []      ## HBox je Kachel — Sockel-/Chip-Reihe (M5)
+var _socket_sig: Array = []       ## Signatur je Kachel — Rebuild nur bei Aenderung
 var _stat_labels: Array = []
 var _boss_panel: Panel
 var _boss_name_label: Label
@@ -87,6 +92,20 @@ const STAT_SHORT := {
 	StatType.Type.SHIELD_REGEN: "S-Regen",
 	StatType.Type.REFLECTOR: "Reflektor",
 	StatType.Type.HULL_REGEN: "H-Regen",
+}
+
+## M5: Stat-Symbole (Pixel-Icons aus tools/gen_sprites.py) fuer die linke
+## Stats-Tabelle — geometrische Art-Deco-Formen, Funktionsfarbe = Bedeutung.
+const STAT_ICONS := {
+	StatType.Type.DAMAGE: preload("res://assets/sprites/stat_schaden.png"),
+	StatType.Type.CRIT_CHANCE: preload("res://assets/sprites/stat_krit_chance.png"),
+	StatType.Type.CRIT_DAMAGE: preload("res://assets/sprites/stat_krit_schaden.png"),
+	StatType.Type.ATTACK_SPEED: preload("res://assets/sprites/stat_tempo.png"),
+	StatType.Type.HULL: preload("res://assets/sprites/stat_huelle.png"),
+	StatType.Type.SHIELD: preload("res://assets/sprites/stat_schild.png"),
+	StatType.Type.SHIELD_REGEN: preload("res://assets/sprites/stat_s_regen.png"),
+	StatType.Type.REFLECTOR: preload("res://assets/sprites/stat_reflektor.png"),
+	StatType.Type.HULL_REGEN: preload("res://assets/sprites/stat_h_regen.png"),
 }
 
 ## Tooltip-Texte zu den 9 Stats (M4d): kurze Wirkungs-Erklärung je Stat.
@@ -228,7 +247,8 @@ func _strip_label(text: String, color: Color, size: int) -> Label:
 
 ## --- Unteres HUD (1/3): links Schiff & Crew, rechts Waffen & Drohnen --------
 func _build_bottom_hud() -> void:
-	_build_ship_crew_panel()
+	_build_ship_panel()
+	_build_crew_panel()
 	_build_weapons_panel()
 
 
@@ -241,11 +261,11 @@ func _panel_style(border: Color) -> StyleBoxFlat:
 	return style
 
 
-func _build_ship_crew_panel() -> void:
-	## LINKS (x=8..620): Schiffswerte + 5 feste Crew-Plätze + kompakte Stats.
+func _build_ship_panel() -> void:
+	## LINKS (x=8..418): Huelle/Schild + 9 Stats mit Pixel-Symbolen (M5).
 	var panel := Panel.new()
 	panel.position = Vector2(8, HUD_TOP)
-	panel.size = Vector2(620, HUD_H)
+	panel.size = Vector2(410, HUD_H)
 	panel.add_theme_stylebox_override("panel", _panel_style(Color(BRASS.r, BRASS.g, BRASS.b, 0.7)))
 	add_child(panel)
 	ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
@@ -259,31 +279,89 @@ func _build_ship_crew_panel() -> void:
 	box.offset_bottom = -6
 	panel.add_child(box)
 
-	var title := _strip_label("SCHIFF & CREW", BRASS, 13)
+	var title := _strip_label("SCHIFF", BRASS, 13)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	box.add_child(ArtDeco.deco_divider(180.0))
+	box.add_child(ArtDeco.deco_divider(160.0))
 
-	## Schiffswerte + Crew nebeneinander.
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 16)
-	box.add_child(columns)
+	## Huelle + Schild nebeneinander (kompakt, mit Live-Zahlen).
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 16)
+	box.add_child(bars)
+	var hull_col := VBoxContainer.new()
+	hull_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hull_col.add_theme_constant_override("separation", 2)
+	bars.add_child(hull_col)
+	_hull_text = _mini_header(hull_col, "HÜLLE")
+	_hull_fill = _bar(hull_col, ArtDeco.HULL, 10)
+	var shield_col := VBoxContainer.new()
+	shield_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shield_col.add_theme_constant_override("separation", 2)
+	bars.add_child(shield_col)
+	_shield_text = _mini_header(shield_col, "SCHILD")
+	_shield_fill = _bar(shield_col, ArtDeco.SHIELD, 10)
 
-	## Spalte 1: Hülle / Schild / Energie / Moral.
-	var bars := VBoxContainer.new()
-	bars.add_theme_constant_override("separation", 2)
-	bars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(bars)
-	_hull_text = _mini_header(bars, "HÜLLE")
-	_hull_fill = _bar(bars, ArtDeco.HULL, 10)
-	_shield_text = _mini_header(bars, "SCHILD")
-	_shield_fill = _bar(bars, ArtDeco.SHIELD, 10)
+	## Stats-Tabelle: 3 Spalten x 3 Zeilen, je Zelle Symbol + Name + Wert (M5).
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(grid)
+	for stat in STAT_ORDER:
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 5)
+		cell.mouse_filter = Control.MOUSE_FILTER_STOP
+		grid.add_child(cell)
+		var icon := TextureRect.new()
+		icon.texture = STAT_ICONS[stat]
+		icon.custom_minimum_size = Vector2(16, 16)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cell.add_child(icon)
+		var name_label := Label.new()
+		name_label.text = String(STAT_SHORT[stat])
+		name_label.add_theme_font_size_override("font_size", 11)
+		name_label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(name_label)
+		var value_label := Label.new()
+		value_label.text = "—"
+		value_label.add_theme_font_size_override("font_size", 11)
+		value_label.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
+		cell.add_child(value_label)
+		_stat_labels.append(value_label)
+		_stat_rows.append(cell)
 
-	## Spalte 2: 5 FESTE Crew-Plätze (kein Drag & Drop — reine Anzeige).
+
+func _build_crew_panel() -> void:
+	## MITTE (x=426..746): die 5 FESTEN Crew-Plaetze (kein Drag & Drop).
+	var panel := Panel.new()
+	panel.position = Vector2(426, HUD_TOP)
+	panel.size = Vector2(320, HUD_H)
+	panel.add_theme_stylebox_override("panel", _panel_style(Color(BRASS.r, BRASS.g, BRASS.b, 0.7)))
+	add_child(panel)
+	ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 8
+	box.offset_top = 6
+	box.offset_right = -8
+	box.offset_bottom = -6
+	panel.add_child(box)
+
+	var title := _strip_label("CREW", BRASS, 13)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	box.add_child(ArtDeco.deco_divider(140.0))
+
+	## 5 feste Plaetze — reine Anzeige (Nutzerbeschluss, Phase 3: Boni).
 	var crew := VBoxContainer.new()
-	crew.add_theme_constant_override("separation", 3)
-	crew.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(crew)
+	crew.add_theme_constant_override("separation", 6)
+	crew.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(crew)
 	for i in CrewDB.count():
 		var entry: Dictionary = CrewDB.entry(i)
 		var row := HBoxContainer.new()
@@ -292,47 +370,21 @@ func _build_ship_crew_panel() -> void:
 		crew.add_child(row)
 		_crew_rows.append(row)
 		var role := _strip_label(String(entry["role"]), BRASS, 11)
-		role.custom_minimum_size = Vector2(98, 0)
+		role.custom_minimum_size = Vector2(96, 0)
 		row.add_child(role)
 		var name_label := _strip_label(String(entry["name"]), ArtDeco.PARCHMENT, 11)
-		name_label.custom_minimum_size = Vector2(70, 0)
+		name_label.custom_minimum_size = Vector2(64, 0)
 		row.add_child(name_label)
 		var bonus := _strip_label(String(entry["bonus_text"]), ArtDeco.MUTED, 11)
 		row.add_child(bonus)
 
-	## Kompakte 2-spaltige Stats-Tabelle (Tooltips erhalten, M4d).
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 0)
-	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(grid)
-	for stat in STAT_ORDER:
-		var row2 := HBoxContainer.new()
-		row2.add_theme_constant_override("separation", 6)
-		row2.mouse_filter = Control.MOUSE_FILTER_STOP
-		grid.add_child(row2)
-		var name_label := Label.new()
-		name_label.text = String(STAT_SHORT[stat])
-		name_label.add_theme_font_size_override("font_size", 11)
-		name_label.add_theme_color_override("font_color", Color(BRASS.r, BRASS.g, BRASS.b, 0.8))
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row2.add_child(name_label)
-		var value_label := Label.new()
-		value_label.text = "—"
-		value_label.add_theme_font_size_override("font_size", 11)
-		value_label.add_theme_color_override("font_color", ArtDeco.PARCHMENT)
-		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row2.add_child(value_label)
-		_stat_labels.append(value_label)
-		_stat_rows.append(row2)
-
 
 func _build_weapons_panel() -> void:
-	## RECHTS (x=644..1272): 4 Waffen-Slots (Nachlade-Status) in voller Breite.
+	## RECHTS (x=754..1272): 4 Waffen-Slots (Nachlade-Status) + Sockel-/Chip-
+	## Reihe je Kachel (M5) — Chips anklicken = Abnahme ins Inventar.
 	var panel := Panel.new()
-	panel.position = Vector2(644, HUD_TOP)
-	panel.size = Vector2(628, HUD_H)
+	panel.position = Vector2(754, HUD_TOP)
+	panel.size = Vector2(518, HUD_H)
 	panel.add_theme_stylebox_override("panel", _panel_style(Color(BRASS.r, BRASS.g, BRASS.b, 0.7)))
 	add_child(panel)
 	ArtDeco.add_double_frame(panel, 4.0)  ## Messing-Doppellinie (Deco-Rahmen)
@@ -368,7 +420,7 @@ func _build_weapons_panel() -> void:
 		tile_style.set_border_width_all(1)
 		tile_style.set_content_margin_all(6)
 		tile.add_theme_stylebox_override("panel", tile_style)
-		tile.custom_minimum_size = Vector2(0, 56)
+		tile.custom_minimum_size = Vector2(0, 78)
 		## EXPAND_FILL: GridContainer verteilt Extra-Breite nur an Spalten,
 		## deren Kacheln expandieren — ohne das bleiben die Kacheln schmal.
 		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -378,21 +430,24 @@ func _build_weapons_panel() -> void:
 		## P2b1: Kacheln sind klickbar (Chip-Equipping), sonst reine Anzeige.
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
 		tile.gui_input.connect(_on_tile_gui_input.bind(i))
-		var tile_box := HBoxContainer.new()
-		tile_box.add_theme_constant_override("separation", 10)
+		var tile_box := VBoxContainer.new()
+		tile_box.add_theme_constant_override("separation", 4)
 		tile.add_child(tile_box)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 10)
+		tile_box.add_child(top)
 		var icon := TextureRect.new()
 		icon.custom_minimum_size = Vector2(40, 28)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.visible = false
-		tile_box.add_child(icon)
+		top.add_child(icon)
 		_slot_icons.append(icon)
 		var text_col := VBoxContainer.new()
 		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		text_col.add_theme_constant_override("separation", 3)
-		tile_box.add_child(text_col)
+		top.add_child(text_col)
 		var name_label := Label.new()
 		name_label.text = "— leer —"
 		name_label.add_theme_font_size_override("font_size", 14)
@@ -401,7 +456,7 @@ func _build_weapons_panel() -> void:
 		# Lange Namen sauber mit ... kürzen, statt über den Kachelrand zu laufen.
 		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		name_label.clip_text = true
-		tile_box.add_child(name_label)
+		text_col.add_child(name_label)
 		var bar_bg := ColorRect.new()
 		bar_bg.color = Color(0.05, 0.07, 0.05)
 		bar_bg.custom_minimum_size = Vector2(0, 5)
@@ -410,6 +465,11 @@ func _build_weapons_panel() -> void:
 		fill.color = BRASS
 		fill.size = Vector2(0, 5)
 		bar_bg.add_child(fill)
+		var sockets_row := HBoxContainer.new()
+		sockets_row.add_theme_constant_override("separation", 4)
+		tile_box.add_child(sockets_row)
+		_socket_rows.append(sockets_row)
+		_socket_sig.append("")
 		grid.add_child(tile)
 		_slot_labels.append(name_label)
 		_slot_fills.append(fill)
@@ -551,6 +611,12 @@ func _process(_delta: float) -> void:
 				fill.size.x = maxf(fill.get_parent().size.x, 1.0) * float(info["frac"])
 				icon.texture = WEAPON_ICONS.get(info["id"])
 				icon.visible = icon.texture != null
+			var sig := "%d:" % int(info["sockets"])
+			for chip_id in info["chips"]:
+				sig += "%s|" % String(chip_id)
+			if _socket_sig[i] != sig:
+				_socket_sig[i] = sig
+				_rebuild_socket_row(i, int(info["sockets"]), info["chips"])
 	if battlefield.battle_active:
 		_timer_label.text = "Kampf: %.0f s" % battlefield.battle_time
 	elif RunState.node_index > RunState.NODES_PER_ZONE:
@@ -641,6 +707,54 @@ func flash_socket_reject(slot: int) -> void:
 		_flash("LEERER SLOT — keine Waffe zum Bestücken", RED)
 	else:
 		_flash("SOCKEL VOLL — Kachel mit freiem Sockel wählen", RED)
+
+
+## M5: Sockel-Reihe einer Kachel neu aufbauen — leere Sockel als Rauten,
+## belegte als Chip-Icon (klickbar = Abnahme ins Inventar, Nutzerbeschluss).
+func _rebuild_socket_row(slot_index: int, sockets_total: int, chips: Array) -> void:
+	var row: HBoxContainer = _socket_rows[slot_index]
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	for s in sockets_total:
+		if s < chips.size():
+			var chip_id: StringName = chips[s]
+			var chip_tr := TextureRect.new()
+			chip_tr.texture = ArtDeco.CHIP_ICONS.get(chip_id)
+			chip_tr.custom_minimum_size = Vector2(18, 18)
+			chip_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			chip_tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			chip_tr.mouse_filter = Control.MOUSE_FILTER_STOP
+			chip_tr.gui_input.connect(_on_chip_gui_input.bind(slot_index, s))
+			row.add_child(chip_tr)
+			var chip: ChipData = ChipsDB.get_by_id(chip_id)
+			if chip != null and Tooltip.instance != null:
+				var title: String = chip.display_name
+				var info_text: String = chip.mechanic_text
+				Tooltip.instance.attach_provider(chip_tr, func():
+					return {"title": title, "lines": [
+						{"text": info_text, "color": ArtDeco.PARCHMENT},
+						{"text": "Klick: Chip abnehmen (Inventar, kostenlos)", "color": ArtDeco.MUTED},
+					]})
+		else:
+			var socket_tr := TextureRect.new()
+			socket_tr.texture = ArtDeco.SOCKET_TEXTURE
+			socket_tr.custom_minimum_size = Vector2(14, 14)
+			socket_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			socket_tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			socket_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(socket_tr)
+
+
+## M5: Klick auf einen belegten Sockel — Signal an main (Abnahme ins Inventar).
+func _on_chip_gui_input(event: InputEvent, slot_index: int, chip_index: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		chip_remove_requested.emit(slot_index, chip_index)
+
+
+## Oeffentliches Banner-Feedback (Inventar voll etc.).
+func flash_message(msg: String, color: Color) -> void:
+	_flash(msg, color)
 
 
 ## Kurzzeit-Feedback im Banner (ignoriert time_scale — auch bei 4x lesbar).

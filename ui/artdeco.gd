@@ -14,6 +14,21 @@ const BG_DEEP := Color("0d1410")        ## tiefes Dunkelgrün (Grundfläche)
 const GUNMETAL := Color("232a2e")       ## dunkles Gunmetal (Rümpfe, Panels)
 const SLATE := Color("39424a")          ## mattes Schiefergrau (Decks, Flächen)
 const BRASS := Color("c8a856")          ## poliertes Messing (Rahmen, Akzente)
+
+## M5: Chip-Icons je Chip-ID (Pixel-Piktogramme aus tools/gen_sprites.py) —
+## fuer Waffen-Kacheln (Sockel-Reihe) und Inventar-Slots im Spielmenue.
+const CHIP_ICONS := {
+	&"brecher_chip": preload("res://assets/sprites/chip_brecher.png"),
+	&"kaskaden_chip": preload("res://assets/sprites/chip_kaskaden.png"),
+	&"krit_chip": preload("res://assets/sprites/chip_krit.png"),
+	&"kryo_chip": preload("res://assets/sprites/chip_kryo.png"),
+	&"resonanz_chip": preload("res://assets/sprites/chip_resonanz.png"),
+	&"saug_chip": preload("res://assets/sprites/chip_saug.png"),
+	&"splitter_chip": preload("res://assets/sprites/chip_splitter.png"),
+	&"turbo_chip": preload("res://assets/sprites/chip_turbo.png"),
+}
+## Leerer Sockel (Raute) fuer die Sockel-Reihe an den Kacheln.
+const SOCKET_TEXTURE := preload("res://assets/sprites/socket_icon.png")
 const BRASS_DIM := Color("9e7e38")      ## verblasstes Messing (Sekundärlinien)
 const PARCHMENT := Color("d9ddd2")      ## helle Schrift/Fläche
 const PANEL_BG := Color(0.086, 0.114, 0.106, 0.94)  ## Panel-Grundfläche
