@@ -288,9 +288,18 @@ func _on_chip_selected(chip_id: StringName) -> void:
 	_pending_chip = ChipsDB.get_by_id(chip_id)
 	if _pending_chip != null and player != null and player.total_free_sockets() > 0:
 		hud.enter_chip_mode(_pending_chip.display_name)
-	else:
-		_pending_chip = null
-		_continue_after_chips()  # defensiv: kein Equipping möglich → weiter
+		return
+	## Nutzerbeschluss: Alle Waffen-Slots voll → der Chip verfällt NICHT,
+	## sondern wandert direkt ins Inventar (Meldung im HUD-Banner).
+	if _pending_chip != null:
+		if RunState.chip_to_inventory(_pending_chip.id):
+			Events.chip_stored.emit(_pending_chip.id)
+			hud.flash_message("Alle Waffenslots belegt, Chip ist im Inventar", ArtDeco.ION)
+		else:
+			hud.flash_message("INVENTAR VOLL (%d/%d) — Chip verfällt" % [
+				RunState.CHIP_INVENTORY_MAX, RunState.CHIP_INVENTORY_MAX], ArtDeco.DANGER)
+	_pending_chip = null
+	_continue_after_chips()  # defensiv: kein Equipping möglich → weiter
 
 
 func _on_chip_credits(amount: int) -> void:

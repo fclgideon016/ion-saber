@@ -55,6 +55,7 @@ func _ready() -> void:
 	Events.chip_socketed.connect(_on_chip_socketed)
 	Events.chip_unsocketed.connect(_on_chip_unsocketed)
 	Events.chip_credits_taken.connect(_on_chip_credits_taken)
+	Events.chip_stored.connect(_on_chip_stored)
 	Events.artifact_offered.connect(_on_artifact_offered)
 	Events.artifact_acquired.connect(_on_artifact_acquired)
 	Events.shipyard_rerolled.connect(_on_shipyard_rerolled)
@@ -239,6 +240,14 @@ func _on_chip_unsocketed(chip_id: StringName, slot_index: int) -> void:
 func _on_chip_credits_taken(amount: int) -> void:
 	if not _current_node_rec.is_empty() and _current_node_rec.has("chip"):
 		_current_node_rec["chip"]["resolved"] = {"kind": "credits", "amount": amount}
+
+
+## Nutzerbeschluss: volle Sockel — Picker-Chip direkt ins Inventar (Endbestand
+## landet via chip_inventory_final im Record; hier wird der Picker-Entscheid
+## aufgelöst, damit Messreihen die Wahl nachvollziehen können).
+func _on_chip_stored(chip_id: StringName) -> void:
+	if not _current_node_rec.is_empty() and _current_node_rec.has("chip"):
+		_current_node_rec["chip"]["resolved"] = {"kind": "inventar", "id": String(chip_id)}
 
 
 ## Artefakte (P2c): Angebot + Erwerb je Knoten, Endbestand, Leak-Audit.
