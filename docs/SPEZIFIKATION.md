@@ -123,7 +123,9 @@ Zonen und Werft-Besuche; Reroll-Kosten (sofern erlaubt).
   + 2` um das Schiffszentrum, Gegner-Mündung an der Bugspitze (`(-w/2, 0) ×
   scale`), Spieler-Mündungen an den 4 Slot-Aufnahmen.
 - **Schiffs-Statusanzeigen:** Mini-Balken (Hülle/Schild) über regulären
-  Gegnern, Boss-Balken im HUD; kompakte Werte-Übersicht im linken HUD-Panel
+  Gegnern UND über dem Spieler-Schiff (Nutzerbrief „kompakt an den Schiffen“:
+  3/4-Sprite-Breite, gleiche Funktionsfarben, keine Zahlen — Live-Werte im
+  HUD), Boss-Balken im HUD; kompakte Werte-Übersicht im linken HUD-Panel
   (Hülle/Schild + 5 feste Crew-Plätze + 9 Stats).
 - **HUD dreigeteilt (M5, Nutzerbeschluss):** links „Schiff“ (Hülle/Schild +
   9 Stats als 3×3-Tabelle mit Pixel-Symbolen), Mitte „Crew“ (5 feste
@@ -409,9 +411,10 @@ gdparse 0 Fehler pro Commit, visuelle Abnahme per Screenshot.
 - DB-Skripte = Loader mit Cache (`DataLoader.load_dir`, export-sicher mit
   `.remap`-Toleranz, alphabetisch sortiert); APIs identisch
 - Preise der Items sind final in den `.tres` (Preisfaktor 0,85 eingerechnet)
-- **Bekannte Zweikanaligkeit Chips:** Mechanik-Werte liest der Kampfcode aus den
-  `ChipsDB`-Konstanten (TEMPO_DMG_PENALTY u. a.), `.tres` spiegeln sie —
-  TODO(mr7): einen Kanon schaffen
+- **Chip-Kanon (TODO(mr7) ERLEDIGT):** Die Mechanik liest ALLE Chip-Werte aus
+  den `.tres` (`value_a`/`value_b` je `effect_id`, via `_chip_value`/
+  `_apply_chip_opts`); die ehemaligen `ChipsDB`-Konstanten sind entfernt —
+  ein Wert, eine Stelle (Inspector)
 - **Hitbox-Invariante (Pixel-Umbau, M2):** keine transparenten Platzhalter mehr —
   Hitboxen/Schilde/Mündungen sind an die **echten Sprite-Maße** synchronisiert
   (`texture.get_size()` × Anzeige-Scale, siehe §3). Die Texturmaße-Kette bleibt

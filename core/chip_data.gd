@@ -6,9 +6,8 @@ extends Resource
 ## Editor-Umbau (MR7): Chips liegen als .tres unter res://data/chips.
 ## TODO(tags): Tag/Synergie-Anbindung folgt mit §2.5.
 ##
-## Achtung: Die MECHANIK-Werte (Tempo-Malus, Resonanz-Bonus ...) liest der
-## Kampfcode aus den ChipsDB-Konstanten — beim Ändern der .tres-Werte die
-## Konstanten in chip_db.gd mitschalten (TODO(mr7): einen Kanon schaffen).
+## Kanon (TODO(mr7) ERLEDIGT): Die MECHANIK-Werte liest der Kampfcode direkt
+## aus value_a/value_b — der .tres-Eintrag ist die EINE Quelle der Wahrheit.
 
 @export var id: StringName = &""
 @export var display_name: String = ""

@@ -369,9 +369,10 @@ func hit_enemy(enemy: EnemyShip, base_damage: float, opts: Dictionary = {}) -> D
 	## --- Chip-on-Hit (P2b2) — nur Primärtreffer, keine Kettenreaktionen ------
 	if not opts.get("chip_secondary", false):
 		var rt = opts.get("weapon_runtime")
-		## Resonanz-Chip: +1 Stapel je Treffer dieser Waffe (Cap, Reset bei Kampfstart).
+		## Resonanz-Chip: +1 Stapel je Treffer dieser Waffe (Cap aus dem .tres,
+		## Reset bei Kampfstart).
 		if rt != null and is_instance_valid(rt) and not enemy.dead:
-			rt.resonance_stacks = mini(int(rt.resonance_stacks) + 1, ChipsDB.RESONANCE_MAX)
+			rt.resonance_stacks = mini(int(rt.resonance_stacks) + 1, int(opts.get("chip_resonance_max", 10)))
 		## Saug-Chip: X %% des Schadens heilen die Hülle (Cap pro Kampf).
 		var ls_pct := float(opts.get("chip_lifesteal_pct", 0.0))
 		if ls_pct > 0.0 and player != null and is_instance_valid(player) and not player.dead:

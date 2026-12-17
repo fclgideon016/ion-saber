@@ -30,6 +30,11 @@ var _death_time := 0.0
 var _death_step := -1
 var _death_emitted := false
 
+## Kompakte Statusanzeige am Schiff (Nutzerbrief „kompakt an den Schiffen“):
+## Schild-/Hüllenbalken über dem Bug — gleiche Funktionsfarben/Formensprache
+## wie die Gegner-MiniBalken (enemy_ship.gd, MiniBars), harte Pixel-Kanten.
+const BAR_BG := Color(0.05, 0.07, 0.05)
+
 
 class WeaponRuntime:
 	## Laufzustand eines Waffenslots: Tier, Abklingzeit und Mechanik-Gedächtnis.
@@ -80,6 +85,7 @@ func _process(delta: float) -> void:
 	if dead:
 		_process_death(delta)
 		return
+	queue_redraw()  ## Statusbalken live halten (Hülle/Schild ändern sich pro Frame)
 	if _flash_time > 0.0:
 		_flash_time -= delta
 		if _flash_time <= 0.0:
@@ -104,6 +110,23 @@ func _process(delta: float) -> void:
 		if rt.cooldown_left <= 0.0:
 			if _try_fire(rt):
 				rt.cooldown_left = rt.data.cooldown(rt.tier)
+
+
+## Statusbalken über dem Spieler-Schiff (lokal, skaliert mit 2.0 — eine
+## lokale Einheit = 2 Bildschirm-Pixel): Schild oberhalb, Hülle darunter,
+## je 1 px dunkler Umrandung wie bei den Gegnern. Keine Zahlen (kompakt —
+## Live-Werte stehen im HUD links), weg beim Tod.
+func _draw() -> void:
+	if texture == null or dead:
+		return
+	var w: float = texture.get_size().x * 0.75   ## kompakt: 3/4 der Sprite-Breite
+	var y: float = -texture.get_size().y * 0.5 - 2.0
+	if max_shield > 0.0:
+		draw_rect(Rect2(-w * 0.5 - 0.5, y - 0.5, w + 1.0, 2.0), BAR_BG)
+		draw_rect(Rect2(-w * 0.5, y, w * clampf(shield / maxf(max_shield, 1.0), 0.0, 1.0), 1.0), ArtDeco.SHIELD)
+		y -= 3.0
+	draw_rect(Rect2(-w * 0.5 - 0.5, y - 0.5, w + 1.0, 2.5), BAR_BG)
+	draw_rect(Rect2(-w * 0.5, y, w * clampf(hull / maxf(max_hull, 1.0), 0.0, 1.0), 1.5), ArtDeco.HULL)
 
 
 func add_weapon(weapon: WeaponData, tier: int) -> Dictionary:
@@ -373,9 +396,9 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 	## Turbo-Chip: Trade-off sofort spürbar — Schadens-Malus auf dieselbe Waffe
 	## (Tempo-Bonus wirkt im Abklingzeit-Tick über _chip_tempo_pct).
 	if &"turbo_chip" in _chip_ids(rt):
-		dmg *= 1.0 - ChipsDB.TEMPO_DMG_PENALTY / 100.0
+		dmg *= 1.0 - _chip_value(rt, &"tempo", true) / 100.0
 	## Resonanz-Chip: +X % Schaden je Stapel (Stapel wachsen in hit_enemy).
-	dmg *= 1.0 + float(rt.resonance_stacks) * ChipsDB.RESONANCE_PER_HIT / 100.0
+	dmg *= 1.0 + float(rt.resonance_stacks) * _chip_value(rt, &"resonance") / 100.0
 	## Treffer-Effekte (Splash/Slow/Pierce/Saug/Krit) in die Optionen übersetzen.
 	_apply_chip_opts(rt, opts)
 	match rt.data.mechanic_id:
@@ -433,10 +456,12 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
 	## Kaskaden-Chip: jeder N-te Schuss kürzt die laufende Abklingzeit ALLER
 	## anderen Waffen — einmal pro Schuss, kein Selbst-Trigger, keine Kette.
-	if rt.shot_counter % ChipsDB.CASCADE_EVERY_N == 0 and &"kaskaden_chip" in _chip_ids(rt):
+	var cascade_every := int(_chip_value(rt, &"cascade"))
+	if cascade_every > 0 and rt.shot_counter % cascade_every == 0:
+		var cascade_cut := _chip_value(rt, &"cascade", true) / 100.0
 		for other in _slots:
 			if other != null and other != rt and other.cooldown_left > 0.0:
-				other.cooldown_left *= 1.0 - ChipsDB.CASCADE_CUT_PCT / 100.0
+				other.cooldown_left *= 1.0 - cascade_cut
 	battlefield.vfx.muzzle(muzzle, true)
 	return true
 
@@ -460,7 +485,18 @@ func _chip_ids(rt: WeaponRuntime) -> Array:
 
 ## Turbo-Chip: +X %% Angriffstempo für genau diese Waffe (Abklingzeit-Tick).
 func _chip_tempo_pct(rt: WeaponRuntime) -> float:
-	return ChipsDB.TEMPO_BONUS if &"turbo_chip" in _chip_ids(rt) else 0.0
+	return _chip_value(rt, &"tempo")
+
+
+## Kanon (TODO(mr7) ERLEDIGT): Mechanik-Werte kommen AUSSCHLIESSLICH aus den
+## .tres (value_a/value_b je effect_id) — keine ChipsDB-Konstanten mehr.
+## Liefert 0.0, wenn der Chip nicht gesteckt ist.
+func _chip_value(rt: WeaponRuntime, effect_id: StringName, use_value_b := false) -> float:
+	for chip_id in _chip_ids(rt):
+		var chip: ChipData = ChipsDB.get_by_id(chip_id)
+		if chip != null and chip.effect_id == effect_id:
+			return float(chip.value_b if use_value_b else chip.value_a)
+	return 0.0
 
 
 ## Kampf-Gedächtnis der Waffen zurücksetzen — Resonanz stapelt nur pro Kampf.
@@ -493,5 +529,7 @@ func _apply_chip_opts(rt: WeaponRuntime, opts: Dictionary) -> void:
 			&"crit":
 				opts["chip_crit_bonus"] = chip.value_a
 				opts["chip_crit_dmg_bonus"] = chip.value_b
+			&"resonance":
+				opts["chip_resonance_max"] = chip.value_b
 			_:
-				pass  # tempo/cascade/resonance sind Waffen-lokal (s. _try_fire)
+				pass  # tempo/cascade sind Waffen-lokal (s. _try_fire/_chip_value)
