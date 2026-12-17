@@ -13,6 +13,7 @@ script = ExtResource("1_gm")
 [node name="Root" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 3
+mouse_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
