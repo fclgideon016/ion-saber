@@ -135,8 +135,12 @@ tools/      gen_sprites.py — deterministische Pixel-Sprite-Pipeline (Pillow)
 battle/     Kampffeld, Schiffe, Projektile, VFX
 ui/         Art-Déco-Theme-Helper + Code-erzeugte Ansichten (Start, Steuerung,
             Menü, Werft, HUD, Tooltip) + @tool-Deco-Klassen
-docs/       Zusammenfassung der Gesamtspezifikation
+docs/       Zusammenfassung der Gesamtspezifikation + Daten-Übersicht
 ```
 
 Die verbindliche Spec liegt als Google-Dokument vor („Ion Saber – Gesamtspezifikation
 (Neuaufbau ab Stand 0)"); `docs/SPEZIFIKATION.md` fasst sie zusammen.
+
+Alle anpassbaren Werte (Waffen, Items, Artefakte, Chips, Crew) sind tabellarisch in
+`docs/DATEN-UEBERSICHT.md` dokumentiert — auto-generiert durch
+`python3 tools/gen_data_doc.py`, nach Daten-Änderungen neu generieren und mitscommitten.
