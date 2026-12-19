@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Chip-Picker (P2b1, Spec §2.4): 1 aus 3 Chips nach den Knoten 2/5/8/11/14 —
 ## gedrosselte Picks sind eine dokumentierte §8-Abweichung. Sind alle Waffen-
 ## Sockel voll, wird die dritte Karte zur Credits-Ausweichoption (fester Betrag,
-## TODO(balancing) in main.CHIP_CREDITS_FALLBACK). show_picker() vor dem
+## Wert: RunState.config.chip_credits_fallback). show_picker() vor dem
 ## Anzeigen rufen.
 ##
 ## Editor-Umbau (MR7): Die statische Struktur lebt in

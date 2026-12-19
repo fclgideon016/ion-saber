@@ -18,39 +18,10 @@ const ENEMY_SLOTS: Array[Vector2] = [
 ## Gegner-Skalierung im Pixel-Raster: kompakte Schiffe (24x16 bis 40x24 Basis
 ## x 2.0 = 48x32 bis 80x48 auf dem Schirm), gestaffelt per Slot-Tiefe.
 const ENEMY_BASE_SCALE := 2.0
-## Zonen-Rampe für den Gegner-Schaden (M4b, TODO(balancing)): Spec-Basisprofile
-## gelten als Obergrenze; Knoten 1 startet sanft, linear bis zum Endwert.
-## Messreihe 1 (100 Bot-Runs): Knoten 1–7 ≈ 0 Hüllenverlust (Klippe statt
-## Rampe) — Anfang leicht angehoben (24 % → 30 %), Ende unverändert.
-const ENEMY_DAMAGE_START := 0.30
-## Damage-Rampe, Phase 1 (Knoten 1-10, linear) und Phase 2 (Knoten 10-16,
-## steiler — Nutzerbeschluss Messreihe 3: zweite Zonen-Hälfte soll Druck
-## aufbauen; MR5-Anpassung: Endwert 0,72 → 0,85, manuelles Spiel war
-## „deutlich zu einfach“). TODO(balancing): nach MR5 prüfen.
-const ENEMY_DAMAGE_END := 0.48
-## MR5-Beschluss (Nutzer, Teilstichprobe 18 Runs): Spät-Schaden 0,85 → 0,80
-## (HP-Multiplikator 1,8 bleibt) — Todes-Spitze Knoten 13 (8/18) mildern.
-const ENEMY_DAMAGE_LATE_END := 0.80
-const RAMP_LATE_FROM := 10
-## Gegner-HP-Skalierung ab der zweiten Zonen-Hälfte (×1,0 bei Knoten 10 →
-## ×1,8 bei Knoten 16) — Spät-Gegner werden spürbar zäher (MR5: 1,5 → 1,8,
-## „deutlich zu einfach“). TODO(balancing): nach MR5 prüfen.
-const ENEMY_HP_LATE_MULT := 1.8
-## Früh-Tempo (Nutzerwunsch, MR5): Die ersten Kämpfe sollen 5-7 s dauern —
-## Bot-Ø war 12 s (zu träge). Gegner-HP an Knoten 1 ×0,5, linear zurück auf
-## ×1,0 bei Knoten 6. TODO(balancing): nach MR5 prüfen.
-## MR5-Beschluss (Nutzer): Früh-HP 0,5 → 0,35 — Knoten 1-3 Ø 8,6 s statt
-## Ziel 5-7 s, Anlauf bis Knoten 6 bleibt.
-const ENEMY_HP_EARLY_MULT := 0.35
-const RAMP_EARLY_TO := 6
-## Boss-Attrition (Nutzerwunsch, MR5): Der Overlord-Kampf soll 17-20 s dauern
-## (Bot-Ø war 4,7 s — Boss starb viel zu schnell). Multiplikator OBEN auf die
-## Spät-Skalierung, nur für is_boss-Gegner. TODO(balancing): nach MR5 prüfen.
-const BOSS_HP_MULT := 4.0
-const EMERGENCY_TIME := 90.0
-const EMERGENCY_STEP := 15.0
-const EMERGENCY_BONUS := 0.4
-## Screenshake-Dämpfung bei erhöhtem Tempo (Spec §3): proportional gedämpft.
+## Zonen-Rampe für den Gegner-Schaden (M4b) und die Notfall-Sicherung: Werte
+## liegen seit M8a in data/run_config.tres (RunState.config) — im Godot-Editor
+## im Inspector anpassbar. Historie der Messreihen-Beschlüsse siehe Spec §8b.
+
 const SHAKE_DAMP := {1.0: 1.0, 2.0: 0.6, 4.0: 0.35}
 
 signal battle_over(victory: bool, duration: float)
@@ -143,9 +114,10 @@ func _spawn_enemy(id: StringName, idx: int) -> void:
 func _process(delta: float) -> void:
 	if battle_active:
 		battle_time += delta
-		if battle_time > EMERGENCY_TIME:
-			var level := floorf((battle_time - EMERGENCY_TIME) / EMERGENCY_STEP)
-			emergency_mult = 1.0 + EMERGENCY_BONUS * level
+		var cfg := RunState.config
+		if battle_time > cfg.emergency_time:
+			var level := floorf((battle_time - cfg.emergency_time) / cfg.emergency_step)
+			emergency_mult = 1.0 + cfg.emergency_bonus * level
 			emergency_active = true
 		if player != null and not player.dead and living_enemy_count() == 0:
 			battle_active = false
@@ -174,27 +146,30 @@ func _update_shake(delta: float) -> void:
 ## Zweiphasige Schadens-Rampe: Knoten 1-10 linear 0,30 -> 0,48, ab Knoten 10
 ## steiler 0,48 -> 0,72 (Nutzerbeschluss — zweite Zonen-Hälfte mit Druck).
 func enemy_damage_scale() -> float:
-	var node := float(clampi(current_node, 1, RunState.NODES_PER_ZONE))
-	if node <= float(RAMP_LATE_FROM):
-		var t := (node - 1.0) / float(RAMP_LATE_FROM - 1)
-		return lerpf(ENEMY_DAMAGE_START, ENEMY_DAMAGE_END, t)
-	var t_late := (node - float(RAMP_LATE_FROM)) / float(RunState.NODES_PER_ZONE - RAMP_LATE_FROM)
-	return lerpf(ENEMY_DAMAGE_END, ENEMY_DAMAGE_LATE_END, t_late)
+	var cfg := RunState.config
+	var node := float(clampi(current_node, 1, cfg.nodes_per_zone))
+	if node <= float(cfg.ramp_late_from):
+		var t := (node - 1.0) / float(cfg.ramp_late_from - 1)
+		return lerpf(cfg.enemy_damage_start, cfg.enemy_damage_end, t)
+	var t_late := (node - float(cfg.ramp_late_from)) / float(cfg.nodes_per_zone - cfg.ramp_late_from)
+	return lerpf(cfg.enemy_damage_end, cfg.enemy_damage_late_end, t_late)
 
 
-## Gegner-HP-Skalierung: ×ENEMY_HP_EARLY_MULT an Knoten 1, linear zurück auf
-## ×1,0 bei RAMP_EARLY_TO (flotter Einstieg), ×1,0 bis RAMP_LATE_FROM, dann
-## linear bis ENEMY_HP_LATE_MULT am Zonen-Ende (Boss-Knoten inklusive — der
-## Boss bekommt zusätzlich BOSS_HP_MULT, siehe EnemyShip.setup).
+## Gegner-HP-Skalierung: ×enemy_hp_early_mult an Knoten 1, linear zurück auf
+## ×1,0 bei ramp_early_to (flotter Einstieg), ×1,0 bis ramp_late_from, dann
+## linear bis enemy_hp_late_mult am Zonen-Ende (Boss-Knoten inklusive — der
+## Boss bekommt zusätzlich boss_hp_mult, siehe EnemyShip.setup).
+## Alle Werte: data/run_config.tres (RunState.config).
 func enemy_hp_scale() -> float:
-	var node := float(clampi(current_node, 1, RunState.NODES_PER_ZONE))
-	if node <= float(RAMP_EARLY_TO):
-		var t_early := (node - 1.0) / float(RAMP_EARLY_TO - 1)
-		return lerpf(ENEMY_HP_EARLY_MULT, 1.0, t_early)
-	if node <= float(RAMP_LATE_FROM):
+	var cfg := RunState.config
+	var node := float(clampi(current_node, 1, cfg.nodes_per_zone))
+	if node <= float(cfg.ramp_early_to):
+		var t_early := (node - 1.0) / float(cfg.ramp_early_to - 1)
+		return lerpf(cfg.enemy_hp_early_mult, 1.0, t_early)
+	if node <= float(cfg.ramp_late_from):
 		return 1.0
-	var t_late := (node - float(RAMP_LATE_FROM)) / float(RunState.NODES_PER_ZONE - RAMP_LATE_FROM)
-	return lerpf(1.0, ENEMY_HP_LATE_MULT, t_late)
+	var t_late := (node - float(cfg.ramp_late_from)) / float(cfg.nodes_per_zone - cfg.ramp_late_from)
+	return lerpf(1.0, cfg.enemy_hp_late_mult, t_late)
 
 
 func add_trauma(amount: float) -> void:

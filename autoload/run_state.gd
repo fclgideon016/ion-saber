@@ -4,11 +4,10 @@ extends Node
 ## über reset_run() zurückgesetzt — lückenlos, kein State-Leak zwischen Runs.
 ## Neue Systeme MÜSSEN ihre Felder hier anlegen und in reset_run() leeren.
 
-const STARTING_CREDITS := 40
-## Messreihe-2-Follow-up: 16 Knoten für umfassendere Testserien (Werften nach
-## 3/6/9/12/15, Overlord-Verband an Knoten 16). TODO(balancing): Rampe/Pricing
-## für die längere Zone in der nächsten Messreihe prüfen.
-const NODES_PER_ZONE := 16
+## M8a (Editor-Umbau Phase C): zentrale Run-/Balancing-Konfiguration aus
+## data/run_config.tres — EINE Quelle für Start-Credits, Knotenzahl, Kampf-Rampe,
+## Werft-Preise und Tier-Staffelung. Im Inspector anpassbar.
+var config: RunConfigData
 
 ## Knotenstatus (Spec §2.6) — genau einer pro Knoten.
 enum NodeStatus { LOCKED, REACHABLE, CURRENT, VISITED }
@@ -52,13 +51,17 @@ var owned_artifacts: Array[ArtifactData] = []
 
 
 func _ready() -> void:
+	config = load("res://data/run_config.tres") as RunConfigData
+	if config == null:
+		push_error("RunState: data/run_config.tres nicht ladbar — Fallback-Defaults")
+		config = RunConfigData.new()
 	reset_run()
 
 
 func reset_run() -> void:
 	## Atomarer Run-Reset (Spec §1.1): deterministisch bei Null starten.
 	run_active = false
-	credits = STARTING_CREDITS
+	credits = config.starting_credits
 	zone_index = 0
 	node_index = 0
 	node_statuses = {}
@@ -82,7 +85,7 @@ func start_run() -> void:
 	run_active = true
 	node_index = 1
 	node_statuses = {1: NodeStatus.CURRENT}
-	for n in range(2, NODES_PER_ZONE + 1):
+	for n in range(2, config.nodes_per_zone + 1):
 		node_statuses[n] = NodeStatus.REACHABLE
 	Events.run_started.emit()
 
@@ -229,7 +232,7 @@ func advance_node() -> void:
 	## Atomarer Knoten-Übergang: aktueller Knoten wird besucht, nächster wird aktuell.
 	if node_statuses.get(node_index, NodeStatus.LOCKED) == NodeStatus.CURRENT:
 		node_statuses[node_index] = NodeStatus.VISITED
-	node_index = mini(node_index + 1, NODES_PER_ZONE + 1)
-	if node_index <= NODES_PER_ZONE:
+	node_index = mini(node_index + 1, config.nodes_per_zone + 1)
+	if node_index <= config.nodes_per_zone:
 		node_statuses[node_index] = NodeStatus.CURRENT
 		Events.node_entered.emit(node_index)

@@ -194,8 +194,8 @@ func _attach_tooltips() -> void:
 		var stat: StatType.Type = STAT_ORDER[i]
 		Tooltip.instance.attach(_stat_rows[i], String(STAT_SHORT[stat]), [STAT_INFO[stat]])
 	Tooltip.instance.attach(_node_label, "Knoten", [
-		"Zone 1: %d Knoten — Auto-Kampf gegen Gegner-Staffeln." % RunState.NODES_PER_ZONE,
-		"Werften nach Knoten 3/8/14 — Boss-Verband an Knoten %d." % RunState.NODES_PER_ZONE,
+		"Zone 1: %d Knoten — Auto-Kampf gegen Gegner-Staffeln." % RunState.config.nodes_per_zone,
+		"Werften nach Knoten 3/8/14 — Boss-Verband an Knoten %d." % RunState.config.nodes_per_zone,
 	])
 	## Knoten-Debuffs (Design-Brief): Platzhalter — Mechanik in Phase 3
 	## (Sternenkarte mit Knoten-Debuffs wie Ionensturm).
@@ -214,7 +214,7 @@ func _attach_tooltips() -> void:
 func _process(_delta: float) -> void:
 	if battlefield == null:
 		return
-	_node_label.text = "Knoten %d / %d" % [maxi(RunState.node_index, 1), RunState.NODES_PER_ZONE]
+	_node_label.text = "Knoten %d / %d" % [maxi(RunState.node_index, 1), RunState.config.nodes_per_zone]
 	_speed_label.text = "Tempo: %dx" % int(RunState.speed)
 	_credits_label.text = "Credits: %d" % RunState.credits
 	if player != null:
@@ -249,7 +249,7 @@ func _process(_delta: float) -> void:
 				_rebuild_socket_row(i, int(info["sockets"]), info["chips"])
 	if battlefield.battle_active:
 		_timer_label.text = "Kampf: %.0f s" % battlefield.battle_time
-	elif RunState.node_index > RunState.NODES_PER_ZONE:
+	elif RunState.node_index > RunState.config.nodes_per_zone:
 		_timer_label.text = "Zone gesichert"
 	else:
 		_timer_label.text = "Bereit"

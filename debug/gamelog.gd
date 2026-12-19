@@ -113,7 +113,7 @@ func _on_run_started() -> void:
 		},
 		"start_config": {
 			"credits": RunState.credits,
-			"nodes_per_zone": RunState.NODES_PER_ZONE,
+			"nodes_per_zone": RunState.config.nodes_per_zone,
 			"start_weapon": "",
 		},
 		"leak_audit": _leak_audit(),
@@ -369,7 +369,7 @@ func _item_counts() -> Array:
 
 
 func _node_type(node_index: int) -> String:
-	if node_index >= RunState.NODES_PER_ZONE:
+	if node_index >= RunState.config.nodes_per_zone:
 		return "boss"
 	if main != null and node_index in main.SHIPYARD_AFTER_NODES:
 		return "kampf+werft"
@@ -386,8 +386,8 @@ func _run_elapsed_s() -> float:
 ## sämtliche Felder deterministisch im Anfangszustand?
 func _leak_audit() -> Dictionary:
 	var issues: Array = []
-	if RunState.credits != RunState.STARTING_CREDITS:
-		issues.append("credits=%d ( erwartet %d)" % [RunState.credits, RunState.STARTING_CREDITS])
+	if RunState.credits != RunState.config.starting_credits:
+		issues.append("credits=%d ( erwartet %d)" % [RunState.credits, RunState.config.starting_credits])
 	if RunState.kills != 0:
 		issues.append("kills=%d" % RunState.kills)
 	if RunState.battle_count != 0:
@@ -402,7 +402,7 @@ func _leak_audit() -> Dictionary:
 		issues.append("shipyard_visits=%d" % RunState.shipyard_visits)
 	if RunState.node_index != 1:
 		issues.append("node_index=%d" % RunState.node_index)
-	if RunState.node_statuses.size() != RunState.NODES_PER_ZONE:
+	if RunState.node_statuses.size() != RunState.config.nodes_per_zone:
 		issues.append("node_statuses.size=%d" % RunState.node_statuses.size())
 	if RunState.speed != 1.0:
 		issues.append("speed=%.1f" % RunState.speed)

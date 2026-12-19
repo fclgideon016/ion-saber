@@ -9,9 +9,7 @@ const ION := Color(0.62, 0.85, 0.69)
 ## Victory-Overlay — Nutzerbeschluss: nur noch nach den Knoten **3, 8 und 14**
 ## (statt bisher nach jedem dritten Knoten); Knoten 16 ist der Boss.
 const SHIPYARD_AFTER_NODES := [3, 8, 14]
-## Knotenbelohnung (Spec §2.8: Credits über Abschüsse UND Knotenbelohnungen).
-## TODO(balancing): Flachbetrag bis zur ersten Wirtschafts-Messreihe.
-const NODE_CREDIT_REWARD := 10
+## Knotenbelohnung (Spec §2.8): Wert seit M8a in data/run_config.tres.
 ## P2b1: Nach diesen abgeschlossenen Knoten öffnet sich der Chip-Picker statt
 ## des Victory-Overlays — gedrosselte Picks (fixierter Beschluss), dokumentierte
 ## §8-Abweichung zu „nach jedem Kampf“.
@@ -20,9 +18,8 @@ const CHIP_NODES := [2, 5, 8, 11, 14]
 ## Artefakt-Picker (verkettete Picker). Nutzerbeschluss 5 + 11 (ersetzt 5 + 9,
 ## weil Knoten 9 Werft-Knoten ist) — dokumentierte §8-Abweichung.
 const ARTIFACT_NODES := [5, 11]
-## Credits-Ausweichoption, wenn alle Waffen-Sockel voll sind (fixierter
-## P2b1-Beschluss). TODO(balancing): Betrag gegen SPAR/TEMPO-KAUF-Bewertung prüfen.
-const CHIP_CREDITS_FALLBACK := 30
+## Credits-Ausweichoption bei vollen Sockeln (P2b1): Wert seit M8a in
+## data/run_config.tres.
 
 var battlefield: Battlefield
 var hud: Hud
@@ -220,9 +217,9 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 		## Knotenbelohnung (Spec §2.8); Schrott-Alchemist (P2c): −50 %.
 		## Knotenbelohnung (Spec §2.8); einheitliche Skalierung (Messreihe-3-
 		## Beschluss): Schrott-Alchemist (−50 %) + Knoten-Manifest (+20 %/Stapel).
-		var node_reward := int(round(NODE_CREDIT_REWARD * (1.0 + RunState.effect_total(&"node_reward_mult") + RunState.effect_total(&"node_reward"))))
+		var node_reward := int(round(RunState.config.node_credit_reward * (1.0 + RunState.effect_total(&"node_reward_mult") + RunState.effect_total(&"node_reward"))))
 		RunState.add_credits(maxi(node_reward, 0))
-	if victory and RunState.node_index >= RunState.NODES_PER_ZONE:
+	if victory and RunState.node_index >= RunState.config.nodes_per_zone:
 		_show_end_overlay(true)
 		return
 	if not victory:
@@ -273,7 +270,7 @@ func _show_chip_picker() -> void:
 		add_child(chip_picker)
 	var offers: Array = ChipsDB.get_all().duplicate()
 	offers.shuffle()
-	_pending_credits_fallback = CHIP_CREDITS_FALLBACK if player != null and player.total_free_sockets() == 0 else 0
+	_pending_credits_fallback = RunState.config.chip_credits_fallback if player != null and player.total_free_sockets() == 0 else 0
 	var offer_count := 2 if _pending_credits_fallback > 0 else 3
 	_pending_offers = offers.slice(0, offer_count)
 	chip_picker.show_picker(RunState.node_index - 1, _pending_offers, _pending_credits_fallback)
@@ -495,7 +492,7 @@ func _show_end_overlay(victory: bool) -> void:
 		lines.append("Die Zone ist gesichert — Overlord vernichtet!")
 	else:
 		lines.append("Die Hülle ist gefallen bei Knoten %d." % RunState.node_index)
-	lines.append("Spielzeit: %02d:%02d · Knoten: %d/%d" % [minutes, seconds, RunState.node_index, RunState.NODES_PER_ZONE])
+	lines.append("Spielzeit: %02d:%02d · Knoten: %d/%d" % [minutes, seconds, RunState.node_index, RunState.config.nodes_per_zone])
 	lines.append("Siege: %d · Kills: %d · Credits: %d" % [RunState.battles_won, RunState.kills, RunState.credits])
 	lines.append("Waffen: %s" % _loadout_text())
 	_make_overlay(

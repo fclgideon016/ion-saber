@@ -52,7 +52,7 @@ func setup(p_data: EnemyData, p_battlefield: Battlefield, pos: Vector2, scale_fa
 	## dauern (Bot-OE war 4,7 s). Multiplikator obendrauf auf die
 	## Spaet-Skalierung — wirkt zusaetzlich zu ENEMY_HP_LATE_MULT.
 	if p_data.is_boss:
-		hp_scale *= Battlefield.BOSS_HP_MULT
+		hp_scale *= RunState.config.boss_hp_mult
 	max_hull = data.hull * hp_scale
 	hull = max_hull
 	max_shield = data.shield

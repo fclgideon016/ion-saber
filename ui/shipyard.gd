@@ -11,8 +11,9 @@ extends CanvasLayer
 
 signal shipyard_done
 
-const CARD_COUNT := 4
-const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
+## M8a: Werft-Werte (Karten, Inflation, Reparatur, Reroll) liegen in
+## data/run_config.tres (RunState.config) — im Godot-Editor im Inspector
+## anpassbar (Historie der Messreihen-Beschlüsse siehe Spec §8b).
 ## Nutzerbeschluss (nach MR4): Die Reparatur wird NUR EINMALIG pro Werft-
 ## Besuch angeboten (Button 1x klickbar) — dafür ist der Heilwert deutlich
 ## höher angesetzt. Messreihe-4-Daten (157 Runs): Gegenfaktisch gedeckelt auf
@@ -24,13 +25,6 @@ const PRICE_GROWTH := 0.10          ## +10 % pro Knoten (Spec-Festlegung M4)
 ## MR5-Beschluss (Nutzer, Teilstichprobe 18 Runs): Heilwert 90 → 120 HP,
 ## Preis satztreu 0,5 Credits/HP → 60 Credits — Station 3 (Ø 110 HP fehlend)
 ## wird damit voll gedeckt. TODO(balancing): nach MR6 prüfen.
-const REPAIR_AMOUNT := 120.0
-const REPAIR_COST := 60
-## Reroll (Nutzerbeschluss MR5): 2x pro Besuch, fixe Staffel 12/25 Credits
-## (kein Inflations-Aufschlag — wie die Reparatur ein Fixpreis-Angebot).
-## Das neue Angebot enthält Karten, die in DIESEM Besuch schon gekauft wurden,
-## nicht erneut (kein Doppel-Angebot). TODO(balancing): Preise nach MR5 prüfen.
-const REROLL_COSTS := [12, 25]
 ## Einmaligkeit pro Besuch (Nutzerbeschluss): wird in show_shipyard() zurückgesetzt.
 var _repair_used := false
 ## Reroll-Zähler + gekaufte Karten-IDs des aktuellen Besuchs (für den
@@ -100,7 +94,7 @@ func _on_credits_changed(value: int) -> void:
 
 ## Preis inkl. Inflation: +10 % pro erreichtem Knoten (Knoten 4/7/10 -> x1,3/1,6/1,9).
 func _price(base: int) -> int:
-	var factor := 1.0 + PRICE_GROWTH * float(RunState.node_index - 1)
+	var factor := 1.0 + RunState.config.price_growth * float(RunState.node_index - 1)
 	return int(round(float(base) * factor))
 
 
@@ -131,7 +125,7 @@ func _build_offers() -> void:
 			continue  # Reroll-Filter: gekaufte Karten kommen im Besuch nicht erneut
 		pool.append({"kind": &"item", "data": item})
 	## 4 unterschiedliche Karten ohne Zurücklegen (Fisher-Yates-Auswahl).
-	for i in CARD_COUNT:
+	for i in RunState.config.card_count:
 		var idx := randi() % pool.size()
 		var offer: Dictionary = pool[idx]
 		pool.remove_at(idx)
@@ -259,19 +253,19 @@ func _buy_item(offer: Dictionary, price: int, status: Label, buy: Button, price_
 
 
 func _refresh_reroll() -> void:
-	if _reroll_count >= REROLL_COSTS.size():
+	if _reroll_count >= RunState.config.reroll_costs.size():
 		_reroll_button.text = "Neu mischen verbraucht (2x pro Besuch)"
 		_reroll_button.disabled = true
 		return
-	var cost: int = REROLL_COSTS[_reroll_count]
+	var cost: int = RunState.config.reroll_costs[_reroll_count]
 	_reroll_button.text = "Neu mischen (%d Credits)" % cost
 	_reroll_button.disabled = RunState.credits < cost
 
 
 func _on_reroll() -> void:
-	if _reroll_count >= REROLL_COSTS.size():
+	if _reroll_count >= RunState.config.reroll_costs.size():
 		return
-	var cost: int = REROLL_COSTS[_reroll_count]
+	var cost: int = RunState.config.reroll_costs[_reroll_count]
 	if not RunState.spend_credits(cost):
 		return
 	_reroll_count += 1
@@ -292,8 +286,8 @@ func _refresh_repair() -> void:
 		_repair_button.text = "Reparatur verbraucht (1x pro Besuch)"
 		_repair_button.disabled = true
 		return
-	_repair_button.text = "Reparieren +%d HP (%d Credits)" % [int(REPAIR_AMOUNT), REPAIR_COST]
-	_repair_button.disabled = RunState.credits < REPAIR_COST
+	_repair_button.text = "Reparieren +%d HP (%d Credits)" % [int(RunState.config.repair_amount), RunState.config.repair_cost]
+	_repair_button.disabled = RunState.credits < RunState.config.repair_cost
 
 
 func _on_repair() -> void:
@@ -302,10 +296,10 @@ func _on_repair() -> void:
 	var missing := player.max_hull - player.hull
 	if missing < 0.5:
 		return
-	if not RunState.spend_credits(REPAIR_COST):
+	if not RunState.spend_credits(RunState.config.repair_cost):
 		return
 	_repair_used = true  ## Nutzerbeschluss: nur 1 Chunk pro Werft-Besuch
-	player.repair(minf(REPAIR_AMOUNT, missing))
+	player.repair(minf(RunState.config.repair_amount, missing))
 	_refresh_repair()
 
 
@@ -337,7 +331,7 @@ func bot_repair_cost() -> int:
 	var missing := player.max_hull - player.hull
 	if missing < 0.5:
 		return 0
-	return REPAIR_COST
+	return RunState.config.repair_cost
 
 
 func bot_repair() -> void:
@@ -348,9 +342,9 @@ func bot_reroll_cost() -> int:
 	## Fixe Reroll-Staffel (12/25); 0 = verbraucht. Die Bot-Strategien nutzen
 	## den Reroll aktuell NICHT (Vergleichbarkeit der Messreihen) — der Hook
 	## steht aber bereit, gleicher Pfad wie der Maus-Klick.
-	if _reroll_count >= REROLL_COSTS.size():
+	if _reroll_count >= RunState.config.reroll_costs.size():
 		return 0
-	return REROLL_COSTS[_reroll_count]
+	return RunState.config.reroll_costs[_reroll_count]
 
 
 func bot_reroll() -> void:
