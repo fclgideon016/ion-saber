@@ -461,5 +461,8 @@ gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
   zustandslose Module; `morale_system`/`reputation_system`/`meta_base_system`
   als dokumentierte Phase-3-Stubs (neutral — Messreihen vergleichbar).
   Bewusst KEINE Autoloads: Run-Zustand bleibt in RunState.
-- **M8e Debug-Overlay:** F1 öffnet `scenes/ui/debug_overlay.tscn` —
+- **M8e/M9b Debug-Overlay:** F1 öffnet `scenes/ui/debug_overlay.tscn` —
   jede .tscn-Ansicht direkt laden, Credits/Hülle setzen (Entwicklungswerkzeug).
+  M9b-Fix: `main/main.tscn` ist aus der Ansichtenliste ausgeschlossen (laden
+  erzeugte ein Spiel-im-Spiel, dessen Main F1 fraß — Overlay schloss nicht);
+  neuer Button "Overlay schließen (F1)" neben "Vorschau schließen".

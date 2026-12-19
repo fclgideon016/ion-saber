@@ -9,6 +9,10 @@ extends CanvasLayer
 ## als Vorschau ÜBER das Spiel (Schließen-Button räumt auf).
 
 const OVERLAY_LAYER := 60
+## M9b-Fix: Main kann sich NICHT selbst als Vorschau laden — sonst läuft ein
+## zweites Spiel im Spiel und dessen Main frisst F1 (Overlay wirkt
+## "nicht schließbar"). Deshalb aus der Ansichtenliste ausgeschlossen.
+const SELF_SCENE_PATH := "res://scenes/main/main.tscn"
 
 var _player: PlayerShip = null
 var _preview: Node = null
@@ -29,6 +33,8 @@ func _ready() -> void:
 	%CreditsSet.pressed.connect(_on_credits_set)
 	%HullSet.pressed.connect(_on_hull_set)
 	%CloseBtn.pressed.connect(_close_preview)
+	%OverlayCloseBtn.pressed.connect(_on_overlay_close)
+	%CloseBtn.disabled = true  # keine Vorschau offen
 	_build_view_buttons()
 
 
@@ -37,6 +43,15 @@ func toggle() -> void:
 	if visible:
 		_sync_values()
 		_build_view_buttons()
+	else:
+		_close_preview()  # M9b: Overlay zu = Vorschau auch aufräumen
+
+
+## M9b: schließt das GESAMTE Overlay (Vorschau inklusive) — F1-Äquivalent
+## als klickbarer Button, falls F1 von einer geladenen Ansicht gefressen wird.
+func _on_overlay_close() -> void:
+	visible = false
+	_close_preview()
 
 
 func _sync_values() -> void:
@@ -84,7 +99,7 @@ func _scan_scenes(dir_path: String) -> Array[String]:
 		var full := dir_path + "/" + fname
 		if dir.current_is_dir():
 			out.append_array(_scan_scenes(full))
-		elif fname.ends_with(".tscn"):
+		elif fname.ends_with(".tscn") and full != SELF_SCENE_PATH:
 			out.append(full)
 		fname = dir.get_next()
 	dir.list_dir_end()
@@ -103,10 +118,12 @@ func _open_view(path: String) -> void:
 	if _preview.has_method("setup") and _player != null and is_instance_valid(_player):
 		_preview.setup(_player)
 	_preview_host.add_child(_preview)
-	_hint.text = "Ansicht geladen: %s (Schließen-Button links unten)" % path.get_file()
+	%CloseBtn.disabled = false
+	_hint.text = "Ansicht geladen: %s (Vorschau schließen / Overlay schließen)" % path.get_file()
 
 
 func _close_preview() -> void:
 	if _preview != null and is_instance_valid(_preview):
 		_preview.queue_free()
 	_preview = null
+	%CloseBtn.disabled = true

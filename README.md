@@ -165,7 +165,7 @@ docs/       Zusammenfassung der Gesamtspezifikation + Daten-Übersicht
 - **Knoten:** `data/nodes/*.tres` — Typ (Kampf/Boss), Werft-/Chip-/Artefakt-Folgen (M8c)
 - **Chips/Items/Artefakte/Gegner:** jeweilige Ordner unter `data/`
 - **Formeln (nur Logik):** `systems/*.gd` — Kampf-Rampen, Knotenbelohnung, Inflation (M8d)
-- **Debug (F1):** jede .tscn-Ansicht direkt laden, Credits/Hülle setzen (M8e)
+- **Debug (F1):** jede .tscn-Ansicht direkt laden (main.tscn selbst ausgeschlossen — keine Rekursion), Credits/Hülle setzen; "Overlay schließen"-Button neben "Vorschau schließen" (M8e/M9b)
 
 Die verbindliche Spec liegt als Google-Dokument vor („Ion Saber – Gesamtspezifikation
 (Neuaufbau ab Stand 0)"); `docs/SPEZIFIKATION.md` fasst sie zusammen.
