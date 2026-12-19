@@ -438,3 +438,22 @@ Godot (`--import --editor` + Laufzeit) — gdparse findet keine Scope-Fehler
 (Beispiel: undeclared `i` in `get_slot_info`) und keine Laufzeit-Fehler
 (Beispiel: `chip.mechanic_text` → `chip.description` nach dem .tres-Umbau,
 gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
+
+**Phase C — Daten & Systeme (ABGESCHLOSSEN, M8, Nutzerbeschluss „alles nach .tres"):**
+- **M8a RunConfigData:** ALLE Balancing-Zahlen in `data/run_config.tres`
+  (Start-Credits, Knotenzahl, Knotenbelohnung, Credits-Fallback, Kampf-Rampe
+  ENEMY_*/Rampen, Notfall-Sicherung, Werft: Reparatur/Reroll/Inflation/Karten,
+  Tier-Staffelung). `RunState.config` lädt sie; die Konstanten in
+  `run_state`/`battlefield`/`weapon_data`/`main`/`shipyard` sind entfernt.
+- **M8b CrewRoleData:** Crew in `data/crew/*.tres` (5 Plätze, Neutral-Boni);
+  `CrewDB` ist Loader.
+- **M8c NodeEventData:** 16 Knoten in `data/nodes/*.tres` (Typ kampf/boss,
+  chip_after/artifact_after/shipyard_after); `NodeEventsDB`-Loader;
+  `main.SHIPYARD_AFTER_NODES`/`CHIP_NODES`/`ARTIFACT_NODES` entfernt.
+- **M8d systems/:** `combat_system` (Zonen-Rampen), `economy_system`
+  (Knotenbelohnung, Inflation), `map_system` (Knoten-Auskünfte) als reale,
+  zustandslose Module; `morale_system`/`reputation_system`/`meta_base_system`
+  als dokumentierte Phase-3-Stubs (neutral — Messreihen vergleichbar).
+  Bewusst KEINE Autoloads: Run-Zustand bleibt in RunState.
+- **M8e Debug-Overlay:** F1 öffnet `scenes/ui/debug_overlay.tscn` —
+  jede .tscn-Ansicht direkt laden, Credits/Hülle setzen (Entwicklungswerkzeug).

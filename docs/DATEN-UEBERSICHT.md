@@ -108,34 +108,88 @@ Beschreibungen der Artefakte:
 - **Schrott-Alchemist**: +50 % Credits je Abschuss, aber −50 % Knotenbelohnung.
 - **Überladungs-Relais**: +40 % Angriffstempo, aber −25 % maximale Hülle.
 
-## Crew (core/crew_db.gd) — 5 feste Plätze
+## Crew (data/crew) — 5 feste Plätze
 
 Nutzerbeschluss (Pixel-Umbau): **Struktur + UI ohne Effekt** — alle Boni
-sind Neutral-Werte (+0 %), Mechanik-Anbindung folgt in Phase 3. Die Crew
-liegt im Gegensatz zum Rest noch als Konstante in `core/crew_db.gd`
-(kein .tres) — dort direkt editieren.
+sind Neutral-Werte (+0 %), Mechanik-Anbindung folgt in Phase 3. Seit M8b
+liegt die Crew als `CrewRoleData`-Ressourcen in `data/crew/*.tres`.
 
 | Platz | ID | Name | Rolle | Bonus-Text | Wert |
 |---|---|---|---|---|---:|
-| 1 | `kapitaen` | B. Vega | Kapitän | +0 % Schaden | +0 |
+| 1 | `funker` | T. Idris | Funker | +0 % Credits | +0 |
 | 2 | `ingenieur` | R. Okonkwo | Ingenieur | +0 % Hüllenregen | +0 |
-| 3 | `waffenoffizier` | S. Marlowe | Waffenoffizier | +0 % Angriffstempo | +0 |
+| 3 | `kapitaen` | B. Vega | Kapitän | +0 % Schaden | +0 |
 | 4 | `navigator` | J. Ara | Navigator | +0 % Schildregen | +0 |
-| 5 | `funker` | T. Idris | Funker | +0 % Credits | +0 |
+| 5 | `waffenoffizier` | S. Marlowe | Waffenoffizier | +0 % Angriffstempo | +0 |
+
+## Run-Konfiguration (data/run_config.tres) — globale Balancing-Werte
+
+| Feld | Wert | Bedeutung |
+|---|---:|---|
+| `boss_hp_mult` | 4.0 | Boss-HP-Zusatzmultiplikator |
+| `card_count` | 4 | Werft-Karten je Angebot |
+| `chip_credits_fallback` | 30 | Credits-Fallback bei vollen Sockeln |
+| `emergency_bonus` | 0.4 | Notfall-Bonus je Stufe |
+| `emergency_step` | 15.0 | Notfall-Stufe (s) |
+| `emergency_time` | 90.0 | Notfall-Sicherung ab (s) |
+| `enemy_damage_end` | 0.48 | Gegner-Schaden bis ramp_late_from |
+| `enemy_damage_late_end` | 0.80 | Gegner-Schaden Zonen-Ende |
+| `enemy_damage_start` | 0.30 | Gegner-Schaden Knoten 1 |
+| `enemy_hp_early_mult` | 0.35 | Gegner-HP Knoten 1 |
+| `enemy_hp_late_mult` | 1.8 | Gegner-HP Zonen-Ende |
+| `node_credit_reward` | 10 | Knotenbelohnung (Basis) |
+| `nodes_per_zone` | 16 | Knoten pro Zone |
+| `price_growth` | 0.1 | Werft-Inflation je Knoten |
+| `ramp_early_to` | 6 | Ende des Früh-HP-Anlaufs |
+| `ramp_late_from` | 10 | Beginn der steilen Rampe |
+| `repair_amount` | 120.0 | Werft: Reparatur-Chunk (HP) |
+| `repair_cost` | 60 | Werft: Reparatur-Preis |
+| `reroll_costs` | Array[int]([12, 25]) | — |
+| `starting_credits` | 40 | Start-Credits |
+| `tier_damage_mult` | Array[float]([1.0, 1.6, 2.4, 3.4]) | — |
+| `tier_price_mult` | Array[float]([1.0, 1.8, 3.2, 5.6]) | — |
+| `tier_sockets` | Array[int]([1, 2, 2, 3]) | — |
+| `tier_sps_mult` | Array[float]([1.0, 1.12, 1.25, 1.4]) | — |
+| `reroll_costs` | Array[int]([12, 25]) | Werft: Reroll-Staffel |
+| `tier_damage_mult` | Array[float]([1.0, 1.6, 2.4, 3.4]) | Waffen: Schaden je Tier |
+| `tier_sps_mult` | Array[float]([1.0, 1.12, 1.25, 1.4]) | Waffen: Schüsse/s je Tier |
+| `tier_price_mult` | Array[float]([1.0, 1.8, 3.2, 5.6]) | Waffen: Preis je Tier |
+| `tier_sockets` | Array[int]([1, 2, 2, 3]) | Waffen: Sockel je Tier |
+
+## Knoten-Events (data/nodes) — 16 Knoten der Testzone
+
+| Knoten | Typ | Chip-Picker | Artefakt-Picker | Werft |
+|---:|---|---|---|---|
+| 1 | kampf | — | — | — |
+| 2 | kampf | ja | — | — |
+| 3 | kampf | — | — | ja |
+| 4 | kampf | — | — | — |
+| 5 | kampf | ja | ja | — |
+| 6 | kampf | — | — | — |
+| 7 | kampf | — | — | — |
+| 8 | kampf | ja | — | ja |
+| 9 | kampf | — | — | — |
+| 10 | kampf | — | — | — |
+| 11 | kampf | ja | ja | — |
+| 12 | kampf | — | — | — |
+| 13 | kampf | — | — | — |
+| 14 | kampf | ja | — | ja |
+| 15 | kampf | — | — | — |
+| 16 | boss | — | — | — |
 
 ## Schnell-Referenz: Was passe ich WO an?
 
 | Was | Ort |
 |---|---|
 | Waffen-Basiswerte, Muster, Mechanik | `data/weapons/*.tres` (Inspector) |
-| Tier-Staffelung (alle Waffen) | `core/weapon_data.gd` → `TIER_*` |
+| Tier-Staffelung, Kampf-Rampe, Start-Credits, Zone | `data/run_config.tres` (Inspector, M8a) |
 | Item-Preise, -Modifier, Stapel | `data/items/*.tres` (Inspector) |
 | Chip-Werte + Tooltips | `data/chips/*.tres` (Inspector) — EINE Quelle |
 | Artefakt-Boni/-Effekte | `data/artifacts/*.tres` (Inspector) |
-| Crew (Namen, Rollen, künftige Boni) | `core/crew_db.gd` → `CREW` |
+| Crew (Namen, Rollen, künftige Boni) | `data/crew/*.tres` (Inspector, M8b) |
 | Gegner-Profile / Gegnergruppen | `data/enemies/*.tres` / `data/groups/*.tres` |
-| Globale Kampf-Staffeln (Früh-/Spät-HP, Boss ×4) | `battle/battlefield.gd` (Konstanten) |
-| Werft: Reparatur 120 HP/60 CR, Reroll 12/25, Inflation +10 % | `ui/shipyard.gd` (Konstanten) |
+| Knoten-Typen, Werft-/Picker-Folgen | `data/nodes/*.tres` (Inspector, M8c) |
+| Kampf-/Wirtschafts-Formeln (nur Logik, keine Werte) | `systems/*.gd` (M8d) |
 | Chip-Inventar (6 Slots) | `autoload/run_state.gd` → `CHIP_INVENTORY_MAX` |
 
 Nach Änderungen: `python3 tools/gen_data_doc.py` laufen lassen und die

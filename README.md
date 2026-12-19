@@ -127,16 +127,45 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 ## Struktur
 
 ```
-autoload/   Events, RunState
-core/       Datenklassen, Datenbank-Loader, Stat-System, Crew
+autoload/   Events, RunState (inkl. config: data/run_config.tres, M8a)
+core/       Datenklassen, Datenbank-Loader, Stat-System
 data/       .tres-Daten: enemies/ groups/ weapons/ items/ chips/ artifacts/
+            crew/ (M8b) nodes/ (M8c) + run_config.tres (M8a)
+systems/    M8d: combat_system, economy_system, map_system (real) +
+            morale_system, reputation_system, meta_base_system (Phase-3-Stubs)
 assets/     Pixel-Art-Sprites (Art-Déco-Palette, aus tools/gen_sprites.py)
-tools/      gen_sprites.py — deterministische Pixel-Sprite-Pipeline (Pillow)
-battle/     Kampffeld, Schiffe, Projektile, VFX
-ui/         Art-Déco-Theme-Helper + Code-erzeugte Ansichten (Start, Steuerung,
-            Menü, Werft, HUD, Tooltip) + @tool-Deco-Klassen
+tools/      gen_sprites.py — Pixel-Sprite-Pipeline (Pillow) · gen_data_doc.py —
+            Daten-Übersicht-Generator
+battle/     Kampffeld, Schiffe, Projektile, VFX, Hauptszenen-Logik
+ui/         Art-Déco-Theme-Helper + Ansichts-Logik + @tool-Deco-Klassen
+scenes/ui/  M6/M8: Ansichten als .tscn (siehe Tabelle unten)
 docs/       Zusammenfassung der Gesamtspezifikation + Daten-Übersicht
 ```
+
+## Szenen-Übersicht (M6/M8 — welche .tscn ist welches Fenster?)
+
+| .tscn (`scenes/ui/`) | Fenster/Ansicht |
+|---|---|
+| `main.tscn` (`scenes/main/`) | Hauptszene: Kampfscreen + alle Overlays |
+| `hud.tscn` | Kampf-HUD (unten: Schiffs-Stats, Crew, Waffen; Kopf-Streifen, Boss-Balken) |
+| `start_screen.tscn` | Startbildschirm (Waffenwahl) |
+| `game_menu.tscn` | Spielmenü (Esc, pausiert) + 6-Slot-Chip-Inventar |
+| `shipyard.tscn` | Werft/Raumstation (Karten-Kauf, Reparatur, Reroll) |
+| `chip_picker.tscn` | Chip-Picker nach Kampf (P2b1) |
+| `artifact_picker.tscn` | Artefakt-Picker (P2c) |
+| `controls_view.tscn` | Steuerungs-Ansicht (Tasten-Übersicht) |
+| `tooltip.tscn` | Tooltip-Layer (.hover auf HUD/Picker) |
+| `debug_overlay.tscn` | **F1-Debug-Overlay (M8e)**: Ansichten laden, Credits/Hülle setzen |
+
+## Editor-Anpassung (M8 — alles im Inspector)
+
+- **Balancing/Zahlen:** `data/run_config.tres` — Start-Credits, Knotenzahl, Kampf-Rampe, Notfall-Sicherung, Werft-Preise, Tier-Staffelung (M8a)
+- **Waffen:** `data/weapons/*.tres` (Werte + `mechanic_params` der Waffen-Mechanik)
+- **Crew:** `data/crew/*.tres` — Name, Rolle, Bonus-Text (Boni wirken erst in Phase 3) (M8b)
+- **Knoten:** `data/nodes/*.tres` — Typ (Kampf/Boss), Werft-/Chip-/Artefakt-Folgen (M8c)
+- **Chips/Items/Artefakte/Gegner:** jeweilige Ordner unter `data/`
+- **Formeln (nur Logik):** `systems/*.gd` — Kampf-Rampen, Knotenbelohnung, Inflation (M8d)
+- **Debug (F1):** jede .tscn-Ansicht direkt laden, Credits/Hülle setzen (M8e)
 
 Die verbindliche Spec liegt als Google-Dokument vor („Ion Saber – Gesamtspezifikation
 (Neuaufbau ab Stand 0)"); `docs/SPEZIFIKATION.md` fasst sie zusammen.

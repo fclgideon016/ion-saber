@@ -212,22 +212,65 @@ def main():
                             unquote(top.get("description", ""))))
     a("")
 
-    # ---- Crew --------------------------------------------------------------
-    a("## Crew (core/crew_db.gd) — 5 feste Plätze")
+    # ---- Crew (M8b: .tres) ---------------------------------------------------
+    a("## Crew (data/crew) — 5 feste Plätze")
     a("")
     a("Nutzerbeschluss (Pixel-Umbau): **Struktur + UI ohne Effekt** — alle Boni")
-    a("sind Neutral-Werte (+0 %), Mechanik-Anbindung folgt in Phase 3. Die Crew")
-    a("liegt im Gegensatz zum Rest noch als Konstante in `core/crew_db.gd`")
-    a("(kein .tres) — dort direkt editieren.")
+    a("sind Neutral-Werte (+0 %), Mechanik-Anbindung folgt in Phase 3. Seit M8b")
+    a("liegt die Crew als `CrewRoleData`-Ressourcen in `data/crew/*.tres`.")
     a("")
     a("| Platz | ID | Name | Rolle | Bonus-Text | Wert |")
     a("|---|---|---|---|---|---:|")
-    src = open(os.path.join(ROOT, "core", "crew_db.gd"), encoding="utf-8").read()
-    for i, m in enumerate(re.finditer(
-            r'\{"id": &"([^"]+)", "name": "([^"]+)", "role": "([^"]+)",\s*'
-            r'"bonus_text": "([^"]*)", "bonus_value": ([0-9.]+)\}', src), 1):
+    crew = collect("crew")
+    crew.sort(key=lambda cr: cr[0].get("id", ""))
+    for i, (top, _) in enumerate(crew, 1):
         a("| %d | `%s` | %s | %s | %s | %+g |" % (
-            i, m.group(1), m.group(2), m.group(3), m.group(4), float(m.group(5))))
+            i, unquote(top.get("id")), unquote(top.get("display_name")),
+            unquote(top.get("role")), unquote(top.get("bonus_text")),
+            num(top.get("bonus_value", "0"))))
+    a("")
+
+    # ---- RunConfig (M8a) ------------------------------------------------------
+    a("## Run-Konfiguration (data/run_config.tres) — globale Balancing-Werte")
+    a("")
+    top, _ = parse_resource(os.path.join(ROOT, "data", "run_config.tres"))
+    a("| Feld | Wert | Bedeutung |")
+    a("|---|---:|---|")
+    meaning = {
+        "starting_credits": "Start-Credits", "nodes_per_zone": "Knoten pro Zone",
+        "node_credit_reward": "Knotenbelohnung (Basis)", "chip_credits_fallback": "Credits-Fallback bei vollen Sockeln",
+        "enemy_damage_start": "Gegner-Schaden Knoten 1", "enemy_damage_end": "Gegner-Schaden bis ramp_late_from",
+        "enemy_damage_late_end": "Gegner-Schaden Zonen-Ende", "ramp_late_from": "Beginn der steilen Rampe",
+        "enemy_hp_early_mult": "Gegner-HP Knoten 1", "ramp_early_to": "Ende des Früh-HP-Anlaufs",
+        "enemy_hp_late_mult": "Gegner-HP Zonen-Ende", "boss_hp_mult": "Boss-HP-Zusatzmultiplikator",
+        "emergency_time": "Notfall-Sicherung ab (s)", "emergency_step": "Notfall-Stufe (s)",
+        "emergency_bonus": "Notfall-Bonus je Stufe", "repair_amount": "Werft: Reparatur-Chunk (HP)",
+        "repair_cost": "Werft: Reparatur-Preis", "price_growth": "Werft-Inflation je Knoten",
+        "card_count": "Werft-Karten je Angebot",
+    }
+    for k in sorted(top.keys()):
+        v = unquote(top[k])
+        a("| `%s` | %s | %s |" % (k, v, meaning.get(k, "—")))
+    a("| `reroll_costs` | %s | Werft: Reroll-Staffel |" % top.get("reroll_costs", "—"))
+    a("| `tier_damage_mult` | %s | Waffen: Schaden je Tier |" % top.get("tier_damage_mult", "—"))
+    a("| `tier_sps_mult` | %s | Waffen: Schüsse/s je Tier |" % top.get("tier_sps_mult", "—"))
+    a("| `tier_price_mult` | %s | Waffen: Preis je Tier |" % top.get("tier_price_mult", "—"))
+    a("| `tier_sockets` | %s | Waffen: Sockel je Tier |" % top.get("tier_sockets", "—"))
+    a("")
+
+    # ---- Knoten (M8c) ---------------------------------------------------------
+    a("## Knoten-Events (data/nodes) — 16 Knoten der Testzone")
+    a("")
+    a("| Knoten | Typ | Chip-Picker | Artefakt-Picker | Werft |")
+    a("|---:|---|---|---|---|")
+    nodes = collect("nodes")
+    nodes.sort(key=lambda nt: num(nt[0].get("node_index", "0")))
+    for top, _ in nodes:
+        a("| %s | %s | %s | %s | %s |" % (
+            top.get("node_index", "?"), unquote(top.get("kind")),
+            "ja" if top.get("chip_after") == "true" else "—",
+            "ja" if top.get("artifact_after") == "true" else "—",
+            "ja" if top.get("shipyard_after") == "true" else "—"))
     a("")
 
     # ---- Anpassungs-Orte ---------------------------------------------------
@@ -236,14 +279,14 @@ def main():
     a("| Was | Ort |")
     a("|---|---|")
     a("| Waffen-Basiswerte, Muster, Mechanik | `data/weapons/*.tres` (Inspector) |")
-    a("| Tier-Staffelung (alle Waffen) | `core/weapon_data.gd` → `TIER_*` |")
+    a("| Tier-Staffelung, Kampf-Rampe, Start-Credits, Zone | `data/run_config.tres` (Inspector, M8a) |")
     a("| Item-Preise, -Modifier, Stapel | `data/items/*.tres` (Inspector) |")
     a("| Chip-Werte + Tooltips | `data/chips/*.tres` (Inspector) — EINE Quelle |")
     a("| Artefakt-Boni/-Effekte | `data/artifacts/*.tres` (Inspector) |")
-    a("| Crew (Namen, Rollen, künftige Boni) | `core/crew_db.gd` → `CREW` |")
+    a("| Crew (Namen, Rollen, künftige Boni) | `data/crew/*.tres` (Inspector, M8b) |")
     a("| Gegner-Profile / Gegnergruppen | `data/enemies/*.tres` / `data/groups/*.tres` |")
-    a("| Globale Kampf-Staffeln (Früh-/Spät-HP, Boss ×4) | `battle/battlefield.gd` (Konstanten) |")
-    a("| Werft: Reparatur 120 HP/60 CR, Reroll 12/25, Inflation +10 % | `ui/shipyard.gd` (Konstanten) |")
+    a("| Knoten-Typen, Werft-/Picker-Folgen | `data/nodes/*.tres` (Inspector, M8c) |")
+    a("| Kampf-/Wirtschafts-Formeln (nur Logik, keine Werte) | `systems/*.gd` (M8d) |")
     a("| Chip-Inventar (6 Slots) | `autoload/run_state.gd` → `CHIP_INVENTORY_MAX` |")
     a("")
     a("Nach Änderungen: `python3 tools/gen_data_doc.py` laufen lassen und die")
