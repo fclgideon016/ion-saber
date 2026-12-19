@@ -1,0 +1,132 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/debug_overlay.gd" id="1_do"]
+[ext_resource type="Script" path="res://ui/deco_panel.gd" id="2_dp"]
+
+[node name="DebugOverlay" type="CanvasLayer"]
+layer = 60
+visible = false
+script = ExtResource("1_do")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.035, 0.025, 0.78)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+script = ExtResource("2_dp")
+
+[node name="Box" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+text = "DEBUG-OVERLAY (F1)"
+
+[node name="CreditsRow" type="HBoxContainer" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Lbl" type="Label" parent="Root/Center/Panel/Box/CreditsRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.780392, 0.415686, 1)
+theme_override_font_sizes/font_size = 17
+text = "Credits:"
+
+[node name="CreditsBox" type="SpinBox" parent="Root/Center/Panel/Box/CreditsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 999999.0
+value = 40.0
+
+[node name="CreditsSet" type="Button" parent="Root/Center/Panel/Box/CreditsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Setzen"
+
+[node name="HullRow" type="HBoxContainer" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Lbl" type="Label" parent="Root/Center/Panel/Box/HullRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.780392, 0.415686, 1)
+theme_override_font_sizes/font_size = 17
+text = "Hülle:"
+
+[node name="HullBox" type="SpinBox" parent="Root/Center/Panel/Box/HullRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 9999.0
+value = 100.0
+
+[node name="HullSet" type="Button" parent="Root/Center/Panel/Box/HullRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Setzen"
+
+[node name="Divider1" type="HSeparator" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+
+[node name="ViewsTitle" type="Label" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.658824, 0.337255, 1)
+theme_override_font_sizes/font_size = 19
+text = "ANSICHTEN (.tscn laden)"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Center/Panel/Box"]
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ViewsBox" type="VBoxContainer" parent="Root/Center/Panel/Box/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Divider2" type="HSeparator" parent="Root/Center/Panel/Box"]
+layout_mode = 2
+
+[node name="CloseBtn" type="Button" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ansicht schließen"
+
+[node name="Hint" type="Label" parent="Root/Center/Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.627451, 0.596078, 1)
+theme_override_font_sizes/font_size = 14
+text = "F1 öffnet/schließt dieses Overlay."
+horizontal_alignment = 1
+
+[node name="PreviewHost" type="Node" parent="."]
+unique_name_in_owner = true

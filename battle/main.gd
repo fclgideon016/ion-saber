@@ -18,6 +18,7 @@ var shipyard: Shipyard = null
 var game_menu: GameMenu = null
 var start_screen: StartScreen = null
 var autopilot: AutoPilot = null
+var debug_overlay: DebugOverlay = null  ## M8e: F1 (Editor-Umbau Phase C)
 var gamelog: GameLog = null
 var chip_picker: ChipPicker = null       ## P2b1: 1-aus-3-Chip-Wahl
 var artifact_picker: ArtifactPicker = null  ## P2c: 1-aus-3-Artefakt-Wahl
@@ -105,6 +106,8 @@ func _input(event: InputEvent) -> void:
 				game_menu._toggle_fullscreen()
 			KEY_F9:
 				_toggle_bot()
+			KEY_F1:
+				_toggle_debug_overlay()
 
 
 ## M4d: Hover-Probe für Gegner-Tooltips — liefert {"title", "lines"} oder null.
@@ -138,6 +141,15 @@ const ENEMY_PATTERN_NAMES := {
 func _toggle_bot() -> void:
 	if autopilot != null:
 		autopilot.toggle()
+
+
+## M8e: Debug-Overlay (F1) — Ansichten laden, Credits/Hülle setzen.
+func _toggle_debug_overlay() -> void:
+	if debug_overlay == null:
+		debug_overlay = load("res://scenes/ui/debug_overlay.tscn").instantiate()
+		debug_overlay.setup(self)  # setup() vor add_child() — strikt (Spec §5)
+		add_child(debug_overlay)
+	debug_overlay.toggle()
 
 
 ## M6 Bot-API: Overlay-Kind und Continue über denselben Pfad wie der Klick.
