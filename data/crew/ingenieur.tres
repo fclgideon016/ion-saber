@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CrewRoleData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/crew_role_data.gd" id="1_cr"]
+
+[resource]
+script = ExtResource("1_cr")
+id = &"ingenieur"
+display_name = "R. Okonkwo"
+role = "Ingenieur"
+bonus_text = "+0 % Hüllenregen"
+bonus_value = 0.0

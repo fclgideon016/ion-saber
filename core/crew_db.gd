@@ -6,27 +6,41 @@ extends RefCounted
 ##
 ## Nutzerbeschluss (Pixel-Umbau): STRUKTUR + UI OHNE EFFEKT — die passiven
 ## Boni sind dokumentierte Neutral-Werte (+0 %); die Mechanik-Anbindung
-## (Crew-Boni in RunState/Stats, Rekrutierung) folgt in Phase 3. Bewusst KEIN
-## Eingriff in RunState/Stats/Gamelog, damit Bot-Messreihen vergleichbar bleiben.
+## (Crew-Boni in RunState/Stats, Rekrutierung) folgt in Phase 3.
+##
+## M8b (Editor-Umbau Phase C): Die Crew liegt als .tres in data/crew/
+## (CrewRoleData) — im Godot-Editor im Inspector anpassbar. Dieser Loader
+## liest ALLE .tres aus dem Ordner (DataLoader, alphabetisch sortiert).
 
-## bonus_value: Neutral-Wert 0.0 — Anknüpfungspunkt für Phase 3 (StatType).
-const CREW := [
-	{"id": &"kapitaen", "name": "B. Vega", "role": "Kapitän",
-		"bonus_text": "+0 % Schaden", "bonus_value": 0.0},
-	{"id": &"ingenieur", "name": "R. Okonkwo", "role": "Ingenieur",
-		"bonus_text": "+0 % Hüllenregen", "bonus_value": 0.0},
-	{"id": &"waffenoffizier", "name": "S. Marlowe", "role": "Waffenoffizier",
-		"bonus_text": "+0 % Angriffstempo", "bonus_value": 0.0},
-	{"id": &"navigator", "name": "J. Ara", "role": "Navigator",
-		"bonus_text": "+0 % Schildregen", "bonus_value": 0.0},
-	{"id": &"funker", "name": "T. Idris", "role": "Funker",
-		"bonus_text": "+0 % Credits", "bonus_value": 0.0},
-]
+const CREW_DIR := "res://data/crew"
 
-## Feste Plätze sind immer voll besetzt (Start-Crew) — kein Zuweisen nötig.
+static var _crew: Array[CrewRoleData] = []
+
+
+## Alle Crew-Mitglieder (feste Plätze, immer voll besetzt — Start-Crew).
+static func get_all() -> Array[CrewRoleData]:
+	_load()
+	return _crew
+
+
+## Crew-Mitglied nach Index (null bei ungültigem Index).
+static func entry(i: int) -> CrewRoleData:
+	_load()
+	if i >= 0 and i < _crew.size():
+		return _crew[i]
+	return null
+
+
+## Anzahl der festen Plätze.
 static func count() -> int:
-	return CREW.size()
+	_load()
+	return _crew.size()
 
 
-static func entry(i: int) -> Dictionary:
-	return CREW[i] if i >= 0 and i < CREW.size() else {}
+static func _load() -> void:
+	if not _crew.is_empty():
+		return
+	for res in DataLoader.load_dir(CREW_DIR):
+		var cr := res as CrewRoleData
+		if cr != null:
+			_crew.append(cr)

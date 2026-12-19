@@ -152,11 +152,12 @@ func _ready() -> void:
 	for i in _crew_box.get_child_count():
 		var row: HBoxContainer = _crew_box.get_child(i)
 		_crew_rows.append(row)
-		## 5 feste Plätze — Texte aus CrewDB (Datenquelle, Phase 3: Boni).
-		var entry: Dictionary = CrewDB.entry(i)
-		row.get_node("Role").text = String(entry["role"])
-		row.get_node("Name").text = String(entry["name"])
-		row.get_node("Bonus").text = String(entry["bonus_text"])
+		## 5 feste Plätze — Daten aus data/crew/*.tres (M8b, Phase 3: Boni).
+		var entry := CrewDB.entry(i)
+		if entry != null:
+			row.get_node("Role").text = entry.role
+			row.get_node("Name").text = entry.display_name
+			row.get_node("Bonus").text = entry.bonus_text
 	for i in _tile_grid.get_child_count():
 		var tile: PanelContainer = _tile_grid.get_child(i)
 		_weapon_tiles.append(tile)
@@ -204,10 +205,12 @@ func _attach_tooltips() -> void:
 		"Anbindung: Sternenkarte/Run-Navigation.",
 	])
 	for i in _crew_rows.size():
-		var entry: Dictionary = CrewDB.entry(i)
-		Tooltip.instance.attach(_crew_rows[i], "%s — %s" % [String(entry["role"]), String(entry["name"])], [
+		var entry := CrewDB.entry(i)
+		if entry == null:
+			continue
+		Tooltip.instance.attach(_crew_rows[i], "%s — %s" % [entry.role, entry.display_name], [
 			"Fester Crew-Platz %d/5 — kein Drag & Drop (No-Go)." % (i + 1),
-			"Passiver Bonus: %s (Neutral-Wert, Mechanik in Phase 3)." % String(entry["bonus_text"]),
+			"Passiver Bonus: %s (Neutral-Wert, Mechanik in Phase 3)." % entry.bonus_text,
 		])
 
 
