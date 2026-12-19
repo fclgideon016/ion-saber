@@ -207,7 +207,7 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 		## Knotenbelohnung (Spec §2.8); Schrott-Alchemist (P2c): −50 %.
 		## Knotenbelohnung (Spec §2.8); einheitliche Skalierung (Messreihe-3-
 		## Beschluss): Schrott-Alchemist (−50 %) + Knoten-Manifest (+20 %/Stapel).
-		var node_reward := int(round(RunState.config.node_credit_reward * (1.0 + RunState.effect_total(&"node_reward_mult") + RunState.effect_total(&"node_reward"))))
+		var node_reward := EconomySystem.node_reward()  ## M8d: Formel in systems/
 		RunState.add_credits(maxi(node_reward, 0))
 	if victory and RunState.node_index >= RunState.config.nodes_per_zone:
 		_show_end_overlay(true)

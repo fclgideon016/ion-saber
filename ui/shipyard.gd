@@ -94,8 +94,7 @@ func _on_credits_changed(value: int) -> void:
 
 ## Preis inkl. Inflation: +10 % pro erreichtem Knoten (Knoten 4/7/10 -> x1,3/1,6/1,9).
 func _price(base: int) -> int:
-	var factor := 1.0 + RunState.config.price_growth * float(RunState.node_index - 1)
-	return int(round(float(base) * factor))
+	return EconomySystem.inflated_price(base)  ## M8d: Formel in systems/
 
 
 ## Waffen-Kartenpreis (Messreihe-2-Beschluss: höhere Tierstufen direkt

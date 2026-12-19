@@ -146,13 +146,7 @@ func _update_shake(delta: float) -> void:
 ## Zweiphasige Schadens-Rampe: Knoten 1-10 linear 0,30 -> 0,48, ab Knoten 10
 ## steiler 0,48 -> 0,72 (Nutzerbeschluss — zweite Zonen-Hälfte mit Druck).
 func enemy_damage_scale() -> float:
-	var cfg := RunState.config
-	var node := float(clampi(current_node, 1, cfg.nodes_per_zone))
-	if node <= float(cfg.ramp_late_from):
-		var t := (node - 1.0) / float(cfg.ramp_late_from - 1)
-		return lerpf(cfg.enemy_damage_start, cfg.enemy_damage_end, t)
-	var t_late := (node - float(cfg.ramp_late_from)) / float(cfg.nodes_per_zone - cfg.ramp_late_from)
-	return lerpf(cfg.enemy_damage_end, cfg.enemy_damage_late_end, t_late)
+	return CombatSystem.enemy_damage_scale(current_node)  ## M8d: Formel in systems/
 
 
 ## Gegner-HP-Skalierung: ×enemy_hp_early_mult an Knoten 1, linear zurück auf
@@ -161,15 +155,7 @@ func enemy_damage_scale() -> float:
 ## Boss bekommt zusätzlich boss_hp_mult, siehe EnemyShip.setup).
 ## Alle Werte: data/run_config.tres (RunState.config).
 func enemy_hp_scale() -> float:
-	var cfg := RunState.config
-	var node := float(clampi(current_node, 1, cfg.nodes_per_zone))
-	if node <= float(cfg.ramp_early_to):
-		var t_early := (node - 1.0) / float(cfg.ramp_early_to - 1)
-		return lerpf(cfg.enemy_hp_early_mult, 1.0, t_early)
-	if node <= float(cfg.ramp_late_from):
-		return 1.0
-	var t_late := (node - float(cfg.ramp_late_from)) / float(cfg.nodes_per_zone - cfg.ramp_late_from)
-	return lerpf(1.0, cfg.enemy_hp_late_mult, t_late)
+	return CombatSystem.enemy_hp_scale(current_node)  ## M8d: Formel in systems/
 
 
 func add_trauma(amount: float) -> void:
