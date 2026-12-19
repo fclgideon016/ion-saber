@@ -5,19 +5,9 @@ extends Node2D
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
-## Nach diesen abgeschlossenen Knoten öffnet sich die Werft (Raumstation) statt
-## Victory-Overlay — Nutzerbeschluss: nur noch nach den Knoten **3, 8 und 14**
-## (statt bisher nach jedem dritten Knoten); Knoten 16 ist der Boss.
-const SHIPYARD_AFTER_NODES := [3, 8, 14]
-## Knotenbelohnung (Spec §2.8): Wert seit M8a in data/run_config.tres.
-## P2b1: Nach diesen abgeschlossenen Knoten öffnet sich der Chip-Picker statt
-## des Victory-Overlays — gedrosselte Picks (fixierter Beschluss), dokumentierte
-## §8-Abweichung zu „nach jedem Kampf“.
-const CHIP_NODES := [2, 5, 8, 11, 14]
-## P2c: Nach diesen abgeschlossenen Knoten folgt NACH dem Chip-Picker der
-## Artefakt-Picker (verkettete Picker). Nutzerbeschluss 5 + 11 (ersetzt 5 + 9,
-## weil Knoten 9 Werft-Knoten ist) — dokumentierte §8-Abweichung.
-const ARTIFACT_NODES := [5, 11]
+## M8c: Die Knoten-Ereignisse (Werft nach 3/8/14, Chip-Picker nach 2/5/8/11/14,
+## Artefakt-Picker nach 5/11, Boss an 16) liegen als data/nodes/*.tres —
+## gelesen über NodeEventsDB, im Godot-Editor im Inspector anpassbar.
 ## Credits-Ausweichoption bei vollen Sockeln (P2b1): Wert seit M8a in
 ## data/run_config.tres.
 
@@ -229,16 +219,18 @@ func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
 	# M4b: Nach den Werft-Knoten direkt in die Werft statt Victory-Overlay.
 	# TEMP(M4) abgelöst: keine Zufallswaffe mehr, keine Vollheilung — die Hülle
 	# bleibt persistent, das Schild füllt sich beim Weitergehen kostenlos.
-	# Nutzerbeschluss: Werften nur noch an Knoten 3/8/14; an 8/14 (auch
-	# Chip-Knoten) öffnet sich die Werft erst NACH dem Chip-Picker.
-	if node_index in SHIPYARD_AFTER_NODES and not node_index in CHIP_NODES:
+	# M8c: Folgen des Siegs stehen im Knoten-Event (data/nodes/*.tres):
+	# Werft nach 3/8/14; an 8/14 (auch Chip-Knoten) erst NACH dem Chip-Picker.
+	var ev := NodeEventsDB.event_for(node_index)
+	var shipyard_after: bool = ev != null and ev.shipyard_after
+	if shipyard_after and (ev == null or not ev.chip_after):
 		_show_shipyard()
 		return
-	# P2b1: Nach den Knoten 2/5/8/11/14 Chip-Picker statt Victory-Overlay;
-	# an den Knoten 5/11 folgt danach verkettet der Artefakt-Picker (P2c).
-	if node_index in CHIP_NODES:
-		_artifact_after_chip = node_index in ARTIFACT_NODES
-		_shipyard_after_pickers = node_index in SHIPYARD_AFTER_NODES
+	# P2b1: Chip-Picker statt Victory-Overlay; an 5/11 folgt danach verkettet
+	# der Artefakt-Picker (P2c).
+	if ev != null and ev.chip_after:
+		_artifact_after_chip = ev.artifact_after
+		_shipyard_after_pickers = shipyard_after
 		_show_chip_picker()
 		return
 	_show_victory_overlay(node_index, duration)

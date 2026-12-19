@@ -371,7 +371,8 @@ func _item_counts() -> Array:
 func _node_type(node_index: int) -> String:
 	if node_index >= RunState.config.nodes_per_zone:
 		return "boss"
-	if main != null and node_index in main.SHIPYARD_AFTER_NODES:
+	var ev := NodeEventsDB.event_for(node_index)  ## M8c: Knoten-Event statt Liste
+	if ev != null and ev.shipyard_after:
 		return "kampf+werft"
 	return "kampf"
 
