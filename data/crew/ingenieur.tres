@@ -8,4 +8,7 @@ id = &"ingenieur"
 display_name = "R. Okonkwo"
 role = "Ingenieur"
 bonus_text = "+0 % Hüllenregen"
+bonus_stat = 8
+bonus_percent = true
+bonus_effect_id = &""
 bonus_value = 0.0

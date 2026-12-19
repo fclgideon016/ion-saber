@@ -8,4 +8,7 @@ id = &"navigator"
 display_name = "J. Ara"
 role = "Navigator"
 bonus_text = "+0 % Schildregen"
+bonus_stat = 6
+bonus_percent = true
+bonus_effect_id = &""
 bonus_value = 0.0

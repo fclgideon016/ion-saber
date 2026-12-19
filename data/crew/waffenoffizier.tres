@@ -8,4 +8,7 @@ id = &"waffenoffizier"
 display_name = "S. Marlowe"
 role = "Waffenoffizier"
 bonus_text = "+0 % Angriffstempo"
+bonus_stat = 3
+bonus_percent = true
+bonus_effect_id = &""
 bonus_value = 0.0

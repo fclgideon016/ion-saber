@@ -8,4 +8,7 @@ id = &"kapitaen"
 display_name = "B. Vega"
 role = "Kapitän"
 bonus_text = "+0 % Schaden"
+bonus_stat = 0
+bonus_percent = true
+bonus_effect_id = &""
 bonus_value = 0.0

@@ -110,17 +110,20 @@ Beschreibungen der Artefakte:
 
 ## Crew (data/crew) — 5 feste Plätze
 
-Nutzerbeschluss (Pixel-Umbau): **Struktur + UI ohne Effekt** — alle Boni
-sind Neutral-Werte (+0 %), Mechanik-Anbindung folgt in Phase 3. Seit M8b
-liegt die Crew als `CrewRoleData`-Ressourcen in `data/crew/*.tres`.
+Seit M9a ist die Crew-Mechanik angebunden (Nutzerbeschluss: **beide Kanäle**).
+Jeder Platz hat einen **Stat-Kanal** (`bonus_stat` = StatType-Index, wirkt als
+StatModifier — flat oder Prozent je `bonus_percent`) und einen
+**Wirtschaftskanal** (`bonus_effect_id` wie bei Items, wirkt über
+`RunState.effect_total`). Alle Werte sind aktuell +0 (neutral, Balancing
+geparkt) — im Inspector hochsetzen und sie wirken sofort.
 
-| Platz | ID | Name | Rolle | Bonus-Text | Wert |
-|---|---|---|---|---|---:|
-| 1 | `funker` | T. Idris | Funker | +0 % Credits | +0 |
-| 2 | `ingenieur` | R. Okonkwo | Ingenieur | +0 % Hüllenregen | +0 |
-| 3 | `kapitaen` | B. Vega | Kapitän | +0 % Schaden | +0 |
-| 4 | `navigator` | J. Ara | Navigator | +0 % Schildregen | +0 |
-| 5 | `waffenoffizier` | S. Marlowe | Waffenoffizier | +0 % Angriffstempo | +0 |
+| Platz | ID | Name | Rolle | Bonus-Text | Stat-Kanal | Art | Effekt | Wert |
+|---|---|---|---|---|---|---|---|---:|
+| 1 | `funker` | T. Idris | Funker | +0 % Credits | — | — | `credits_mult` | +0 |
+| 2 | `ingenieur` | R. Okonkwo | Ingenieur | +0 % Hüllenregen | Hüllenregen | +X % | — | +0 |
+| 3 | `kapitaen` | B. Vega | Kapitän | +0 % Schaden | Schaden | +X % | — | +0 |
+| 4 | `navigator` | J. Ara | Navigator | +0 % Schildregen | Schildregen | +X % | — | +0 |
+| 5 | `waffenoffizier` | S. Marlowe | Waffenoffizier | +0 % Angriffstempo | Angriffstempo | +X % | — | +0 |
 
 ## Run-Konfiguration (data/run_config.tres) — globale Balancing-Werte
 

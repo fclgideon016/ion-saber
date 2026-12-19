@@ -212,21 +212,33 @@ def main():
                             unquote(top.get("description", ""))))
     a("")
 
-    # ---- Crew (M8b: .tres) ---------------------------------------------------
+    # ---- Crew (M8b: .tres, M9a: Mechanik-Anbindung) --------------------------
     a("## Crew (data/crew) — 5 feste Plätze")
     a("")
-    a("Nutzerbeschluss (Pixel-Umbau): **Struktur + UI ohne Effekt** — alle Boni")
-    a("sind Neutral-Werte (+0 %), Mechanik-Anbindung folgt in Phase 3. Seit M8b")
-    a("liegt die Crew als `CrewRoleData`-Ressourcen in `data/crew/*.tres`.")
+    a("Seit M9a ist die Crew-Mechanik angebunden (Nutzerbeschluss: **beide Kanäle**).")
+    a("Jeder Platz hat einen **Stat-Kanal** (`bonus_stat` = StatType-Index, wirkt als")
+    a("StatModifier — flat oder Prozent je `bonus_percent`) und einen")
+    a("**Wirtschaftskanal** (`bonus_effect_id` wie bei Items, wirkt über")
+    a("`RunState.effect_total`). Alle Werte sind aktuell +0 (neutral, Balancing")
+    a("geparkt) — im Inspector hochsetzen und sie wirken sofort.")
     a("")
-    a("| Platz | ID | Name | Rolle | Bonus-Text | Wert |")
-    a("|---|---|---|---|---|---:|")
+    a("| Platz | ID | Name | Rolle | Bonus-Text | Stat-Kanal | Art | Effekt | Wert |")
+    a("|---|---|---|---|---|---|---|---|---:|")
+    stat_names = {"0": "Schaden", "1": "Krit-Chance", "2": "Krit-Schaden",
+                  "3": "Angriffstempo", "4": "Hülle", "5": "Schild",
+                  "6": "Schildregen", "7": "Reflektor", "8": "Hüllenregen"}
     crew = collect("crew")
     crew.sort(key=lambda cr: cr[0].get("id", ""))
     for i, (top, _) in enumerate(crew, 1):
-        a("| %d | `%s` | %s | %s | %s | %+g |" % (
+        bs = str(top.get("bonus_stat", "-1")).strip()
+        bp = str(top.get("bonus_percent", "true")).strip().lower() == "true"
+        eff = unquote(top.get("bonus_effect_id", ""))
+        a("| %d | `%s` | %s | %s | %s | %s | %s | %s | %+g |" % (
             i, unquote(top.get("id")), unquote(top.get("display_name")),
             unquote(top.get("role")), unquote(top.get("bonus_text")),
+            stat_names.get(bs, "—"),
+            ("+X %" if bp else "+X flat") if bs != "-1" else "—",
+            ("`%s`" % eff) if eff else "—",
             num(top.get("bonus_value", "0"))))
     a("")
 

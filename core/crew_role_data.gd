@@ -18,5 +18,14 @@ extends Resource
 @export var role: String = ""
 ## Bonus-Beschreibung fürs HUD/Tooltip (z. B. "+0 % Schaden").
 @export var bonus_text: String = "+0 %"
-## Neutral-Wert 0.0 — Anknüpfungspunkt für Phase 3 (StatType-Anbindung).
+## Neutral-Wert 0.0 — Mechanik-Anbindung seit M9 (Nutzerbeschluss: beide Kanäle).
+## Kanal 1 — Stat: bonus_stat = StatType.Type-Index (-1 = kein Stat-Bonus),
+## bonus_value wirkt je nach bonus_percent als Flat oder Prozent.
+@export var bonus_stat: int = -1
+## true = bonus_value ist Prozent (+X %), false = flat (+X).
+@export var bonus_percent: bool = true
+## Kanal 2 — Wirtschaft: effect_id wie bei Items (z. B. &"credits_mult"),
+## bonus_value ist der Wert pro Stapel; wirkt über RunState.effect_total.
+@export var bonus_effect_id: StringName = &""
+## Der eine Wert für beide Kanäle (bleibt 0.0 bis zum Balancing).
 @export var bonus_value: float = 0.0

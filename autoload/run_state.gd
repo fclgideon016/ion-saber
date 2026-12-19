@@ -47,6 +47,10 @@ var chip_inventory: Array[StringName] = []
 ## Phase 2 (P2c): besessene Artefakte (je 1x pro Run).
 var owned_artifacts: Array[ArtifactData] = []
 
+## M9 (Crew-Anbindung): von der Crew angelegte StatModifier (Kanal 1) —
+## dient der Transparenz/dem Audit; das Zurücksetzen passiert über stats = Stats.new().
+var crew_bonuses: Array[StatModifier] = []
+
 # TODO(phase-3): Schmiede-Nutzungen & Gebührenstufe, Knotenwahl-Verlauf, Zonen.
 
 
@@ -76,6 +80,17 @@ func reset_run() -> void:
 	chip_inventory = []
 	owned_artifacts = []
 	stats = Stats.new()
+	## M9: Crew-Boni (Kanal 1) anlegen — Werte sind +0 (neutral), damit
+	## Bot-Messreihen unverändert bleiben; Inspector-Werte wirken sofort.
+	crew_bonuses = []
+	for cr in CrewDB.get_all():
+		if cr.bonus_stat >= 0 and absf(cr.bonus_value) > 0.0:
+			var mod := StatModifier.new(
+				cr.bonus_stat as StatType.Type,
+				0.0 if cr.bonus_percent else cr.bonus_value,
+				cr.bonus_value if cr.bonus_percent else 0.0)
+			stats.add_modifier(mod)
+			crew_bonuses.append(mod)
 	Events.credits_changed.emit(credits)
 	Events.stats_changed.emit()
 
@@ -212,12 +227,22 @@ func artifact_effect(effect_id: StringName) -> float:
 	return total
 
 
+## M9 (Crew-Anbindung, Kanal 2): Crew-Wirtschaftseffekte summieren
+## (z. B. Funker &"credits_mult") — 0.0 solange bonus_value +0 ist.
+func crew_effect(effect_id: StringName) -> float:
+	var total := 0.0
+	for cr in CrewDB.get_all():
+		if cr.bonus_effect_id == effect_id:
+			total += cr.bonus_value
+	return total
+
+
 ## Einheitliche Credit-/Effekt-Skalierung (Messreihe-3-Beschluss): Item-Effekte
-## (get_effect_total) und Artefakt-Effekte (artifact_effect) addieren sich in
-## EINEM Accessor — Kill-Credits, Knotenbelohnung etc. skalieren durch beide
-## Quellen mit derselben Formel.
+## (get_effect_total), Artefakt-Effekte (artifact_effect) und Crew-Effekte
+## (crew_effect, M9) addieren sich in EINEM Accessor — Kill-Credits,
+## Knotenbelohnung etc. skalieren durch alle Quellen mit derselben Formel.
 func effect_total(effect_id: StringName) -> float:
-	return get_effect_total(effect_id) + artifact_effect(effect_id)
+	return get_effect_total(effect_id) + artifact_effect(effect_id) + crew_effect(effect_id)
 
 
 func get_stat(stat: StatType.Type) -> float:

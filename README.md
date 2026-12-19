@@ -161,7 +161,7 @@ docs/       Zusammenfassung der Gesamtspezifikation + Daten-Übersicht
 
 - **Balancing/Zahlen:** `data/run_config.tres` — Start-Credits, Knotenzahl, Kampf-Rampe, Notfall-Sicherung, Werft-Preise, Tier-Staffelung (M8a)
 - **Waffen:** `data/weapons/*.tres` (Werte + `mechanic_params` der Waffen-Mechanik)
-- **Crew:** `data/crew/*.tres` — Name, Rolle, Bonus-Text (Boni wirken erst in Phase 3) (M8b)
+- **Crew:** `data/crew/*.tres` — Name, Rolle, Bonus-Text; M9-Mechanik: `bonus_stat` (StatType-Index, −1 = aus), `bonus_percent` (Prozent/Flat), `bonus_effect_id` (Wirtschaftseffekt wie bei Items), `bonus_value` (Wert für beide Kanäle, aktuell +0) (M8b/M9a)
 - **Knoten:** `data/nodes/*.tres` — Typ (Kampf/Boss), Werft-/Chip-/Artefakt-Folgen (M8c)
 - **Chips/Items/Artefakte/Gegner:** jeweilige Ordner unter `data/`
 - **Formeln (nur Logik):** `systems/*.gd` — Kampf-Rampen, Knotenbelohnung, Inflation (M8d)

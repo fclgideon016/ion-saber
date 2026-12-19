@@ -445,8 +445,14 @@ gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
   ENEMY_*/Rampen, Notfall-Sicherung, Werft: Reparatur/Reroll/Inflation/Karten,
   Tier-Staffelung). `RunState.config` lädt sie; die Konstanten in
   `run_state`/`battlefield`/`weapon_data`/`main`/`shipyard` sind entfernt.
-- **M8b CrewRoleData:** Crew in `data/crew/*.tres` (5 Plätze, Neutral-Boni);
+- **M8b CrewRoleData:** Crew in `data/crew/*.tres` (5 Plätze);
   `CrewDB` ist Loader.
+- **M9a Crew-Anbindung (Nutzerbeschluss „beide Kanäle“):** `CrewRoleData`
+  um `bonus_stat`/`bonus_percent` (Kanal 1 — StatModifier in
+  `RunState.reset_run`, flat oder Prozent) und `bonus_effect_id` (Kanal 2 —
+  Wirtschaftseffekt über neuen `RunState.crew_effect`-Accessor;
+  `effect_total` summiert Items + Artefakte + Crew). Alle `bonus_value`
+  bleiben +0 (neutral, Balancing geparkt) — Bot-Messreihen unberührt.
 - **M8c NodeEventData:** 16 Knoten in `data/nodes/*.tres` (Typ kampf/boss,
   chip_after/artifact_after/shipyard_after); `NodeEventsDB`-Loader;
   `main.SHIPYARD_AFTER_NODES`/`CHIP_NODES`/`ARTIFACT_NODES` entfernt.
