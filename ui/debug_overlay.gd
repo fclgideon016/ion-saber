@@ -13,9 +13,16 @@ const OVERLAY_LAYER := 60
 ## zweites Spiel im Spiel und dessen Main frisst F1 (Overlay wirkt
 ## "nicht schließbar"). Deshalb aus der Ansichtenliste ausgeschlossen.
 const SELF_SCENE_PATH := "res://scenes/main/main.tscn"
+## M9c-Fix: Vorschau-Szenen haben eigene CanvasLayers (HUD=10 … Tooltip=50),
+## die UNTER dem Overlay (60) liegen — das Dim/Panel hat sie verdeckt.
+## Alle CanvasLayers der Vorschau werden daher über das Overlay gehoben
+## (Layer + 61, relative Reihenfolge bleibt erhalten).
+const PREVIEW_LAYER_OFFSET := 61
 
 var _player: PlayerShip = null
 var _preview: Node = null
+
+@onready var _root: Control = %Root
 
 @onready var _credits_box: SpinBox = %CreditsBox
 @onready var _hull_box: SpinBox = %HullBox
@@ -39,12 +46,16 @@ func _ready() -> void:
 
 
 func toggle() -> void:
-	visible = not visible
-	if visible:
+	## M9c-Zyklus: zu → offen; offen+Vorschau → zurück zum Panel;
+	## offen ohne Vorschau → zu.
+	if not visible:
+		visible = true
 		_sync_values()
 		_build_view_buttons()
+	elif _preview != null:
+		_close_preview()
 	else:
-		_close_preview()  # M9b: Overlay zu = Vorschau auch aufräumen
+		visible = false
 
 
 ## M9b: schließt das GESAMTE Overlay (Vorschau inklusive) — F1-Äquivalent
@@ -81,6 +92,8 @@ func _build_view_buttons() -> void:
 		child.queue_free()
 	var paths := _scan_scenes("res://scenes")
 	for p in paths:
+		if p == scene_file_path:
+			continue  # M9c: Overlay-Szene selbst nicht als Vorschau (Rekursion)
 		var btn := Button.new()
 		btn.text = p.get_file().replace(".tscn", "")
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -107,6 +120,23 @@ func _scan_scenes(dir_path: String) -> Array[String]:
 	return out
 
 
+## Alle CanvasLayers der Vorschau über das Overlay heben (relative
+## Reihenfolge bleibt: Offset addieren, nicht überschreiben).
+func _raise_preview_layers(node: Node) -> void:
+	if node is CanvasLayer:
+		(node as CanvasLayer).layer += PREVIEW_LAYER_OFFSET
+	for child in node.get_children():
+		_raise_preview_layers(child)
+
+
+## Alle CanvasLayers der Vorschau zurücksetzen (Layer - Offset).
+func _lower_preview_layers(node: Node) -> void:
+	if node is CanvasLayer:
+		(node as CanvasLayer).layer -= PREVIEW_LAYER_OFFSET
+	for child in node.get_children():
+		_lower_preview_layers(child)
+
+
 func _open_view(path: String) -> void:
 	_close_preview()
 	var scene := load(path) as PackedScene
@@ -117,13 +147,18 @@ func _open_view(path: String) -> void:
 	## Szenen mit setup()-Konvention: Spieler übergeben (setup() vor add_child()).
 	if _preview.has_method("setup") and _player != null and is_instance_valid(_player):
 		_preview.setup(_player)
+	_raise_preview_layers(_preview)
 	_preview_host.add_child(_preview)
-	%CloseBtn.disabled = false
-	_hint.text = "Ansicht geladen: %s (Vorschau schließen / Overlay schließen)" % path.get_file()
+	## Overlay-UI ausblenden, damit die Vorschau frei sichtbar ist;
+	## F1 schließt die Vorschau und bringt das Panel zurück.
+	_root.visible = false
+	_hint.text = "Vorschau: %s — F1 zurück zum Debug-Panel" % path.get_file()
 
 
 func _close_preview() -> void:
 	if _preview != null and is_instance_valid(_preview):
+		_lower_preview_layers(_preview)
 		_preview.queue_free()
 	_preview = null
+	_root.visible = true
 	%CloseBtn.disabled = true

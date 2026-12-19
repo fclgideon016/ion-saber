@@ -9,6 +9,7 @@ visible = false
 script = ExtResource("1_do")
 
 [node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -130,7 +131,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.603922, 0.627451, 0.596078, 1)
 theme_override_font_sizes/font_size = 14
-text = "F1 öffnet/schließt dieses Overlay."
+text = "F1 öffnet/schließt dieses Overlay. Vorschau: F1 zurück zum Panel."
 horizontal_alignment = 1
 
 [node name="PreviewHost" type="Node" parent="."]

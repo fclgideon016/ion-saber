@@ -466,3 +466,7 @@ gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
   M9b-Fix: `main/main.tscn` ist aus der Ansichtenliste ausgeschlossen (laden
   erzeugte ein Spiel-im-Spiel, dessen Main F1 fraß — Overlay schloss nicht);
   neuer Button "Overlay schließen (F1)" neben "Vorschau schließen".
+  M9c-Fix: Vorschau-CanvasLayers werden ÜBER das Overlay gehoben (Layer + 61)
+  und das Overlay-UI ausgeblendet, solange eine Vorschau offen ist — Vorschau
+  frei sichtbar; F1-Zyklus: offen+Vorschau → Panel, offen → zu. Auch
+  `debug_overlay.tscn` selbst ist aus der Liste ausgeschlossen.
