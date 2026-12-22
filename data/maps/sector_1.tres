@@ -1,0 +1,189 @@
+[gd_resource type="Resource" script_class="SectorMapData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://core/sector_map_data.gd" id="1_sec"]
+[ext_resource type="Script" path="res://core/node_map_data.gd" id="2_node"]
+
+[sub_resource type="Resource" id="Resource_n01"]
+script = ExtResource("2_node")
+node_index = 1
+type = &"battle"
+boss = false
+neighbors = Array[int]([2, 3])
+map_position = Vector2(120, 540)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n02"]
+script = ExtResource("2_node")
+node_index = 2
+type = &"wreck"
+boss = false
+neighbors = Array[int]([1, 4, 5])
+map_position = Vector2(240, 380)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 0.6
+wreck_combat_weight = 0.4
+
+[sub_resource type="Resource" id="Resource_n03"]
+script = ExtResource("2_node")
+node_index = 3
+type = &"battle"
+boss = false
+neighbors = Array[int]([1, 5, 6])
+map_position = Vector2(250, 620)
+chip_after = true
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n04"]
+script = ExtResource("2_node")
+node_index = 4
+type = &"station"
+boss = false
+neighbors = Array[int]([2, 7])
+map_position = Vector2(400, 250)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n05"]
+script = ExtResource("2_node")
+node_index = 5
+type = &"battle"
+boss = false
+neighbors = Array[int]([2, 3, 7, 8])
+map_position = Vector2(420, 480)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n06"]
+script = ExtResource("2_node")
+node_index = 6
+type = &"wreck"
+boss = false
+neighbors = Array[int]([3, 8])
+map_position = Vector2(410, 640)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 0.5
+wreck_combat_weight = 0.5
+
+[sub_resource type="Resource" id="Resource_n07"]
+script = ExtResource("2_node")
+node_index = 7
+type = &"battle"
+boss = false
+neighbors = Array[int]([4, 5, 9, 10])
+map_position = Vector2(560, 330)
+chip_after = true
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n08"]
+script = ExtResource("2_node")
+node_index = 8
+type = &"battle"
+boss = false
+neighbors = Array[int]([5, 6, 9])
+map_position = Vector2(590, 560)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n09"]
+script = ExtResource("2_node")
+node_index = 9
+type = &"repair_yard"
+boss = false
+neighbors = Array[int]([7, 8, 10, 11, 12])
+map_position = Vector2(700, 430)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n10"]
+script = ExtResource("2_node")
+node_index = 10
+type = &"station"
+boss = false
+neighbors = Array[int]([7, 9, 12])
+map_position = Vector2(760, 200)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n11"]
+script = ExtResource("2_node")
+node_index = 11
+type = &"wreck"
+boss = false
+neighbors = Array[int]([9, 12, 13])
+map_position = Vector2(860, 560)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 0.7
+wreck_combat_weight = 0.3
+
+[sub_resource type="Resource" id="Resource_n12"]
+script = ExtResource("2_node")
+node_index = 12
+type = &"battle"
+boss = false
+neighbors = Array[int]([9, 10, 11, 14])
+map_position = Vector2(880, 350)
+chip_after = true
+artifact_after = true
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n13"]
+script = ExtResource("2_node")
+node_index = 13
+type = &"repair_yard"
+boss = false
+neighbors = Array[int]([11, 14, 15])
+map_position = Vector2(990, 480)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n14"]
+script = ExtResource("2_node")
+node_index = 14
+type = &"battle"
+boss = false
+neighbors = Array[int]([12, 13, 15])
+map_position = Vector2(1010, 250)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[sub_resource type="Resource" id="Resource_n15"]
+script = ExtResource("2_node")
+node_index = 15
+type = &"battle"
+boss = true
+neighbors = Array[int]([13, 14])
+map_position = Vector2(1150, 400)
+chip_after = false
+artifact_after = false
+wreck_loot_weight = 1.0
+wreck_combat_weight = 1.0
+
+[resource]
+script = ExtResource("1_sec")
+sector_index = 1
+nodes = Array[ExtResource("2_node")]([SubResource("Resource_n01"), SubResource("Resource_n02"), SubResource("Resource_n03"), SubResource("Resource_n04"), SubResource("Resource_n05"), SubResource("Resource_n06"), SubResource("Resource_n07"), SubResource("Resource_n08"), SubResource("Resource_n09"), SubResource("Resource_n10"), SubResource("Resource_n11"), SubResource("Resource_n12"), SubResource("Resource_n13"), SubResource("Resource_n14"), SubResource("Resource_n15")])
