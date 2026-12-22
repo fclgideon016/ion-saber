@@ -470,3 +470,14 @@ gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
   und das Overlay-UI ausgeblendet, solange eine Vorschau offen ist — Vorschau
   frei sichtbar; F1-Zyklus: offen+Vorschau → Panel, offen → zu. Auch
   `debug_overlay.tscn` selbst ist aus der Liste ausgeschlossen.
+- **M10 Sternenkarte (Nutzerbeschluss: ersetzt die lineare Knotenfolge):**
+  `SectorMapData`/`NodeMapData` (data/maps/sector_1+2.tres, Presets via
+  `tools/gen_sector_map.py`) — 15 Knoten je Sektor als Nachbarschafts-Graph.
+  Bewegung frei auf Nachbarn (Schrittdistanz 1), abgeschlossene Knoten lösen
+  nichts erneut aus. Sichtbarkeit: STATION/REPAIR_YARD erst ab BFS-Distanz <= 2
+  (sonst "?"-Marker), Debug-Umschalter im F1-Overlay + "Neuen 15-Knoten-Sektor
+  würfeln" (MapSystem.generate_sector). Kampf-Rampe über Fortschritt
+  (abgeschlossene Knoten + 1); Boss am Sektor-Ende mit FESTEN Werten (nur
+  boss_hp_mult, keine Rampe). STATION = bestehende Werft; REPAIR_YARD und
+  WRECK (Loot vs. Hinterhalt nach Gewichten) als neue Szenen. Die linearen
+  Knotendaten (data/nodes/, NodeEventData/NodeEventsDB) sind entfernt.

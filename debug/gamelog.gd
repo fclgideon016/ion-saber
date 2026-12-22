@@ -373,9 +373,22 @@ func _item_counts() -> Array:
 
 
 func _node_type(node_index: int) -> String:
-	if node_index >= RunState.config.nodes_per_zone:
+	## M10: Typ aus dem Sektor-Graphen (data/maps/*.tres) statt linearer Zone.
+	if RunState.sector == null:
+		return "kampf"
+	var nd := RunState.sector.node(node_index)
+	if nd == null:
+		return "kampf"
+	if nd.boss:
 		return "boss"
-	return MapSystem.node_type(node_index)  ## M8d: Auskunft in systems/
+	match nd.type:
+		NodeMapData.TYPE_STATION:
+			return "station"
+		NodeMapData.TYPE_REPAIR_YARD:
+			return "repair_yard"
+		NodeMapData.TYPE_WRECK:
+			return "wreck"
+	return "kampf"
 
 
 func _run_elapsed_s() -> float:

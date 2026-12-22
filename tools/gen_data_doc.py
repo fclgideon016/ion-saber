@@ -270,20 +270,41 @@ def main():
     a("| `tier_sockets` | %s | Waffen: Sockel je Tier |" % top.get("tier_sockets", "—"))
     a("")
 
-    # ---- Knoten (M8c) ---------------------------------------------------------
-    a("## Knoten-Events (data/nodes) — 16 Knoten der Testzone")
+    # ---- Sternenkarte (M10) ----------------------------------------------------
+    a("## Sternenkarte (data/maps) — 15 Knoten je Sektor, freie Bewegung")
     a("")
-    a("| Knoten | Typ | Chip-Picker | Artefakt-Picker | Werft |")
-    a("|---:|---|---|---|---|")
-    nodes = collect("nodes")
-    nodes.sort(key=lambda nt: num(nt[0].get("node_index", "0")))
-    for top, _ in nodes:
-        a("| %s | %s | %s | %s | %s |" % (
-            top.get("node_index", "?"), unquote(top.get("kind")),
-            "ja" if top.get("chip_after") == "true" else "—",
-            "ja" if top.get("artifact_after") == "true" else "—",
-            "ja" if top.get("shipyard_after") == "true" else "—"))
+    a("Nachbarschafts-Graph pro Sektor; Bewegung nur auf verbundene Knoten.")
+    a("STATION/REPAIR_YARD sind erst ab BFS-Distanz <= 2 identifiziert (Fog-of-War,")
+    a("Debug-Abschaltung im F1-Overlay). Boss an Knoten 15 mit FESTEN Werten")
+    a("(nur boss_hp_mult, keine Kampf-Rampe — Nutzerbeschluss M10).")
     a("")
+    type_de = {"battle": "Kampf", "station": "Werft (Station)",
+               "repair_yard": "Reparaturhof", "wreck": "Wrack"}
+    for map_file in sorted(os.listdir(os.path.join(ROOT, "data", "maps"))):
+        if not map_file.endswith(".tres"):
+            continue
+        top, subs = parse_resource(os.path.join(ROOT, "data", "maps", map_file))
+        a("### Sektor %s (%s)" % (top.get("sector_index", "?"), map_file))
+        a("")
+        a("| Knoten | Typ | Chip-Picker | Artefakt-Picker | Boss | WRECK Loot/Kampf | Nachbarn |")
+        a("|---:|---|---|---|---|---|---|")
+        for nd in subs:
+            loot = nd.get("wreck_loot_weight", "")
+            combat = nd.get("wreck_combat_weight", "")
+            wreck = "%s / %s" % (loot, combat) if "wreck" in nd.get("type", "") else "—"
+            nbs = nd.get("neighbors", "—")
+            m = re.match(r"Array\[int\]\(\[([^\]]*)\]\)", nbs)
+            if m:
+                nbs = m.group(1)
+            a("| %s | %s | %s | %s | %s | %s | %s |" % (
+                nd.get("node_index", "?"),
+                type_de.get(nd.get("type", "battle").strip('&"'), nd.get("type", "?")),
+                "ja" if nd.get("chip_after") == "true" else "—",
+                "ja" if nd.get("artifact_after") == "true" else "—",
+                "ja" if nd.get("boss") == "true" else "—",
+                wreck,
+                nbs))
+        a("")
 
     # ---- Anpassungs-Orte ---------------------------------------------------
     a("## Schnell-Referenz: Was passe ich WO an?")
@@ -297,7 +318,7 @@ def main():
     a("| Artefakt-Boni/-Effekte | `data/artifacts/*.tres` (Inspector) |")
     a("| Crew (Namen, Rollen, künftige Boni) | `data/crew/*.tres` (Inspector, M8b) |")
     a("| Gegner-Profile / Gegnergruppen | `data/enemies/*.tres` / `data/groups/*.tres` |")
-    a("| Knoten-Typen, Werft-/Picker-Folgen | `data/nodes/*.tres` (Inspector, M8c) |")
+    a("| Sektor-Graph (Typen, Folgen, WRECK-Gewichte) | `data/maps/sector_*.tres` (Inspector, M10) — Presets via `tools/gen_sector_map.py` |")
     a("| Kampf-/Wirtschafts-Formeln (nur Logik, keine Werte) | `systems/*.gd` (M8d) |")
     a("| Chip-Inventar (6 Slots) | `autoload/run_state.gd` → `CHIP_INVENTORY_MAX` |")
     a("")

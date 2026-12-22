@@ -130,7 +130,7 @@ Reine **Maussteuerung als Standard** — jeder Spielschritt ist per Klick/Hover 
 autoload/   Events, RunState (inkl. config: data/run_config.tres, M8a)
 core/       Datenklassen, Datenbank-Loader, Stat-System
 data/       .tres-Daten: enemies/ groups/ weapons/ items/ chips/ artifacts/
-            crew/ (M8b) nodes/ (M8c) + run_config.tres (M8a)
+            crew/ (M8b) maps/ (M10: Sektor-Graphen) + run_config.tres (M8a)
 systems/    M8d: combat_system, economy_system, map_system (real) +
             morale_system, reputation_system, meta_base_system (Phase-3-Stubs)
 assets/     Pixel-Art-Sprites (Art-Déco-Palette, aus tools/gen_sprites.py)
@@ -155,14 +155,17 @@ docs/       Zusammenfassung der Gesamtspezifikation + Daten-Übersicht
 | `artifact_picker.tscn` | Artefakt-Picker (P2c) |
 | `controls_view.tscn` | Steuerungs-Ansicht (Tasten-Übersicht) |
 | `tooltip.tscn` | Tooltip-Layer (.hover auf HUD/Picker) |
-| `debug_overlay.tscn` | **F1-Debug-Overlay (M8e)**: Ansichten laden, Credits/Hülle setzen |
+| `star_map.tscn` | **Sternenkarte (M10)**: 15-Knoten-Sektor, freie Bewegung, Fog-of-War |
+| `repair_yard.tscn` | Reparaturhof-Knoten (Hülle gegen Credits, M10) |
+| `wreck_event.tscn` | Wrack-Knoten (würfelt Loot vs. Hinterhalt, M10) |
+| `debug_overlay.tscn` | **F1-Debug-Overlay (M8e)**: Ansichten laden, Credits/Hülle setzen, Karte aufdecken/Sektor würfeln (M10) |
 
 ## Editor-Anpassung (M8 — alles im Inspector)
 
 - **Balancing/Zahlen:** `data/run_config.tres` — Start-Credits, Knotenzahl, Kampf-Rampe, Notfall-Sicherung, Werft-Preise, Tier-Staffelung (M8a)
 - **Waffen:** `data/weapons/*.tres` (Werte + `mechanic_params` der Waffen-Mechanik)
 - **Crew:** `data/crew/*.tres` — Name, Rolle, Bonus-Text; M9-Mechanik: `bonus_stat` (StatType-Index, −1 = aus), `bonus_percent` (Prozent/Flat), `bonus_effect_id` (Wirtschaftseffekt wie bei Items), `bonus_value` (Wert für beide Kanäle, aktuell +0) (M8b/M9a)
-- **Knoten:** `data/nodes/*.tres` — Typ (Kampf/Boss), Werft-/Chip-/Artefakt-Folgen (M8c)
+- **Sternenkarte:** `data/maps/sector_*.tres` — 15 Knoten je Sektor: Typ (Kampf/Werft/Reparatur/Wrack), Nachbarn, Position, Chip-/Artefakt-Folgen, WRECK-Gewichte, Boss an 15 (M10; Presets via `python3 tools/gen_sector_map.py`)
 - **Chips/Items/Artefakte/Gegner:** jeweilige Ordner unter `data/`
 - **Formeln (nur Logik):** `systems/*.gd` — Kampf-Rampen, Knotenbelohnung, Inflation (M8d)
 - **Debug (F1):** jede .tscn-Ansicht direkt laden (main.tscn + Overlay-Szene selbst ausgeschlossen — keine Rekursion), Credits/Hülle setzen; Vorschau erscheint ÜBER dem Overlay (Overlay-UI ausgeblendet, F1 zurück zum Panel); "Overlay schließen"-Button (M8e/M9b/M9c)

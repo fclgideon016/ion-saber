@@ -153,32 +153,59 @@ geparkt) — im Inspector hochsetzen und sie wirken sofort.
 | `tier_price_mult` | Array[float]([1.0, 1.8, 3.2, 5.6]) | — |
 | `tier_sockets` | Array[int]([1, 2, 2, 3]) | — |
 | `tier_sps_mult` | Array[float]([1.0, 1.12, 1.25, 1.4]) | — |
+| `wreck_loot_mult` | 4.0 | — |
 | `reroll_costs` | Array[int]([12, 25]) | Werft: Reroll-Staffel |
 | `tier_damage_mult` | Array[float]([1.0, 1.6, 2.4, 3.4]) | Waffen: Schaden je Tier |
 | `tier_sps_mult` | Array[float]([1.0, 1.12, 1.25, 1.4]) | Waffen: Schüsse/s je Tier |
 | `tier_price_mult` | Array[float]([1.0, 1.8, 3.2, 5.6]) | Waffen: Preis je Tier |
 | `tier_sockets` | Array[int]([1, 2, 2, 3]) | Waffen: Sockel je Tier |
 
-## Knoten-Events (data/nodes) — 16 Knoten der Testzone
+## Sternenkarte (data/maps) — 15 Knoten je Sektor, freie Bewegung
 
-| Knoten | Typ | Chip-Picker | Artefakt-Picker | Werft |
-|---:|---|---|---|---|
-| 1 | kampf | — | — | — |
-| 2 | kampf | ja | — | — |
-| 3 | kampf | — | — | ja |
-| 4 | kampf | — | — | — |
-| 5 | kampf | ja | ja | — |
-| 6 | kampf | — | — | — |
-| 7 | kampf | — | — | — |
-| 8 | kampf | ja | — | ja |
-| 9 | kampf | — | — | — |
-| 10 | kampf | — | — | — |
-| 11 | kampf | ja | ja | — |
-| 12 | kampf | — | — | — |
-| 13 | kampf | — | — | — |
-| 14 | kampf | ja | — | ja |
-| 15 | kampf | — | — | — |
-| 16 | boss | — | — | — |
+Nachbarschafts-Graph pro Sektor; Bewegung nur auf verbundene Knoten.
+STATION/REPAIR_YARD sind erst ab BFS-Distanz <= 2 identifiziert (Fog-of-War,
+Debug-Abschaltung im F1-Overlay). Boss an Knoten 15 mit FESTEN Werten
+(nur boss_hp_mult, keine Kampf-Rampe — Nutzerbeschluss M10).
+
+### Sektor 1 (sector_1.tres)
+
+| Knoten | Typ | Chip-Picker | Artefakt-Picker | Boss | WRECK Loot/Kampf | Nachbarn |
+|---:|---|---|---|---|---|---|
+| 1 | Kampf | — | — | — | — | 2, 3 |
+| 2 | Wrack | — | — | — | 0.6 / 0.4 | 1, 4, 5 |
+| 3 | Kampf | ja | — | — | — | 1, 5, 6 |
+| 4 | Werft (Station) | — | — | — | — | 2, 7 |
+| 5 | Kampf | — | — | — | — | 2, 3, 7, 8 |
+| 6 | Wrack | — | — | — | 0.5 / 0.5 | 3, 8 |
+| 7 | Kampf | ja | — | — | — | 4, 5, 9, 10 |
+| 8 | Kampf | — | — | — | — | 5, 6, 9 |
+| 9 | Reparaturhof | — | — | — | — | 7, 8, 10, 11, 12 |
+| 10 | Werft (Station) | — | — | — | — | 7, 9, 12 |
+| 11 | Wrack | — | — | — | 0.7 / 0.3 | 9, 12, 13 |
+| 12 | Kampf | ja | ja | — | — | 9, 10, 11, 14 |
+| 13 | Reparaturhof | — | — | — | — | 11, 14, 15 |
+| 14 | Kampf | — | — | — | — | 12, 13, 15 |
+| 15 | Kampf | — | — | ja | — | 13, 14 |
+
+### Sektor 2 (sector_2.tres)
+
+| Knoten | Typ | Chip-Picker | Artefakt-Picker | Boss | WRECK Loot/Kampf | Nachbarn |
+|---:|---|---|---|---|---|---|
+| 1 | Kampf | — | — | — | — | 2, 3 |
+| 2 | Wrack | — | — | — | 0.4 / 0.6 | 1, 4, 5 |
+| 3 | Kampf | ja | — | — | — | 1, 5, 6 |
+| 4 | Werft (Station) | — | — | — | — | 2, 7 |
+| 5 | Kampf | — | — | — | — | 2, 3, 7, 8 |
+| 6 | Wrack | — | — | — | 0.5 / 0.5 | 3, 8 |
+| 7 | Kampf | — | — | — | — | 4, 5, 9, 10 |
+| 8 | Kampf | ja | ja | — | — | 5, 6, 9 |
+| 9 | Reparaturhof | — | — | — | — | 7, 8, 10, 11, 12 |
+| 10 | Werft (Station) | — | — | — | — | 7, 9, 12 |
+| 11 | Wrack | — | — | — | 0.3 / 0.7 | 9, 12, 13 |
+| 12 | Kampf | ja | — | — | — | 9, 10, 11, 14 |
+| 13 | Reparaturhof | — | — | — | — | 11, 14, 15 |
+| 14 | Kampf | ja | ja | — | — | 12, 13, 15 |
+| 15 | Kampf | — | — | ja | — | 13, 14 |
 
 ## Schnell-Referenz: Was passe ich WO an?
 
@@ -191,7 +218,7 @@ geparkt) — im Inspector hochsetzen und sie wirken sofort.
 | Artefakt-Boni/-Effekte | `data/artifacts/*.tres` (Inspector) |
 | Crew (Namen, Rollen, künftige Boni) | `data/crew/*.tres` (Inspector, M8b) |
 | Gegner-Profile / Gegnergruppen | `data/enemies/*.tres` / `data/groups/*.tres` |
-| Knoten-Typen, Werft-/Picker-Folgen | `data/nodes/*.tres` (Inspector, M8c) |
+| Sektor-Graph (Typen, Folgen, WRECK-Gewichte) | `data/maps/sector_*.tres` (Inspector, M10) — Presets via `tools/gen_sector_map.py` |
 | Kampf-/Wirtschafts-Formeln (nur Logik, keine Werte) | `systems/*.gd` (M8d) |
 | Chip-Inventar (6 Slots) | `autoload/run_state.gd` → `CHIP_INVENTORY_MAX` |
 
