@@ -33,6 +33,11 @@ var emergency_active := false
 ## Saug-Chip (P2b2): bereits geheilte Hülle im laufenden Kampf (Cap pro Kampf).
 var _chip_lifesteal_used := 0.0
 var current_node := 0
+## M10: Boss-Kampf am Sektor-Ende — feste Werte, KEINE Kampf-Rampe
+## (Nutzerbeschluss: nur boss_hp_mult aus der RunConfig, keine Skalierung).
+var boss_battle := false
+## M10: tatsächlich gewürfelte Gegnergruppe (Gamelog-Buchung).
+var last_group_id: StringName = &""
 ## Aktiver Boss (§3): keine Mini-Balken über dem Boss-Sprite — das HUD zeigt
 ## stattdessen den großen Bossbalken (Name, HP-Zahlen, Schildleiste).
 var boss: EnemyShip = null
@@ -66,9 +71,10 @@ func set_player(p: PlayerShip) -> void:
 	player.defeated.connect(_on_player_defeated)
 
 
-func start_battle(node_index: int) -> void:
+func start_battle(node_index: int, p_boss_battle: bool = false) -> void:
 	## Atomarer Kampfknoten-Start: alte Gegner/Projektile werden vollständig entfernt.
 	current_node = node_index
+	boss_battle = p_boss_battle
 	for child in enemies_node.get_children():
 		child.queue_free()
 	for child in projectiles_node.get_children():
@@ -83,7 +89,10 @@ func start_battle(node_index: int) -> void:
 	_chip_lifesteal_used = 0.0
 	if player != null and is_instance_valid(player):
 		player.reset_battle_memory()
-	var group := EnemiesDB.get_group_for_node(node_index)
+	var group_id: StringName = &"overlord_verband" if p_boss_battle \
+			else EnemiesDB.group_for_progress(RunState.battle_progress())  ## M10: Fortschritt statt Knotennummer
+	last_group_id = group_id
+	var group := EnemiesDB.get_group(group_id)
 	var idx := 0
 	for entry in group["composition"]:
 		for i in int(entry["count"]):
@@ -143,19 +152,22 @@ func _update_shake(delta: float) -> void:
 		position = FIELD_OFFSET
 
 
-## Zweiphasige Schadens-Rampe: Knoten 1-10 linear 0,30 -> 0,48, ab Knoten 10
-## steiler 0,48 -> 0,72 (Nutzerbeschluss — zweite Zonen-Hälfte mit Druck).
+## Zweiphasige Schadens-Rampe — M10: Fortschritt (abgeschlossene Knoten + 1)
+## statt fester Knotennummer (freie Bewegung). Boss: feste Werte (Nutzerbeschluss).
 func enemy_damage_scale() -> float:
-	return CombatSystem.enemy_damage_scale(current_node)  ## M8d: Formel in systems/
+	if boss_battle:
+		return 1.0
+	return CombatSystem.enemy_damage_scale(RunState.battle_progress())  ## M8d: Formel in systems/
 
 
-## Gegner-HP-Skalierung: ×enemy_hp_early_mult an Knoten 1, linear zurück auf
-## ×1,0 bei ramp_early_to (flotter Einstieg), ×1,0 bis ramp_late_from, dann
-## linear bis enemy_hp_late_mult am Zonen-Ende (Boss-Knoten inklusive — der
-## Boss bekommt zusätzlich boss_hp_mult, siehe EnemyShip.setup).
-## Alle Werte: data/run_config.tres (RunState.config).
+## Gegner-HP-Skalierung — M10: Fortschritt statt Knotennummer (freie Bewegung).
+## Der Boss-Bypass ist bewusst: Boss = feste Werte, NUR boss_hp_mult in
+## EnemyShip.setup zusätzlich (Nutzerbeschluss M10).
+## Werte: data/run_config.tres (RunState.config).
 func enemy_hp_scale() -> float:
-	return CombatSystem.enemy_hp_scale(current_node)  ## M8d: Formel in systems/
+	if boss_battle:
+		return 1.0
+	return CombatSystem.enemy_hp_scale(RunState.battle_progress())  ## M8d: Formel in systems/
 
 
 func add_trauma(amount: float) -> void:

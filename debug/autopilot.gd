@@ -340,6 +340,19 @@ func _drive() -> void:
 	if main.artifact_picker != null and main.artifact_picker.visible:
 		_later(&"artifact_pick", 0.4)
 		return
+	## 3d) Reparaturhof (M10): ggf. reparieren, dann weiter zur Karte.
+	if main.repair_yard != null and main.repair_yard.visible:
+		_later(&"repair_yard", 0.4)
+		return
+	## 3e) Wrack (M10): Ergebnis bestätigen (Loot einsammeln oder Kampf).
+	if main.wreck_event != null and main.wreck_event.visible:
+		_later(&"wreck", 0.4)
+		return
+	## 3f) Sternenkarte (M10): erreichbaren Knoten wählen (idempotent — solange
+	## die Karte offen ist, wählt bot_map_move immer wieder neu).
+	if main.star_map != null and main.star_map.visible:
+		_later(&"map_move", 0.4)
+		return
 	## 4) Kampf läuft — nichts zu tun; Notfall-Sicherung garantiert ein Ende.
 
 
@@ -371,6 +384,12 @@ func _dispatch(action: StringName) -> void:
 			main.bot_chip_socket()
 		&"artifact_pick":
 			main.bot_artifact_pick()
+		&"map_move":
+			main.bot_map_move()
+		&"repair_yard":
+			main.repair_yard.bot_visit()
+		&"wreck":
+			main.wreck_event.bot_press()
 		_:
 			add_diagnostic(&"unknown_action", "unbekannte Aktion '%s'" % action)
 

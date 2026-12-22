@@ -20,6 +20,7 @@ const SELF_SCENE_PATH := "res://scenes/main/main.tscn"
 const PREVIEW_LAYER_OFFSET := 61
 
 var _player: PlayerShip = null
+var _main: Node = null
 var _preview: Node = null
 
 @onready var _root: Control = %Root
@@ -33,6 +34,7 @@ var _preview: Node = null
 
 func setup(main: Node) -> void:
 	## setup() vor add_child() — strikt (Spec §5).
+	_main = main
 	_player = main.get("player") as PlayerShip
 
 
@@ -41,7 +43,10 @@ func _ready() -> void:
 	%HullSet.pressed.connect(_on_hull_set)
 	%CloseBtn.pressed.connect(_close_preview)
 	%OverlayCloseBtn.pressed.connect(_on_overlay_close)
+	%FogBtn.pressed.connect(_on_fog_toggle)
+	%RerollBtn.pressed.connect(_on_map_reroll)
 	%CloseBtn.disabled = true  # keine Vorschau offen
+	_sync_fog_button()
 	_build_view_buttons()
 
 
@@ -63,6 +68,37 @@ func toggle() -> void:
 func _on_overlay_close() -> void:
 	visible = false
 	_close_preview()
+
+
+## --- Sternenkarte (M10) Debug-Hooks -----------------------------------------
+
+## Fog-of-War umschalten: ganz aufdecken bzw. Regel (STATION/REPAIR_YARD erst
+## ab Distanz <= 2) wieder aktivieren.
+func _on_fog_toggle() -> void:
+	RunState.fog_off = not RunState.fog_off
+	_sync_fog_button()
+	_hint.text = "Fog-of-War %s" % ("AUS — ganze Karte aufgedeckt" if RunState.fog_off else "AN")
+	_refresh_star_map()
+
+
+func _sync_fog_button() -> void:
+	%FogBtn.text = "Fog-of-War AN (Regel aktiv)" if RunState.fog_off \
+			else "Ganze Karte aufdecken (Fog-of-War aus)"
+
+
+## Neuen 15-Knoten-Sektor würfeln (MapSystem.generate_sector): ersetzt den
+## aktuellen Sektor, Position zurück auf Knoten 1, Abschlüsse geleert.
+func _on_map_reroll() -> void:
+	RunState.sector = MapSystem.generate_sector(RunState.sector_number)
+	RunState.node_index = 1
+	RunState.node_cleared = {}
+	_hint.text = "Neuer 15-Knoten-Sektor gewürfelt (Position: Knoten 1)"
+	_refresh_star_map()
+
+
+func _refresh_star_map() -> void:
+	if _main != null and _main.get("star_map") != null:
+		_main.star_map.refresh()
 
 
 func _sync_values() -> void:

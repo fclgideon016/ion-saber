@@ -67,8 +67,16 @@ static func get_group(group_id: StringName) -> Dictionary:
 
 
 ## Feste Gegnergruppe eines linearen Knotens (Spec §2.1, 16-Knoten-Testzone).
+## M10: Auf der Sternenkarte wählt battlefield über group_for_progress() —
+## diese Funktion bleibt nur für Gamelog-/Abwärtskompatibilität bestehen.
 static func get_group_for_node(node_index: int) -> Dictionary:
 	return get_group(LINEAR_ZONE.get(node_index, &"patrouille_a"))
+
+
+## M10 (Sternenkarte): Gegnergruppe nach Fortschritt = abgeschlossene Knoten + 1
+## (freie Bewegung — dieselben Phasen wie die lineare Zone).
+static func group_for_progress(progress: int) -> StringName:
+	return LINEAR_ZONE.get(clampi(progress, 1, 16), &"patrouille_a")
 
 
 static func _load_enemies() -> void:

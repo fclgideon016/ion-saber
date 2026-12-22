@@ -22,6 +22,7 @@ extends Resource
 @export var node_credit_reward: int = 10
 ## Credits-Ausweichoption im Chip-Picker, wenn alle Sockel voll sind (P2b1).
 @export var chip_credits_fallback: int = 30
+## M10: Wrack-Loot = node_credit_reward × wreck_loot_mult (±20 % Würfel).
 
 @export_group("Kampf-Rampe (Gegner)")
 ## Gegner-Schaden-Faktor an Knoten 1 (linear bis enemy_damage_end).
@@ -60,6 +61,8 @@ extends Resource
 @export var price_growth: float = 0.10
 ## Anzahl der Karten im Werft-Angebot.
 @export var card_count: int = 4
+## M10: Wrack-Loot-Multiplikator (Loot vs. Hinterhalt wird am Knoten gewürfelt).
+@export var wreck_loot_mult: float = 4.0
 
 @export_group("Tier-Staffelung (Waffen)")
 ## Schaden-Multiplikator je Tier (Index = Tier - 1).

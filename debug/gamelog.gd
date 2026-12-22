@@ -143,10 +143,14 @@ func _on_node_completed(node_index: int) -> void:
 
 
 func _on_battle_started(node_index: int) -> void:
+	## M10: tatsächlich gewürfelte Gruppe (Fortschritt statt Knotennummer).
+	var group_id: StringName = &"?"
+	if main.battlefield != null and main.battlefield.last_group_id != &"":
+		group_id = main.battlefield.last_group_id
 	_current_node_rec = {
 		"node": node_index,
 		"type": _node_type(node_index),
-		"group": String(EnemiesDB.get_group_for_node(node_index).get("id", &"?")),
+		"group": String(group_id),
 		"before": _snapshot(),
 		"battle": null,
 		"shipyard": null,
@@ -400,8 +404,12 @@ func _leak_audit() -> Dictionary:
 		issues.append("shipyard_visits=%d" % RunState.shipyard_visits)
 	if RunState.node_index != 1:
 		issues.append("node_index=%d" % RunState.node_index)
-	if RunState.node_statuses.size() != RunState.config.nodes_per_zone:
-		issues.append("node_statuses.size=%d" % RunState.node_statuses.size())
+	## M10: Sternenkarte — Sektor muss geladen sein (lineare Knotenstatus-Liste
+	## wurde durch node_cleared/sektor ersetzt).
+	if RunState.sector == null:
+		issues.append("sektor nicht geladen")
+	elif RunState.sector.node_count() == 0:
+		issues.append("sektor leer")
 	if RunState.speed != 1.0:
 		issues.append("speed=%.1f" % RunState.speed)
 	if not RunState.socketed_chips.is_empty():

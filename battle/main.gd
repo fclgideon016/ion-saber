@@ -1,13 +1,14 @@
 extends Node2D
-## Hauptszene (Phase 1): Run-Start mit Waffenwahl 1 aus 7, linearer Kampf-Loop
-## über die 10-Knoten-Testzone, Sieg/Niederlage-Overlays, Tempo 1x/2x/4x.
-## Werft (M4b) nach den Knoten 3/8/14: Kauf/Auto-Merge/SLOT VOLL, Chunk-Reparatur.
+## Hauptszene (Phase 1): Run-Start mit Waffenwahl 1 aus 7, Sieg/Niederlage-
+## Overlays, Tempo 1x/2x/4x.
+## M10 (Sternenkarte, Nutzerbeschluss): freie Bewegung über die 15-Knoten-
+## Sektoren (data/maps/*.tres) — Knotenwahl über star_map.tscn, Kampf/
+## Werft/Reparatur/Wrack je Knotentyp; Boss am Sektor-Ende mit festen Werten.
 
 const BRASS := Color(0.72, 0.63, 0.36)
 const ION := Color(0.62, 0.85, 0.69)
-## M8c: Die Knoten-Ereignisse (Werft nach 3/8/14, Chip-Picker nach 2/5/8/11/14,
-## Artefakt-Picker nach 5/11, Boss an 16) liegen als data/nodes/*.tres —
-## gelesen über NodeEventsDB, im Godot-Editor im Inspector anpassbar.
+## M10: Die Knoten-Ereignisse (Typ, Folgen, WRECK-Gewichte) liegen je Sektor
+## als data/maps/sector_*.tres — im Godot-Editor im Inspector anpassbar.
 ## Credits-Ausweichoption bei vollen Sockeln (P2b1): Wert seit M8a in
 ## data/run_config.tres.
 
@@ -22,12 +23,14 @@ var debug_overlay: DebugOverlay = null  ## M8e: F1 (Editor-Umbau Phase C)
 var gamelog: GameLog = null
 var chip_picker: ChipPicker = null       ## P2b1: 1-aus-3-Chip-Wahl
 var artifact_picker: ArtifactPicker = null  ## P2c: 1-aus-3-Artefakt-Wahl
+var star_map: StarMap = null             ## M10: Sternenkarte (freie Bewegung)
+var repair_yard: RepairYard = null       ## M10: Reparaturhof-Knoten
+var wreck_event: WreckEvent = null       ## M10: Wrack-Knoten (Loot/Hinterhalt)
 var _pending_chip: ChipData = null       ## gewählter Chip im Equipping-Modus
 var _pending_offers: Array = []          ## Picker-Angebote (Rechtsklick-Abbruch zeigt sie erneut)
 var _pending_credits_fallback := 0
 var _pending_from_inventory := -1        ## M5: Index im Inventar (Umsockeln via Menü)
-var _artifact_after_chip := false        ## P2c: verkettete Picker an Knoten 5/11
-var _shipyard_after_pickers := false     ## Werft NACH dem Chip-Picker (Knoten 8/14)
+var _artifact_after_chip := false        ## P2c: verkettete Picker am Knoten
 var _overlay: CanvasLayer = null
 var _overlay_kind: StringName = &""          ## &"victory" / &"end" (M6 Bot)
 var _overlay_action: Callable = Callable()   ## Bot-Continue (M6): gleicher Pfad wie Klick
@@ -209,43 +212,118 @@ func _start_run(weapon_id: StringName) -> void:
 	hud.setup(battlefield, player)
 	_set_speed(1.0)
 	_close_overlay()
-	battlefield.start_battle(RunState.node_index)
+	## M10: Run beginnt auf der Sternenkarte (Start = Knoten 1) statt direkt
+	## mit einem Kampf — Bewegung/Knotenwahl über die Karte.
+	_open_star_map()
 
 
 func _on_battle_ended(node_index: int, victory: bool, duration: float) -> void:
+	var nd := RunState.sector.node(node_index) if RunState.sector != null else null
 	if victory:
 		RunState.battles_won += 1
-		Events.node_completed.emit(node_index)  # M7-Hook: Snapshot vor Knotenwechsel
-		## Knotenbelohnung (Spec §2.8); Schrott-Alchemist (P2c): −50 %.
-		## Knotenbelohnung (Spec §2.8); einheitliche Skalierung (Messreihe-3-
-		## Beschluss): Schrott-Alchemist (−50 %) + Knoten-Manifest (+20 %/Stapel).
+		## M10: Knoten abschließen (Events nicht erneut auslösbar) + Belohnung
+		## (Spec §2.8, einheitliche Skalierung über effect_total).
+		RunState.complete_node(node_index)
+		Events.node_completed.emit(node_index)  # M7-Hook: Snapshot
 		var node_reward := EconomySystem.node_reward()  ## M8d: Formel in systems/
 		RunState.add_credits(maxi(node_reward, 0))
-	if victory and RunState.node_index >= RunState.config.nodes_per_zone:
-		_show_end_overlay(true)
+	## M10: Boss am Sektor-Ende (feste Werte) — Sektor 2 geschafft = Run-Sieg.
+	if victory and nd != null and nd.boss:
+		if RunState.sector_number >= 2:
+			_show_end_overlay(true)
+		else:
+			_show_sector_cleared_overlay()
 		return
 	if not victory:
 		_show_end_overlay(false)
 		return
-	RunState.advance_node()
-	# M4b: Nach den Werft-Knoten direkt in die Werft statt Victory-Overlay.
-	# TEMP(M4) abgelöst: keine Zufallswaffe mehr, keine Vollheilung — die Hülle
-	# bleibt persistent, das Schild füllt sich beim Weitergehen kostenlos.
-	# M8c: Folgen des Siegs stehen im Knoten-Event (data/nodes/*.tres):
-	# Werft nach 3/8/14; an 8/14 (auch Chip-Knoten) erst NACH dem Chip-Picker.
-	var ev := NodeEventsDB.event_for(node_index)
-	var shipyard_after: bool = ev != null and ev.shipyard_after
-	if shipyard_after and (ev == null or not ev.chip_after):
-		_show_shipyard()
-		return
-	# P2b1: Chip-Picker statt Victory-Overlay; an 5/11 folgt danach verkettet
-	# der Artefakt-Picker (P2c).
-	if ev != null and ev.chip_after:
-		_artifact_after_chip = ev.artifact_after
-		_shipyard_after_pickers = shipyard_after
+	## M10: Folgen des Siegs stehen am Knoten (chip_after/artifact_after,
+	## data/maps/*.tres) — danach zurück zur Sternenkarte.
+	if nd != null and nd.chip_after:
+		_artifact_after_chip = nd.artifact_after
 		_show_chip_picker()
 		return
 	_show_victory_overlay(node_index, duration)
+
+
+## --- Sternenkarte (M10) ------------------------------------------------------
+
+func _open_star_map() -> void:
+	if star_map == null:
+		star_map = load("res://scenes/ui/star_map.tscn").instantiate()
+		star_map.node_selected.connect(_on_node_selected)
+		add_child(star_map)
+	battlefield.visible = false
+	star_map.open_map()
+
+
+## Bot-Hook (M6/M10): Sternenkarte — erreichbaren Knoten wählen.
+func bot_map_move() -> void:
+	if star_map != null and star_map.visible:
+		star_map.bot_choose()
+
+
+## Klick auf einen Kartenknoten: Bewegung (nur Nachbarn, Regel in RunState)
+## und Auslösung des Knoten-Events — abgeschlossene Knoten lösen NICHTS erneut
+## aus (Nutzerbeschluss M10).
+func _on_node_selected(target: int) -> void:
+	if player == null or not RunState.travel_to(target):
+		return
+	star_map.close_map()
+	var nd := RunState.sector.node(target)
+	if nd == null or RunState.is_node_cleared(target):
+		_open_star_map()
+		return
+	match nd.type:
+		NodeMapData.TYPE_STATION:
+			_show_shipyard()  ## Nutzerbeschluss: STATION = bestehende Werft
+		NodeMapData.TYPE_REPAIR_YARD:
+			_show_repair_yard()
+		NodeMapData.TYPE_WRECK:
+			_show_wreck(nd)
+		_:
+			_start_node_battle(nd)
+
+
+func _start_node_battle(nd: NodeMapData) -> void:
+	battlefield.visible = true
+	battlefield.start_battle(nd.node_index, nd.boss)
+
+
+func _show_repair_yard() -> void:
+	if repair_yard == null:
+		repair_yard = load("res://scenes/ui/repair_yard.tscn").instantiate()
+		repair_yard.setup(player)  # setup() vor add_child() — strikt (Spec §5)
+		repair_yard.repair_done.connect(_on_repair_yard_done)
+		add_child(repair_yard)
+	repair_yard.open_yard()
+
+
+func _on_repair_yard_done() -> void:
+	_finish_node_without_battle()
+
+
+func _show_wreck(nd: NodeMapData) -> void:
+	if wreck_event == null:
+		wreck_event = load("res://scenes/ui/wreck_event.tscn").instantiate()
+		wreck_event.wreck_resolved.connect(_on_wreck_resolved)
+		add_child(wreck_event)
+	wreck_event.open_wreck(nd)
+
+
+func _on_wreck_resolved(fight: bool) -> void:
+	if fight:
+		## Hinterhalt: normaler Kampf am Wrack-Knoten (Abschluss nach dem Sieg).
+		_start_node_battle(RunState.sector.node(RunState.node_index))
+		return
+	_finish_node_without_battle()
+
+
+## Nicht-Kampf-Knoten (Reparaturhof, Wrack-Loot) abschließen + zurück zur Karte.
+func _finish_node_without_battle() -> void:
+	RunState.complete_node(RunState.node_index)
+	Events.node_completed.emit(RunState.node_index)  # M7-Hook: Snapshot
+	_open_star_map()
 
 
 func _show_shipyard() -> void:
@@ -258,7 +336,8 @@ func _show_shipyard() -> void:
 
 
 func _on_shipyard_done() -> void:
-	battlefield.start_battle(RunState.node_index)
+	## M10: Werft-Besuch abgeschlossen — zurück zur Sternenkarte.
+	_finish_node_without_battle()
 
 
 ## --- Chip-Picker & Equipping (P2b1) ----------------------------------------
@@ -432,16 +511,11 @@ func _on_artifact_selected(artifact_id: StringName) -> void:
 
 func _finish_pickers() -> void:
 	## Gleicher Übergang wie im Victory-Overlay: Schild gratis auffüllen,
-	## Hülle bleibt persistent, nächster Knoten startet.
-	## Nutzerbeschluss: an Knoten 8/14 schließt sich die Werft an die Picker an.
+	## Hülle bleibt persistent — M10: zurück zur Sternenkarte.
 	if player == null:
 		return
-	if _shipyard_after_pickers:
-		_shipyard_after_pickers = false
-		_show_shipyard()
-		return
 	player.refill_shield()
-	battlefield.start_battle(RunState.node_index)
+	_open_star_map()
 
 
 ## M6-Bot-Hooks (P2b1-Minimalpfad — volle Chip-Präferenzen folgen in P2b3).
@@ -471,7 +545,6 @@ func bot_artifact_pick() -> void:
 
 
 func _show_victory_overlay(node_index: int, duration: float) -> void:
-	var next_node: int = RunState.node_index
 	var lines: Array[String] = [
 		"Knoten %d überstanden (%.1f s)" % [node_index, duration],
 		"Kills: %d · Credits: %d" % [RunState.kills, RunState.credits],
@@ -479,11 +552,29 @@ func _show_victory_overlay(node_index: int, duration: float) -> void:
 	_make_overlay(
 		"SIEG",
 		lines,
-		"Weiter → Knoten %d" % next_node,
+		"Weiter → Sternenkarte",
 		func():
 			_close_overlay()
 			player.refill_shield()  # Schild gratis zwischen Kämpfen; Hülle persistent
-			battlefield.start_battle(RunState.node_index)
+			_open_star_map()
+	)
+
+
+## M10: Sektor-Boss besiegt — mit Overlay in den nächsten Sektor (Knoten 1).
+func _show_sector_cleared_overlay() -> void:
+	var lines: Array[String] = [
+		"Sektor %d gesichert — der Weg ist frei." % RunState.sector_number,
+		"Kills: %d · Credits: %d" % [RunState.kills, RunState.credits],
+	]
+	_make_overlay(
+		"SEKTOR GESICHERT",
+		lines,
+		"Weiter → Sektor %d" % (RunState.sector_number + 1),
+		func():
+			_close_overlay()
+			player.refill_shield()
+			RunState.advance_sector()
+			_open_star_map()
 	)
 
 
@@ -493,10 +584,10 @@ func _show_end_overlay(victory: bool) -> void:
 	var seconds := int(RunState.run_time) % 60
 	var lines: Array[String] = []
 	if victory:
-		lines.append("Die Zone ist gesichert — Overlord vernichtet!")
+		lines.append("Beide Sektoren gesichert — Overlord vernichtet!")
 	else:
-		lines.append("Die Hülle ist gefallen bei Knoten %d." % RunState.node_index)
-	lines.append("Spielzeit: %02d:%02d · Knoten: %d/%d" % [minutes, seconds, RunState.node_index, RunState.config.nodes_per_zone])
+		lines.append("Die Hülle ist gefallen bei Knoten %d (Sektor %d)." % [RunState.node_index, RunState.sector_number])
+	lines.append("Spielzeit: %02d:%02d · Fortschritt: %d Knoten · Sektor %d" % [minutes, seconds, RunState.nodes_cleared, RunState.sector_number])
 	lines.append("Siege: %d · Kills: %d · Credits: %d" % [RunState.battles_won, RunState.kills, RunState.credits])
 	lines.append("Waffen: %s" % _loadout_text())
 	_make_overlay(
@@ -553,14 +644,14 @@ func _make_overlay(title_text: String, lines: Array[String], button_text: String
 	button.add_theme_font_size_override("font_size", 16)
 	button.pressed.connect(on_pressed)
 	_overlay_action = on_pressed
-	_overlay_kind = &"victory" if title_text == "SIEG" else &"end"
+	_overlay_kind = &"victory" if victory_title(title_text) else &"end"
 	var button_center := CenterContainer.new()
 	button_center.add_child(button)
 	box.add_child(button_center)
 
 
 func victory_title(title_text: String) -> bool:
-	return title_text == "ZONE GESICHERT"
+	return title_text == "ZONE GESICHERT" or title_text == "SEKTOR GESICHERT"
 
 
 func _close_overlay() -> void:

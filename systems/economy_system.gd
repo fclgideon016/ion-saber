@@ -16,6 +16,13 @@ static func node_reward() -> int:
 	return maxi(reward, 0)
 
 
+## Wrack-Loot (M10): node_credit_reward × wreck_loot_mult, ±20 % gewürfelt —
+## Wracks sind riskant (Hinterhalt nach Gewichten) und entsprechend lohnend.
+static func wreck_loot() -> int:
+	var base := float(RunState.config.node_credit_reward) * RunState.config.wreck_loot_mult
+	return maxi(int(round(base * randf_range(0.8, 1.2))), 1)
+
+
 ## Preis inkl. Werft-Inflation: +price_growth pro erreichtem Knoten
 ## (Knoten 4/7/10 -> ×1,3/1,6/1,9 bei 10 %). Fixpreis-Angebote (Reparatur,
 ## Reroll) nehmen bewusst NICHT daran teil (Nutzerbeschluss MR5).

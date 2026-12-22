@@ -9,16 +9,26 @@ extends Node
 ## Werft-Preise und Tier-Staffelung. Im Inspector anpassbar.
 var config: RunConfigData
 
-## Knotenstatus (Spec §2.6) — genau einer pro Knoten.
-enum NodeStatus { LOCKED, REACHABLE, CURRENT, VISITED }
-
 var run_active := false
 var credits := 0
 
 ## Run-Verlauf / Sternenkarte
 var zone_index := 0
 var node_index := 0                      ## aktueller Knoten, 1-basiert; 0 = Run noch nicht gestartet
-var node_statuses: Dictionary = {}       ## int (1-basiert) -> NodeStatus
+
+## M10 (Sternenkarte, Nutzerbeschluss: ersetzt die lineare Knotenfolge):
+## Aktueller Sektor-Graph + Fortschritt. Position/Abchluss lebt HIER, die
+## Graph-/Sichtbarkeitslogik in systems/map_system.gd (MapSystem).
+var sector: SectorMapData = null
+var sector_number := 1
+## Abgeschlossene Knoten (int 1-basiert -> true): Events nicht erneut auslösen.
+var node_cleared: Dictionary = {}
+## Fortschritt für die Kampf-Rampe: Anzahl abgeschlossener Knoten (freie
+## Bewegung — die Knotennummer selbst ist kein Fortschritt mehr).
+var nodes_cleared := 0
+## M10 Debug (F1): Fog-of-War aus — ganze Karte aufdecken. Session-Debug-Flag
+## ohne Gameplay-Effekt, bewusst NICHT Teil des Run-Resets.
+var fog_off := false
 
 ## Tempo & Statistik (Spec §5: vollständige Durchlaufdaten)
 var speed := 1.0                         ## 1x / 2x / 4x — logische Stufe; Kampf setzt Engine.time_scale
@@ -68,7 +78,10 @@ func reset_run() -> void:
 	credits = config.starting_credits
 	zone_index = 0
 	node_index = 0
-	node_statuses = {}
+	sector = null
+	sector_number = 1
+	node_cleared = {}
+	nodes_cleared = 0
 	speed = 1.0
 	run_time = 0.0
 	battle_count = 0
@@ -98,11 +111,12 @@ func reset_run() -> void:
 func start_run() -> void:
 	reset_run()
 	run_active = true
+	## M10: Sektor 1 laden, Startposition = Knoten 1.
+	sector = MapSystem.load_sector(1)
+	sector_number = 1
 	node_index = 1
-	node_statuses = {1: NodeStatus.CURRENT}
-	for n in range(2, config.nodes_per_zone + 1):
-		node_statuses[n] = NodeStatus.REACHABLE
 	Events.run_started.emit()
+	Events.node_entered.emit(node_index)
 
 
 func set_speed(multiplier: float) -> void:
@@ -253,11 +267,48 @@ func get_stat_int(stat: StatType.Type) -> int:
 	return stats.get_value_int(stat)
 
 
-func advance_node() -> void:
-	## Atomarer Knoten-Übergang: aktueller Knoten wird besucht, nächster wird aktuell.
-	if node_statuses.get(node_index, NodeStatus.LOCKED) == NodeStatus.CURRENT:
-		node_statuses[node_index] = NodeStatus.VISITED
-	node_index = mini(node_index + 1, config.nodes_per_zone + 1)
-	if node_index <= config.nodes_per_zone:
-		node_statuses[node_index] = NodeStatus.CURRENT
-		Events.node_entered.emit(node_index)
+## --- Sternenkarte (M10): Bewegung & Abschluss --------------------------------
+
+## Bewegungsregel (Nutzerbeschluss M10): Ziel muss direkter Nachbar sein
+## (Schrittdistanz == 1 im Sektor-Graph).
+func can_travel_to(target: int) -> bool:
+	if sector == null or target < 1 or target > sector.node_count():
+		return false
+	return MapSystem.is_adjacent(sector, node_index, target)
+
+
+## Auf einen Nachbarknoten ziehen — false, wenn kein Nachbar.
+func travel_to(target: int) -> bool:
+	if not can_travel_to(target):
+		return false
+	node_index = target
+	Events.node_entered.emit(target)
+	return true
+
+
+## Ist der Knoten bereits abgeschlossen (Kampf/Event NICHT erneut auslösen)?
+func is_node_cleared(target: int) -> bool:
+	return node_cleared.get(target, false)
+
+
+## Knoten als abgeschlossen markieren (zählt für die Kampf-Rampe).
+func complete_node(target: int) -> void:
+	if node_cleared.get(target, false):
+		return
+	node_cleared[target] = true
+	nodes_cleared += 1
+
+
+## Kampf-Rampen-Fortschritt: abgeschlossene Knoten + 1 (1..nodes_per_zone).
+func battle_progress() -> int:
+	return clampi(nodes_cleared + 1, 1, config.nodes_per_zone)
+
+
+## Sektor wechseln (nach dem Boss): Nächster Sektor, Position zurück auf 1,
+## Abschluss-Markierungen des neuen Graphen leer.
+func advance_sector() -> void:
+	sector_number += 1
+	sector = MapSystem.load_sector(sector_number)
+	node_index = 1
+	node_cleared = {}
+	Events.node_entered.emit(node_index)
