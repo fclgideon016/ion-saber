@@ -106,7 +106,8 @@ func _process(delta: float) -> void:
 	for rt in _slots:
 		if rt == null:
 			continue
-		rt.cooldown_left -= delta * attack_speed * (1.0 + rt.tempo_bonus / 100.0) * (1.0 + _chip_tempo_pct(rt) / 100.0)
+		## M11: Chip-Tempo aus der Mechanik-Registry (systems/mechanics.gd).
+		rt.cooldown_left -= delta * attack_speed * (1.0 + rt.tempo_bonus / 100.0) * (1.0 + Mechanics.chip_tempo_pct(_slots.find(rt)) / 100.0)
 		if rt.cooldown_left <= 0.0:
 			if _try_fire(rt):
 				rt.cooldown_left = rt.data.cooldown(rt.tier)
@@ -392,111 +393,27 @@ func _try_fire(rt: WeaponRuntime) -> bool:
 	var dmg := rt.data.damage(rt.tier) * (RunState.get_stat(StatType.Type.DAMAGE) / 100.0)
 	var opts: Dictionary = {}
 	rt.shot_counter += 1
-	## --- Chip-Mechanik (P2b2) -------------------------------------------
-	## Turbo-Chip: Trade-off sofort spürbar — Schadens-Malus auf dieselbe Waffe
-	## (Tempo-Bonus wirkt im Abklingzeit-Tick über _chip_tempo_pct).
-	if &"turbo_chip" in _chip_ids(rt):
-		dmg *= 1.0 - _chip_value(rt, &"tempo", true) / 100.0
-	## Resonanz-Chip: +X % Schaden je Stapel (Stapel wachsen in hit_enemy).
-	dmg *= 1.0 + float(rt.resonance_stacks) * _chip_value(rt, &"resonance") / 100.0
+	## --- M11: Mechanik-Logik wohnt in systems/mechanics.gd ---------------
+	## Chip-Slot-Index (unklemmt — chip_ids behandelt -1 selbst als leer).
+	var rt_slot := _slots.find(rt)
+	## Turbo-Malus + Resonanz-Stapel (vorher inline in diesem match-Fokus).
+	dmg *= Mechanics.chip_damage_mult(rt_slot, rt.resonance_stacks)
 	## Treffer-Effekte (Splash/Slow/Pierce/Saug/Krit) in die Optionen übersetzen.
-	_apply_chip_opts(rt, opts)
-	match rt.data.mechanic_id:
-		&"rhythm_salvo":
-			# Jeder 4. Schuss: Doppelsalve (2x 80 %), +3 % Waffentempo bis max. +30 %.
-			if rt.shot_counter % int(rt.data.mechanic_params.get("every_n", 4)) == 0:
-				opts["mult"] = float(rt.data.mechanic_params.get("salvo_mult", 0.8))
-				rt.tempo_bonus = minf(rt.tempo_bonus + float(rt.data.mechanic_params.get("tempo_per_proc", 3.0)), float(rt.data.mechanic_params.get("tempo_max", 30.0)))
-				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-				battlefield.spawn_player_shot(rt, muzzle + Vector2(0.0, 4.0) * PLAYER_SCALE, target, dmg, opts)
-			else:
-				battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-		&"chain_jump":
-			opts["chain_left"] = int(rt.data.mechanic_params.get("max_jumps", 2))
-			opts["chain_mult"] = float(rt.data.mechanic_params.get("jump_mult", 0.65))
-			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-		&"armor_piercing":
-			opts["shield_bonus_pct"] = float(rt.data.mechanic_params.get("shield_bonus_pct", 40.0))
-			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-		&"splitter_focus":
-			# 4 Mikro-Projektile auf zufällige Ziele; >= 3 auf demselben Ziel -> Detonation.
-			var volley := battlefield.next_volley_id()
-			opts["volley_id"] = volley
-			opts["detonation_min_hits"] = int(rt.data.mechanic_params.get("detonation_min_hits", 3))
-			opts["detonation_damage"] = float(rt.data.mechanic_params.get("detonation_damage", 10.0))
-			for i in int(rt.data.mechanic_params.get("projectiles", 4)):
-				var t := battlefield.random_target()
-				if t == null:
-					break
-				battlefield.spawn_player_shot(rt, muzzle, t, dmg, opts)
-		&"focus_escalation":
-			# Fokus-Eskalation: +20 % pro Stapel (max. +100 %), bei Zielwechsel Halbierung.
-			var mult := 1.0 + (float(rt.data.mechanic_params.get("stack_bonus", 20.0)) / 100.0) * float(rt.focus_stacks)
-			battlefield.fire_beam(rt, muzzle, target, dmg * mult, opts)
-			if rt.focus_target == target:
-				rt.focus_stacks = mini(rt.focus_stacks + 1, int(rt.data.mechanic_params.get("max_stacks", 5)))
-			else:
-				rt.focus_stacks = int(ceilf(rt.focus_stacks * float(rt.data.mechanic_params.get("keep_on_switch", 0.5))))
-			rt.focus_target = target
-		&"siphon":
-			opts["siphon"] = true
-			opts["siphon_bonus"] = float(rt.data.mechanic_params.get("overflow_bonus_damage", 6.0))
-			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-		&"impulse_cascade":
-			# Jeder 3. Schuss kürzt die laufende Abklingzeit der nächsten Waffe um 25 %
-			# (bei Solo-Waffe die eigene nächste Abklingzeit).
-			var next_rt := _next_runtime(rt)
-			if rt.shot_counter % int(rt.data.mechanic_params.get("every_n", 3)) == 0:
-				if next_rt != null:
-					next_rt.cooldown_left *= 1.0 - float(rt.data.mechanic_params.get("cooldown_cut_pct", 25.0)) / 100.0
-				else:
-					rt.cooldown_left *= 1.0 - float(rt.data.mechanic_params.get("cooldown_cut_pct", 25.0)) / 100.0
-			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-		_:
-			battlefield.spawn_player_shot(rt, muzzle, target, dmg, opts)
-	## Kaskaden-Chip: jeder N-te Schuss kürzt die laufende Abklingzeit ALLER
-	## anderen Waffen — einmal pro Schuss, kein Selbst-Trigger, keine Kette.
-	var cascade_every := int(_chip_value(rt, &"cascade"))
-	if cascade_every > 0 and rt.shot_counter % cascade_every == 0:
-		var cascade_cut := _chip_value(rt, &"cascade", true) / 100.0
-		for other in _slots:
-			if other != null and other != rt and other.cooldown_left > 0.0:
-				other.cooldown_left *= 1.0 - cascade_cut
+	Mechanics.apply_chip_opts(rt_slot, rt, opts)
+	## Waffen-Mechanik (mechanic_id) auslösen.
+	Mechanics.fire_weapon(rt, {
+		"battlefield": battlefield,
+		"muzzle": muzzle,
+		"target": target,
+		"dmg": dmg,
+		"opts": opts,
+		"player_scale": PLAYER_SCALE,
+		"slots": _slots,
+	})
+	## Kaskaden-Chip: Abklingzeit aller anderen Waffen kürzen.
+	Mechanics.apply_cascade(rt_slot, rt, _slots)
 	battlefield.vfx.muzzle(muzzle, true)
 	return true
-
-
-func _next_runtime(rt: WeaponRuntime) -> WeaponRuntime:
-	var idx := _slots.find(rt)
-	for step in range(1, MAX_SLOTS):
-		var cand = _slots[(idx + step) % MAX_SLOTS]
-		if cand != null:
-			return cand
-	return null
-
-
-## --- Chip-Mechanik (P2b2) ---------------------------------------------------
-
-## Chip-IDs des Slots einer Waffe (leer bei leerem/unbekanntem Slot).
-func _chip_ids(rt: WeaponRuntime) -> Array:
-	var idx := _slots.find(rt)
-	return RunState.chips_in_slot(idx) if idx >= 0 else []
-
-
-## Turbo-Chip: +X %% Angriffstempo für genau diese Waffe (Abklingzeit-Tick).
-func _chip_tempo_pct(rt: WeaponRuntime) -> float:
-	return _chip_value(rt, &"tempo")
-
-
-## Kanon (TODO(mr7) ERLEDIGT): Mechanik-Werte kommen AUSSCHLIESSLICH aus den
-## .tres (value_a/value_b je effect_id) — keine ChipsDB-Konstanten mehr.
-## Liefert 0.0, wenn der Chip nicht gesteckt ist.
-func _chip_value(rt: WeaponRuntime, effect_id: StringName, use_value_b := false) -> float:
-	for chip_id in _chip_ids(rt):
-		var chip: ChipData = ChipsDB.get_by_id(chip_id)
-		if chip != null and chip.effect_id == effect_id:
-			return float(chip.value_b if use_value_b else chip.value_a)
-	return 0.0
 
 
 ## Kampf-Gedächtnis der Waffen zurücksetzen — Resonanz stapelt nur pro Kampf.
@@ -506,30 +423,3 @@ func reset_battle_memory() -> void:
 			rt.resonance_stacks = 0
 
 
-## Treffer-Effekte der Chips in die Optionen übersetzen (Schadenspfad in
-## battlefield.hit_enemy). Tempo/Kaskade/Resonanz wirken stattdessen in
-## _try_fire; weapon_runtime wandert mit, damit Resonanz-Stapel wachsen können.
-func _apply_chip_opts(rt: WeaponRuntime, opts: Dictionary) -> void:
-	opts["weapon_runtime"] = rt
-	for chip_id in _chip_ids(rt):
-		var chip: ChipData = ChipsDB.get_by_id(chip_id)
-		if chip == null:
-			continue
-		match chip.effect_id:
-			&"splash":
-				opts["chip_splash_pct"] = chip.value_a
-			&"slow":
-				opts["chip_slow_pct"] = chip.value_a
-				opts["chip_slow_duration"] = chip.value_b
-			&"shield_pierce":
-				opts["chip_pierce_pct"] = chip.value_a
-			&"lifesteal":
-				opts["chip_lifesteal_pct"] = chip.value_a
-				opts["chip_lifesteal_cap"] = chip.value_b
-			&"crit":
-				opts["chip_crit_bonus"] = chip.value_a
-				opts["chip_crit_dmg_bonus"] = chip.value_b
-			&"resonance":
-				opts["chip_resonance_max"] = chip.value_b
-			_:
-				pass  # tempo/cascade sind Waffen-lokal (s. _try_fire/_chip_value)

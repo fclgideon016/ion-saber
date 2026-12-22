@@ -9,7 +9,7 @@
 				"max_jumps": 2
 			},
 			"text": "Ketten-Übersprung: Springt auf bis zu 2 weitere Gegner über (je 65 % Schaden); jeder Übersprung überlädt das Ziel leicht (+15 % Schaden beim nächsten Treffer auf dieses Ziel).",
-			"wirkort": "player_ship._try_fire → battlefield (Ketten-Treffer)"
+			"wirkort": "Mechanics.fire_weapon → battlefield (Ketten-Treffer)"
 		},
 		{
 			"id": "rhythm_salvo",
@@ -22,7 +22,7 @@
 				"tempo_per_proc": 3.0
 			},
 			"text": "Rhythmus-Salve: Jeder 4. Schuss feuert eine Doppelsalve (2x 80 % Schaden) und erhöht das Angriffstempo dieser Waffe bis Kampfende um +3 % (max. +30 %).",
-			"wirkort": "player_ship._try_fire (Doppelsalve + tempo_bonus)"
+			"wirkort": "Mechanics.fire_weapon (Doppelsalve + tempo_bonus)"
 		},
 		{
 			"id": "focus_escalation",
@@ -34,7 +34,7 @@
 				"stack_bonus": 20.0
 			},
 			"text": "Fokus-Eskalation: Jeder ununterbrochene Treffer auf dasselbe Ziel steigert den Schaden um +20 % pro Stapel (max. +100 %); bei Zielwechsel bleibt die Hälfte der Stapel erhalten.",
-			"wirkort": "player_ship._try_fire (fire_beam + focus_stacks)"
+			"wirkort": "Mechanics.fire_weapon (fire_beam + focus_stacks)"
 		},
 		{
 			"id": "armor_piercing",
@@ -44,7 +44,7 @@
 				"shield_bonus_pct": 40.0
 			},
 			"text": "Panzerbrecher-Impuls: +40 % Schaden gegen gegnerische Schilde; durchbricht ein Schuss ein Schild oder zerstört einen Gegner, wird die laufende Abklingzeit sofort um 50 % verkürzt.",
-			"wirkort": "player_ship._try_fire (opts) + battlefield.hit_enemy (Schildbonus) + battlefield (Cooldown-Rabatt)"
+			"wirkort": "Mechanics.fire_weapon (opts) + battlefield.hit_enemy (Schildbonus) + battlefield (Cooldown-Rabatt)"
 		},
 		{
 			"id": "siphon",
@@ -55,7 +55,7 @@
 				"siphon_gain": 2.0
 			},
 			"text": "Energie-Absaugung: Stellt pro Treffer 2 eigenes Schild wieder her; bei bereits vollem Schild wird der Überschuss als +6 Bonus-Schaden auf denselben Treffer entladen.",
-			"wirkort": "player_ship._try_fire (opts) + battlefield.hit_enemy (Schild-Gewinn/Überschuss)"
+			"wirkort": "Mechanics.fire_weapon (opts) + battlefield.hit_enemy (Schild-Gewinn/Überschuss)"
 		},
 		{
 			"id": "splitter_focus",
@@ -67,7 +67,7 @@
 				"projectiles": 4
 			},
 			"text": "Splitter-Fokus: Feuert 4 Mikro-Projektile auf zufällige Ziele; treffen mindestens 3 Projektile dasselbe Ziel, löst dort eine Sekundär-Detonation (10 Flächenschaden an allen Gegnern) aus.",
-			"wirkort": "player_ship._try_fire (Volley) + battlefield._splitter_check (Detonation)"
+			"wirkort": "Mechanics.fire_weapon (Volley) + battlefield._splitter_check (Detonation)"
 		},
 		{
 			"id": "impulse_cascade",
@@ -78,7 +78,7 @@
 				"every_n": 3
 			},
 			"text": "Impuls-Kaskade: Jeder 3. Schuss verkürzt die laufende Abklingzeit der Waffe im nächsten Slot um 25 % (bei Solo-Waffe die eigene nächste Abklingzeit um 25 %).",
-			"wirkort": "player_ship._try_fire → _next_runtime (Cooldown-Kürzung)"
+			"wirkort": "Mechanics.fire_weapon → Mechanics.next_runtime (Cooldown-Kürzung)"
 		},
 		{
 			"id": "credits_mult",
@@ -89,7 +89,7 @@
 				"fracht_gondel": 0.15
 			},
 			"text": "+10 % (Scanner) bzw. +15 % (Gondel) Credits nach Kämpfen, pro Stapel; die Item-Stat-Nachteile (−5 Hülle / −4 Schild) stehen im .tres.",
-			"wirkort": "RunState.effect_total → battlefield._kill_enemy (Kill-Credits)"
+			"wirkort": "RunState.effect_total (Mechanics.effect_total) → Mechanics.kill_credits"
 		},
 		{
 			"id": "node_reward_mult",
@@ -176,7 +176,7 @@
 				"every_n": 4
 			},
 			"text": "Jeder 4. Schuss dieser Waffe verkürzt die laufende Abklingzeit ALLER anderen Waffen um 20 %.",
-			"wirkort": "player_ship._try_fire (nach dem Schuss, kein Selbst-Trigger)"
+			"wirkort": "Mechanics.apply_cascade (nach dem Schuss, kein Selbst-Trigger)"
 		},
 		{
 			"id": "crit",
@@ -209,7 +209,7 @@
 				"pro_stapel_pct": 5.0
 			},
 			"text": "Jeder Treffer erhöht den Schaden dieser Waffe bis Kampfende um +5 % (max. 10 Stapel, Reset bei Kampfstart).",
-			"wirkort": "player_ship._try_fire (Multiplikator) + battlefield.hit_enemy (Stapel +1)"
+			"wirkort": "Mechanics.chip_damage_mult (Multiplikator) + battlefield.hit_enemy (Stapel +1)"
 		},
 		{
 			"id": "lifesteal",
@@ -241,7 +241,7 @@
 				"tempo_pct": 15.0
 			},
 			"text": "+15 % Angriffstempo für diese Waffe, aber −10 % Schaden.",
-			"wirkort": "player_ship._try_fire (Schadens-Malus) + Abklingzeit-Tick (_chip_tempo_pct)"
+			"wirkort": "Mechanics.chip_damage_mult (Schadens-Malus) + Abklingzeit-Tick (Mechanics.chip_tempo_pct)"
 		},
 		{
 			"id": "kapitaen",
@@ -253,7 +253,7 @@
 				"bonus_value": 0.0
 			},
 			"text": "Stat-Kanal: +0 % Schaden (StatType DAMAGE) — Werte im .tres (bonus_value) hochsetzen, um zu wirken.",
-			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+			"wirkort": "Mechanics.crew_stat_modifiers → RunState.reset_run + RunState.crew_effect"
 		},
 		{
 			"id": "waffenoffizier",
@@ -265,7 +265,7 @@
 				"bonus_value": 0.0
 			},
 			"text": "Stat-Kanal: +0 % Angriffstempo (StatType ATTACK_SPEED).",
-			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+			"wirkort": "Mechanics.crew_stat_modifiers → RunState.reset_run + RunState.crew_effect"
 		},
 		{
 			"id": "navigator",
@@ -277,7 +277,7 @@
 				"bonus_value": 0.0
 			},
 			"text": "Stat-Kanal: +0 % Schildregen (StatType SHIELD_REGEN).",
-			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+			"wirkort": "Mechanics.crew_stat_modifiers → RunState.reset_run + RunState.crew_effect"
 		},
 		{
 			"id": "ingenieur",
@@ -289,7 +289,7 @@
 				"bonus_value": 0.0
 			},
 			"text": "Stat-Kanal: +0 % Hüllenregen (StatType HULL_REGEN).",
-			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+			"wirkort": "Mechanics.crew_stat_modifiers → RunState.reset_run + RunState.crew_effect"
 		},
 		{
 			"id": "funker",
@@ -300,7 +300,7 @@
 				"bonus_value": 0.0
 			},
 			"text": "Wirtschaftskanal: +0 % Credits (effect_id credits_mult) — wirkt über RunState.effect_total.",
-			"wirkort": "RunState.effect_total → battlefield._kill_enemy"
+			"wirkort": "RunState.effect_total (Mechanics.effect_total) → Mechanics.kill_credits"
 		},
 		{
 			"id": "aegis_inverter",
@@ -332,7 +332,7 @@
 				"splash_radius": 0.8
 			},
 			"text": "Splitter-Splash-Radius +80 %, aber Angriffstempo −10 %.",
-			"wirkort": "battlefield._chip_splash (Radius-Faktor)"
+			"wirkort": "Mechanics.splash_radius → battlefield._chip_splash (Radius-Faktor)"
 		},
 		{
 			"id": "schrott_alchemist",
@@ -357,7 +357,7 @@
 			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
 		}
 	],
-	"generator": "tools/dump_mechanics.gd",
+	"generator": "tools/dump_mechanics.tscn",
 	"hinweis": "Automatisch generiert — NICHT von Hand editieren. Registry in systems/mechanics.gd ändern und den Dump neu laufen lassen.",
 	"kategorien": [
 		{

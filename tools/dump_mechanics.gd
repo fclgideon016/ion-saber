@@ -1,13 +1,15 @@
-extends SceneTree
+extends Node
 ## M11: Schreibt die Mechanik-Registry (systems/mechanics.gd) als
 ## docs/mechanics.json — EINE Quelle für die Docs (gen_data_doc.py liest
 ## dieses JSON, Fallback: .tres-Parsing).
 ##
-## Aufruf (headless, aus dem Repo-Root):
-##   GodotBinary --headless --path . --script res://tools/dump_mechanics.gd
+## Aufruf (headless, aus dem Repo-Root) — als SZENE, nicht per --script:
+## der --script-Modus registriert keine Autoloads, mechanics.gd braucht
+## aber RunState (M11b-Logik):
+##   GodotBinary --headless --path . res://tools/dump_mechanics.tscn
 
 
-func _init() -> void:
+func _ready() -> void:
 	var categories: Array = []
 	for cat in Mechanics.CATEGORY_ORDER:
 		categories.append({
@@ -29,7 +31,7 @@ func _init() -> void:
 		})
 	var dump := {
 		"quelle": "systems/mechanics.gd (Mechanics.REGISTRY)",
-		"generator": "tools/dump_mechanics.gd",
+		"generator": "tools/dump_mechanics.tscn",
 		"hinweis": "Automatisch generiert — NICHT von Hand editieren. Registry in systems/mechanics.gd ändern und den Dump neu laufen lassen.",
 		"kategorien": categories,
 		"eintraege": entries,
@@ -38,9 +40,9 @@ func _init() -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_error("dump_mechanics: kann %s nicht schreiben" % path)
-		quit(1)
+		get_tree().quit(1)
 		return
 	f.store_string(JSON.stringify(dump, "\t"))
 	f.close()
 	print("geschrieben: %s (%d Eintraege, %d Kategorien)" % [path, entries.size(), categories.size()])
-	quit(0)
+	get_tree().quit(0)

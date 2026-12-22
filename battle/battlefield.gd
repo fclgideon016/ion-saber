@@ -363,25 +363,22 @@ func hit_enemy(enemy: EnemyShip, base_damage: float, opts: Dictionary = {}) -> D
 		var splash_pct := float(opts.get("chip_splash_pct", 0.0))
 		if splash_pct > 0.0 and not enemy.dead:
 			_chip_splash(enemy, dealt, splash_pct)
-		## Instabiler Resonanzkern (P2c): 10 % Chance pro eigenem Treffer auf
-		## 3 Hülle Selbstschaden — Trade-off des +100 %-Schadens (TODO(balancing)).
-		var self_chance := RunState.artifact_effect(&"self_damage_chance")
-		if self_chance > 0.0 and player != null and is_instance_valid(player) and not player.dead:
-			if _rng.randf() * 100.0 < self_chance:
-				player.take_hit(RunState.artifact_effect(&"self_damage"), null, enemy.global_position)
+		## Instabiler Resonanzkern (P2c): X % Chance pro eigenem Treffer auf
+		## Y Hülle Selbstschaden — Roll in der Mechanik-Registry (M11).
+		if player != null and is_instance_valid(player) and not player.dead:
+			var self_dmg := Mechanics.self_damage_roll(_rng)
+			if self_dmg > 0.0:
+				player.take_hit(self_dmg, null, enemy.global_position)
 	_chain_jump(enemy, base_damage, opts)
 	_splitter_check(enemy, opts)
 	return result
 
 
 ## Splitter-Chip (P2b2): X %% des Schadens als Splash auf angrenzende Gegner
-## (Basis-Radius 120 px, Kaskaden-Kondensator +80 %% — P2c; kein Crit,
-## chip_secondary — damit kein Splash/Saug/Slow aus dem Splash entsteht).
-const SPLASH_RADIUS := 120.0
-
-
+## (Basis-Radius + Kaskaden-Kondensator-Faktor aus der Mechanik-Registry, M11;
+## kein Crit, chip_secondary — damit kein Splash/Saug/Slow aus dem Splash entsteht).
 func _chip_splash(source: EnemyShip, dealt: float, pct: float) -> void:
-	var radius := SPLASH_RADIUS * (1.0 + RunState.artifact_effect(&"splash_radius"))
+	var radius := Mechanics.splash_radius()
 	for e in enemies_node.get_children():
 		if e == source or not (e is EnemyShip) or e.dead or e.is_queued_for_deletion():
 			continue
@@ -450,10 +447,10 @@ func _kill_enemy(enemy: EnemyShip) -> void:
 	## Schrott-Alchemist (P2c): +50 % Kill-Credits.
 	if enemy == boss:
 		boss = null  # Bossbalken im HUD blendet sich damit automatisch aus
-	## Einheitliche Credit-Skalierung (Messreihe-3-Beschluss): Item- und
-	## Artefakt-Effekte addieren sich in RunState.effect_total.
-	var credits := int(round(float(enemy.data.credits) * (1.0 + RunState.effect_total(&"credits_mult") + RunState.effect_total(&"kill_credits"))))
-	RunState.add_credits(credits)
+	## Einheitliche Credit-Skalierung (Messreihe-3-Beschluss): Item-, Artefakt-
+	## und Crew-Effekte addieren sich über RunState.effect_total — Formel in
+	## der Mechanik-Registry (M11).
+	RunState.add_credits(Mechanics.kill_credits(enemy.data.credits))
 	RunState.kills += 1
 	Events.enemy_killed.emit(enemy.data.id)
 	vfx.kill_burst(enemy.global_position)

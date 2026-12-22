@@ -485,7 +485,8 @@ gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
   dabei“):** `systems/mechanics.gd` (class_name Mechanics) sammelt ALLE
   Mechanik-IDs an EINEM Ort — Kategorien waffen/items/chips/crew/artefakte,
   je Eintrag id/name/text/params/wirkort; die WERTE bleiben in den .tres
-  (Kanon M7a/M8a). Dump: `tools/dump_mechanics.gd` (headless Godot) schreibt
+  (Kanon M7a/M8a). Dump: `tools/dump_mechanics.tscn` (headless Godot,
+  als Szene — der --script-Modus lädt keine Autoloads) schreibt
   `docs/mechanics.json` (committed); `tools/gen_data_doc.py` liest das JSON
   (Fallback: .tres-Parsing). M11b zieht die Logik (Waffen-match, Chip-opts,
   Effekt-Kanäle) nach — player_ship/battlefield/run_state rufen dann nur

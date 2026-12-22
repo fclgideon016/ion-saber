@@ -96,14 +96,10 @@ func reset_run() -> void:
 	## M9: Crew-Boni (Kanal 1) anlegen — Werte sind +0 (neutral), damit
 	## Bot-Messreihen unverändert bleiben; Inspector-Werte wirken sofort.
 	crew_bonuses = []
-	for cr in CrewDB.get_all():
-		if cr.bonus_stat >= 0 and absf(cr.bonus_value) > 0.0:
-			var mod := StatModifier.new(
-				cr.bonus_stat as StatType.Type,
-				0.0 if cr.bonus_percent else cr.bonus_value,
-				cr.bonus_value if cr.bonus_percent else 0.0)
-			stats.add_modifier(mod)
-			crew_bonuses.append(mod)
+	## M11: Modifier-Bau in der Mechanik-Registry (Mechanics.crew_stat_modifiers).
+	for mod in Mechanics.crew_stat_modifiers():
+		stats.add_modifier(mod)
+		crew_bonuses.append(mod)
 	Events.credits_changed.emit(credits)
 	Events.stats_changed.emit()
 
@@ -253,10 +249,10 @@ func crew_effect(effect_id: StringName) -> float:
 
 ## Einheitliche Credit-/Effekt-Skalierung (Messreihe-3-Beschluss): Item-Effekte
 ## (get_effect_total), Artefakt-Effekte (artifact_effect) und Crew-Effekte
-## (crew_effect, M9) addieren sich in EINEM Accessor — Kill-Credits,
-## Knotenbelohnung etc. skalieren durch alle Quellen mit derselben Formel.
+## (crew_effect, M9) addieren sich in EINEM Accessor — seit M11 delegiert
+## dieser Accessor an die Mechanik-Registry (Mechanics.effect_total).
 func effect_total(effect_id: StringName) -> float:
-	return get_effect_total(effect_id) + artifact_effect(effect_id) + crew_effect(effect_id)
+	return Mechanics.effect_total(effect_id)
 
 
 func get_stat(stat: StatType.Type) -> float:

@@ -183,5 +183,5 @@ Alle anpassbaren Werte (Waffen, Items, Artefakte, Chips, Crew) sind tabellarisch
 **Mechanik-Registry (M11):** Alle Mechanik-IDs (Waffen/Items/Chips/Crew/Artefakte)
 sind gesammelt in `systems/mechanics.gd` (Name, Beschreibung, Parameter, Wirkort).
 Neue Mechanik: Eintrag ergänzen + Dump neu laufen lassen
-(`GodotBinary --headless --path . --script res://tools/dump_mechanics.gd` →
+(`GodotBinary --headless --path . res://tools/dump_mechanics.tscn` →
 `docs/mechanics.json`) + `python3 tools/gen_data_doc.py`.
