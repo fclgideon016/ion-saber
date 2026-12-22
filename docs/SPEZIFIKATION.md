@@ -481,3 +481,12 @@ gefunden per Bot-Smoke-Run über Kampf + Werft + Chips).
   boss_hp_mult, keine Rampe). STATION = bestehende Werft; REPAIR_YARD und
   WRECK (Loot vs. Hinterhalt nach Gewichten) als neue Szenen. Die linearen
   Knotendaten (data/nodes/, NodeEventData/NodeEventsDB) sind entfernt.
+- **M11 Mechanik-Registry (Nutzerbeschluss „Registry + Logik, Artefakte mit
+  dabei“):** `systems/mechanics.gd` (class_name Mechanics) sammelt ALLE
+  Mechanik-IDs an EINEM Ort — Kategorien waffen/items/chips/crew/artefakte,
+  je Eintrag id/name/text/params/wirkort; die WERTE bleiben in den .tres
+  (Kanon M7a/M8a). Dump: `tools/dump_mechanics.gd` (headless Godot) schreibt
+  `docs/mechanics.json` (committed); `tools/gen_data_doc.py` liest das JSON
+  (Fallback: .tres-Parsing). M11b zieht die Logik (Waffen-match, Chip-opts,
+  Effekt-Kanäle) nach — player_ship/battlefield/run_state rufen dann nur
+  noch `Mechanics.*` auf.

@@ -12,6 +12,31 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "docs", "DATEN-UEBERSICHT.md")
+MECH_JSON = os.path.join(ROOT, "docs", "mechanics.json")
+
+
+def load_mechanics():
+    """Laedt docs/mechanics.json (M11-Dump aus systems/mechanics.gd).
+
+    Liefert (kategorien, eintraege) oder (None, None), wenn der Dump
+    fehlt — dann faellt das Skript auf .tres-Parsing zurueck.
+    """
+    import json
+    if not os.path.exists(MECH_JSON):
+        return None, None
+    with open(MECH_JSON, encoding="utf-8") as f:
+        doc = json.load(f)
+    return doc.get("kategorien", []), doc.get("eintraege", [])
+
+
+def mech_by_category(eintraege, kat):
+    return [e for e in eintraege or [] if e.get("kategorie") == kat]
+
+
+def fmt_params(params):
+    if not params:
+        return "—"
+    return ", ".join("%s = %s" % (k, v) for k, v in params.items())
 
 STAT_NAMES = [
     "Schaden", "Krit-Chance", "Krit-Schaden", "Angriffstempo", "Hülle",
@@ -108,7 +133,24 @@ def main():
     a("> **Anpassen:** Werte im Godot-Editor ändern (FileSystem-Dock → `data/…` →")
     a("> Inspector) oder die `.tres` direkt als Text editieren. Chips: die Werte")
     a("> `value_a`/`value_b` sind die EINE Quelle der Wahrheit (Kanon, M7a).")
+    a(">")
+    a("> **Mechanik-Registry (M11):** Alle Mechanik-IDs sind gesammelt in")
+    a("> `systems/mechanics.gd`; dieser Text nutzt den Dump `docs/mechanics.json`")
+    a("> (generiert via `tools/dump_mechanics.gd`, headless Godot). Fehlt der Dump,")
+    a("> fällt das Skript auf `.tres`-Parsing zurück.")
     a("")
+
+    kat_labels, eintraege = load_mechanics()
+    if eintraege is not None:
+        a("## Mechanik-Registry (systems/mechanics.gd, M11) — Übersicht")
+        a("")
+        a("| Kategorie | Einträge | Wirkung |")
+        a("|---|---:|---|")
+        for kat in kat_labels:
+            grp = mech_by_category(eintraege, kat["id"])
+            orte = sorted({e["wirkort"].split(" (")[0].split(" →")[0] for e in grp})
+            a("| %s | %d | %s |" % (kat["label"], len(grp), "; ".join(orte)))
+        a("")
 
     # ---- Waffen ------------------------------------------------------------
     a("## Waffen (data/weapons)")
@@ -130,13 +172,19 @@ def main():
     a("")
     a("### Waffen-Mechaniken im Detail")
     a("")
-    for top, _ in collect("weapons"):
-        mid = top.get("mechanic_id", "")
-        if mid and mid != '&""':
-            params = fmt_dict(top.get("mechanic_params", ""))
-            a("- **%s** (%s): %s — Parameter: `%s`" % (
-                unquote(top.get("display_name")), unquote(mid),
-                unquote(top.get("mechanic_text")), params))
+    waffen_mech = mech_by_category(eintraege, "waffen") if eintraege is not None else None
+    if waffen_mech:
+        for e in waffen_mech:
+            a("- **%s** (`%s`): %s" % (e["name"], e["id"], e["text"]))
+            a("  — Parameter: `%s` — wirkt in: %s" % (fmt_params(e["params"]), e["wirkort"]))
+    else:
+        for top, _ in collect("weapons"):
+            mid = top.get("mechanic_id", "")
+            if mid and mid != '&""':
+                params = fmt_dict(top.get("mechanic_params", ""))
+                a("- **%s** (%s): %s — Parameter: `%s`" % (
+                    unquote(top.get("display_name")), unquote(mid),
+                    unquote(top.get("mechanic_text")), params))
     a("")
     a("### Tier-Staffelung (global, `core/weapon_data.gd`)")
     a("")
@@ -162,18 +210,25 @@ def main():
             unquote(top.get("effect_id")), num(top.get("value_a", "0")),
             num(top.get("value_b", "0")), unquote(top.get("description", ""))))
     a("")
-    a("### Chip-Wirkung je effect_id (Code-Zuordnung, M7a)")
+    a("### Chip-Wirkung je effect_id (Code-Zuordnung, M7a/M11)")
     a("")
-    a("| effect_id | value_a | value_b | wirkt in |")
-    a("|---|---|---|---|")
-    a("| `crit` | +Krit-Chance (Punkte) | +Krit-Schaden (Punkte) | `battlefield.hit_enemy` |")
-    a("| `slow` | Gegner-Tempo −% | Dauer (s) | `battlefield.hit_enemy` |")
-    a("| `splash` | +% Schaden als Splash | — | `battlefield.hit_enemy` |")
-    a("| `shield_pierce` | ignoriert % des Schilds | — | `battlefield.hit_enemy` |")
-    a("| `lifesteal` | % des Schadens heilt | Heil-Cap pro Kampf | `battlefield.hit_enemy` |")
-    a("| `tempo` | +% Angriffstempo (Waffe) | −% Schaden (Trade-off) | `player_ship._try_fire` |")
-    a("| `cascade` | jeder N-te Schuss | −% Fremd-Abklingzeit | `player_ship._try_fire` |")
-    a("| `resonance` | +% Schaden je Treffer | max. Stapel je Kampf | `player_ship`/`battlefield` |")
+    chip_mech = mech_by_category(eintraege, "chips") if eintraege is not None else None
+    if chip_mech:
+        a("| effect_id | Parameter | wirkt in |")
+        a("|---|---|---|")
+        for e in chip_mech:
+            a("| `%s` | %s | %s |" % (e["id"], fmt_params(e["params"]), e["wirkort"]))
+    else:
+        a("| effect_id | value_a | value_b | wirkt in |")
+        a("|---|---|---|---|")
+        a("| `crit` | +Krit-Chance (Punkte) | +Krit-Schaden (Punkte) | `battlefield.hit_enemy` |")
+        a("| `slow` | Gegner-Tempo −% | Dauer (s) | `battlefield.hit_enemy` |")
+        a("| `splash` | +% Schaden als Splash | — | `battlefield.hit_enemy` |")
+        a("| `shield_pierce` | ignoriert % des Schilds | — | `battlefield.hit_enemy` |")
+        a("| `lifesteal` | % des Schadens heilt | Heil-Cap pro Kampf | `battlefield.hit_enemy` |")
+        a("| `tempo` | +% Angriffstempo (Waffe) | −% Schaden (Trade-off) | `player_ship._try_fire` |")
+        a("| `cascade` | jeder N-te Schuss | −% Fremd-Abklingzeit | `player_ship._try_fire` |")
+        a("| `resonance` | +% Schaden je Treffer | max. Stapel je Kampf | `player_ship`/`battlefield` |")
     a("")
 
     # ---- Items -------------------------------------------------------------

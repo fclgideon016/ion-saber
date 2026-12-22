@@ -7,6 +7,21 @@
 > **Anpassen:** Werte im Godot-Editor ändern (FileSystem-Dock → `data/…` →
 > Inspector) oder die `.tres` direkt als Text editieren. Chips: die Werte
 > `value_a`/`value_b` sind die EINE Quelle der Wahrheit (Kanon, M7a).
+>
+> **Mechanik-Registry (M11):** Alle Mechanik-IDs sind gesammelt in
+> `systems/mechanics.gd`; dieser Text nutzt den Dump `docs/mechanics.json`
+> (generiert via `tools/dump_mechanics.gd`, headless Godot). Fehlt der Dump,
+> fällt das Skript auf `.tres`-Parsing zurück.
+
+## Mechanik-Registry (systems/mechanics.gd, M11) — Übersicht
+
+| Kategorie | Einträge | Wirkung |
+|---|---:|---|
+| Waffen-Mechaniken | 7 | player_ship._try_fire |
+| Item-Effekte | 9 | RunState.effect_total; RunState.stats |
+| Chip-Effekte | 8 | battlefield.hit_enemy; player_ship._try_fire |
+| Crew-Boni | 5 | RunState.effect_total; RunState.reset_run |
+| Artefakt-Effekte | 5 | RunState.effect_total; RunState.stats; battlefield._chip_splash; battlefield.hit_enemy |
 
 ## Waffen (data/weapons)
 
@@ -26,13 +41,20 @@ Chip-Boni). Sockel je Tier: **T1 = 1, T2 = 2, T3 = 2, T4 = 3**
 
 ### Waffen-Mechaniken im Detail
 
-- **Bogen-Emitter** (chain_jump): Ketten-Übersprung: Springt auf bis zu 2 weitere Gegner über (je 65 % Schaden); jeder Übersprung überlädt das Ziel leicht (+15 % Schaden beim nächsten Treffer auf dieses Ziel). — Parameter: `max_jumps = 2, jump_mult = 0.65, overload_bonus = 15.0`
-- **Impuls-Repeater** (rhythm_salvo): Rhythmus-Salve: Jeder 4. Schuss feuert eine Doppelsalve (2x 80 % Schaden) und erhöht das Angriffstempo dieser Waffe bis Kampfende um +3 % (max. +30 %). — Parameter: `every_n = 4, salvo_mult = 0.8, tempo_per_proc = 3.0, tempo_max = 30.0`
-- **Phasen-Lanze** (focus_escalation): Fokus-Eskalation: Jeder ununterbrochene Treffer auf dasselbe Ziel steigert den Schaden um +20 % pro Stapel (max. +100 %); bei Zielwechsel bleibt die Hälfte der Stapel erhalten. — Parameter: `stack_bonus = 20.0, max_stacks = 5, keep_on_switch = 0.5`
-- **Schwerer Rail-Beschleuniger** (armor_piercing): Panzerbrecher-Impuls: +40 % Schaden gegen gegnerische Schilde; durchbricht ein Schuss ein Schild oder zerstört einen Gegner, wird die laufende Abklingzeit sofort um 50 % verkürzt. — Parameter: `shield_bonus_pct = 40.0, cooldown_cut_pct = 50.0`
-- **Siphon-Pulsar** (siphon): Energie-Absaugung: Stellt pro Treffer 2 eigenes Schild wieder her; bei bereits vollem Schild wird der Überschuss als +6 Bonus-Schaden auf denselben Treffer entladen. — Parameter: `shield_per_hit = 2.0, overflow_bonus_damage = 6.0`
-- **Streusalven-Werfer** (splitter_focus): Splitter-Fokus: Feuert 4 Mikro-Projektile auf zufällige Ziele; treffen mindestens 3 Projektile dasselbe Ziel, löst dort eine Sekundär-Detonation (10 Flächenschaden an allen Gegnern) aus. — Parameter: `projectiles = 4, detonation_min_hits = 3, detonation_damage = 10.0`
-- **Taktischer Taktgeber** (impulse_cascade): Impuls-Kaskade: Jeder 3. Schuss verkürzt die laufende Abklingzeit der Waffe im nächsten Slot um 25 % (bei Solo-Waffe die eigene nächste Abklingzeit um 25 %). — Parameter: `every_n = 3, cooldown_cut_pct = 25.0`
+- **Bogen-Emitter — Ketten-Übersprung** (`chain_jump`): Ketten-Übersprung: Springt auf bis zu 2 weitere Gegner über (je 65 % Schaden); jeder Übersprung überlädt das Ziel leicht (+15 % Schaden beim nächsten Treffer auf dieses Ziel).
+  — Parameter: `jump_mult = 0.65, max_jumps = 2` — wirkt in: player_ship._try_fire → battlefield (Ketten-Treffer)
+- **Impuls-Repeater — Rhythmus-Salve** (`rhythm_salvo`): Rhythmus-Salve: Jeder 4. Schuss feuert eine Doppelsalve (2x 80 % Schaden) und erhöht das Angriffstempo dieser Waffe bis Kampfende um +3 % (max. +30 %).
+  — Parameter: `every_n = 4, salvo_mult = 0.8, tempo_max = 30.0, tempo_per_proc = 3.0` — wirkt in: player_ship._try_fire (Doppelsalve + tempo_bonus)
+- **Phasen-Lanze — Fokus-Eskalation** (`focus_escalation`): Fokus-Eskalation: Jeder ununterbrochene Treffer auf dasselbe Ziel steigert den Schaden um +20 % pro Stapel (max. +100 %); bei Zielwechsel bleibt die Hälfte der Stapel erhalten.
+  — Parameter: `keep_on_switch = 0.5, max_stacks = 5, stack_bonus = 20.0` — wirkt in: player_ship._try_fire (fire_beam + focus_stacks)
+- **Schwerer Rail-Beschleuniger — Panzerbrecher-Impuls** (`armor_piercing`): Panzerbrecher-Impuls: +40 % Schaden gegen gegnerische Schilde; durchbricht ein Schuss ein Schild oder zerstört einen Gegner, wird die laufende Abklingzeit sofort um 50 % verkürzt.
+  — Parameter: `shield_bonus_pct = 40.0` — wirkt in: player_ship._try_fire (opts) + battlefield.hit_enemy (Schildbonus) + battlefield (Cooldown-Rabatt)
+- **Siphon-Pulsar — Energie-Absaugung** (`siphon`): Energie-Absaugung: Stellt pro Treffer 2 eigenes Schild wieder her; bei bereits vollem Schild wird der Überschuss als +6 Bonus-Schaden auf denselben Treffer entladen.
+  — Parameter: `overflow_bonus_damage = 6.0, siphon_gain = 2.0` — wirkt in: player_ship._try_fire (opts) + battlefield.hit_enemy (Schild-Gewinn/Überschuss)
+- **Streusalven-Werfer — Splitter-Fokus** (`splitter_focus`): Splitter-Fokus: Feuert 4 Mikro-Projektile auf zufällige Ziele; treffen mindestens 3 Projektile dasselbe Ziel, löst dort eine Sekundär-Detonation (10 Flächenschaden an allen Gegnern) aus.
+  — Parameter: `detonation_damage = 10.0, detonation_min_hits = 3, projectiles = 4` — wirkt in: player_ship._try_fire (Volley) + battlefield._splitter_check (Detonation)
+- **Taktischer Taktgeber — Impuls-Kaskade** (`impulse_cascade`): Impuls-Kaskade: Jeder 3. Schuss verkürzt die laufende Abklingzeit der Waffe im nächsten Slot um 25 % (bei Solo-Waffe die eigene nächste Abklingzeit um 25 %).
+  — Parameter: `cooldown_cut_pct = 25.0, every_n = 3` — wirkt in: player_ship._try_fire → _next_runtime (Cooldown-Kürzung)
 
 ### Tier-Staffelung (global, `core/weapon_data.gd`)
 
@@ -59,18 +81,18 @@ der Kampfcode liest ausschließlich diese Werte (`_chip_value`).
 | `splitter_chip` | Splitter-Chip | `splash` | 25 | 0 | Treffer dieser Waffe verursachen zusätzlich 25 % ihres Schadens als Splash an angrenzenden Gegnern. |
 | `turbo_chip` | Turbo-Chip | `tempo` | 15 | 10 | +15 % Angriffstempo für diese Waffe, aber −10 % Schaden. |
 
-### Chip-Wirkung je effect_id (Code-Zuordnung, M7a)
+### Chip-Wirkung je effect_id (Code-Zuordnung, M7a/M11)
 
-| effect_id | value_a | value_b | wirkt in |
-|---|---|---|---|
-| `crit` | +Krit-Chance (Punkte) | +Krit-Schaden (Punkte) | `battlefield.hit_enemy` |
-| `slow` | Gegner-Tempo −% | Dauer (s) | `battlefield.hit_enemy` |
-| `splash` | +% Schaden als Splash | — | `battlefield.hit_enemy` |
-| `shield_pierce` | ignoriert % des Schilds | — | `battlefield.hit_enemy` |
-| `lifesteal` | % des Schadens heilt | Heil-Cap pro Kampf | `battlefield.hit_enemy` |
-| `tempo` | +% Angriffstempo (Waffe) | −% Schaden (Trade-off) | `player_ship._try_fire` |
-| `cascade` | jeder N-te Schuss | −% Fremd-Abklingzeit | `player_ship._try_fire` |
-| `resonance` | +% Schaden je Treffer | max. Stapel je Kampf | `player_ship`/`battlefield` |
+| effect_id | Parameter | wirkt in |
+|---|---|---|
+| `shield_pierce` | pierce_pct = 35.0 | battlefield.hit_enemy (Schild-Absorption) |
+| `cascade` | cut_pct = 20.0, every_n = 4 | player_ship._try_fire (nach dem Schuss, kein Selbst-Trigger) |
+| `crit` | chance_bonus = 10.0, dmg_bonus = 25.0 | battlefield.hit_enemy (globaler Krit-Roll + Bonus aus opts) |
+| `slow` | dauer_s = 2.0, slow_pct = 12.0 | battlefield.hit_enemy → EnemyShip.apply_chip_slow |
+| `resonance` | max_stapel = 10.0, pro_stapel_pct = 5.0 | player_ship._try_fire (Multiplikator) + battlefield.hit_enemy (Stapel +1) |
+| `lifesteal` | cap_pro_kampf = 40.0, heil_pct = 8.0 | battlefield.hit_enemy (Heilung mit Kampf-Cap) |
+| `splash` | splash_pct = 25.0 | battlefield.hit_enemy → _chip_splash (Basis-Radius 120 px) |
+| `tempo` | schaden_malus_pct = 10.0, tempo_pct = 15.0 | player_ship._try_fire (Schadens-Malus) + Abklingzeit-Tick (_chip_tempo_pct) |
 
 ## Items (data/items) — Werft-Kauf, stapelbar
 

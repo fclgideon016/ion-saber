@@ -1,0 +1,385 @@
+{
+	"eintraege": [
+		{
+			"id": "chain_jump",
+			"kategorie": "waffen",
+			"name": "Bogen-Emitter — Ketten-Übersprung",
+			"params": {
+				"jump_mult": 0.65,
+				"max_jumps": 2
+			},
+			"text": "Ketten-Übersprung: Springt auf bis zu 2 weitere Gegner über (je 65 % Schaden); jeder Übersprung überlädt das Ziel leicht (+15 % Schaden beim nächsten Treffer auf dieses Ziel).",
+			"wirkort": "player_ship._try_fire → battlefield (Ketten-Treffer)"
+		},
+		{
+			"id": "rhythm_salvo",
+			"kategorie": "waffen",
+			"name": "Impuls-Repeater — Rhythmus-Salve",
+			"params": {
+				"every_n": 4,
+				"salvo_mult": 0.8,
+				"tempo_max": 30.0,
+				"tempo_per_proc": 3.0
+			},
+			"text": "Rhythmus-Salve: Jeder 4. Schuss feuert eine Doppelsalve (2x 80 % Schaden) und erhöht das Angriffstempo dieser Waffe bis Kampfende um +3 % (max. +30 %).",
+			"wirkort": "player_ship._try_fire (Doppelsalve + tempo_bonus)"
+		},
+		{
+			"id": "focus_escalation",
+			"kategorie": "waffen",
+			"name": "Phasen-Lanze — Fokus-Eskalation",
+			"params": {
+				"keep_on_switch": 0.5,
+				"max_stacks": 5,
+				"stack_bonus": 20.0
+			},
+			"text": "Fokus-Eskalation: Jeder ununterbrochene Treffer auf dasselbe Ziel steigert den Schaden um +20 % pro Stapel (max. +100 %); bei Zielwechsel bleibt die Hälfte der Stapel erhalten.",
+			"wirkort": "player_ship._try_fire (fire_beam + focus_stacks)"
+		},
+		{
+			"id": "armor_piercing",
+			"kategorie": "waffen",
+			"name": "Schwerer Rail-Beschleuniger — Panzerbrecher-Impuls",
+			"params": {
+				"shield_bonus_pct": 40.0
+			},
+			"text": "Panzerbrecher-Impuls: +40 % Schaden gegen gegnerische Schilde; durchbricht ein Schuss ein Schild oder zerstört einen Gegner, wird die laufende Abklingzeit sofort um 50 % verkürzt.",
+			"wirkort": "player_ship._try_fire (opts) + battlefield.hit_enemy (Schildbonus) + battlefield (Cooldown-Rabatt)"
+		},
+		{
+			"id": "siphon",
+			"kategorie": "waffen",
+			"name": "Siphon-Pulsar — Energie-Absaugung",
+			"params": {
+				"overflow_bonus_damage": 6.0,
+				"siphon_gain": 2.0
+			},
+			"text": "Energie-Absaugung: Stellt pro Treffer 2 eigenes Schild wieder her; bei bereits vollem Schild wird der Überschuss als +6 Bonus-Schaden auf denselben Treffer entladen.",
+			"wirkort": "player_ship._try_fire (opts) + battlefield.hit_enemy (Schild-Gewinn/Überschuss)"
+		},
+		{
+			"id": "splitter_focus",
+			"kategorie": "waffen",
+			"name": "Streusalven-Werfer — Splitter-Fokus",
+			"params": {
+				"detonation_damage": 10.0,
+				"detonation_min_hits": 3,
+				"projectiles": 4
+			},
+			"text": "Splitter-Fokus: Feuert 4 Mikro-Projektile auf zufällige Ziele; treffen mindestens 3 Projektile dasselbe Ziel, löst dort eine Sekundär-Detonation (10 Flächenschaden an allen Gegnern) aus.",
+			"wirkort": "player_ship._try_fire (Volley) + battlefield._splitter_check (Detonation)"
+		},
+		{
+			"id": "impulse_cascade",
+			"kategorie": "waffen",
+			"name": "Taktischer Taktgeber — Impuls-Kaskade",
+			"params": {
+				"cooldown_cut_pct": 25.0,
+				"every_n": 3
+			},
+			"text": "Impuls-Kaskade: Jeder 3. Schuss verkürzt die laufende Abklingzeit der Waffe im nächsten Slot um 25 % (bei Solo-Waffe die eigene nächste Abklingzeit um 25 %).",
+			"wirkort": "player_ship._try_fire → _next_runtime (Cooldown-Kürzung)"
+		},
+		{
+			"id": "credits_mult",
+			"kategorie": "items",
+			"name": "Bergungs-Scanner / Fracht-Gondel — Credits-Multiplikator",
+			"params": {
+				"bergungs_scanner": 0.1,
+				"fracht_gondel": 0.15
+			},
+			"text": "+10 % (Scanner) bzw. +15 % (Gondel) Credits nach Kämpfen, pro Stapel; die Item-Stat-Nachteile (−5 Hülle / −4 Schild) stehen im .tres.",
+			"wirkort": "RunState.effect_total → battlefield._kill_enemy (Kill-Credits)"
+		},
+		{
+			"id": "node_reward_mult",
+			"kategorie": "items",
+			"name": "Knoten-Manifest — Knotenbelohnungs-Multiplikator",
+			"params": {
+				"wert_pro_stapel": 0.2
+			},
+			"text": "+20 % Knotenbelohnung pro Stapel (−6 max. Hülle als Nachteil im .tres).",
+			"wirkort": "RunState.effect_total → main (Knotenbelohnung nach Kampf)"
+		},
+		{
+			"id": "fokus_linse",
+			"kategorie": "items",
+			"name": "Fokus-Linse — reine Stat-Modifier",
+			"params": {},
+			"text": "+18 % Krit-Schaden und +5 % Schaden, aber −4 % Angriffstempo.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "kondensator_bank",
+			"kategorie": "items",
+			"name": "Kondensator-Bank — reine Stat-Modifier",
+			"params": {},
+			"text": "+10 max. Schild und +1 Schildregen/s, aber −5 max. Hülle.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "notfall_reparaturdrohne",
+			"kategorie": "items",
+			"name": "Notfall-Reparaturdrohne — reine Stat-Modifier",
+			"params": {},
+			"text": "+1,2 Hüllenregen/s und +8 max. Hülle, aber −0,8 Schildregen/s.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "reaktiv_panzerung",
+			"kategorie": "items",
+			"name": "Reaktiv-Panzerung — reine Stat-Modifier",
+			"params": {},
+			"text": "+12 max. Hülle und +0,8 Hüllenregen/s, aber −3 % Angriffstempo.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "reflektor_spiegelplatte",
+			"kategorie": "items",
+			"name": "Reflektor-Spiegelplatte — reine Stat-Modifier",
+			"params": {},
+			"text": "+12 Reflektor und +6 max. Schild, aber −3 % Schaden.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "turbinen_injektor",
+			"kategorie": "items",
+			"name": "Turbinen-Injektor — reine Stat-Modifier",
+			"params": {},
+			"text": "+10 % Angriffstempo für alle Waffen, aber −4 % Krit-Schaden.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "uebertaktete_zieloptik",
+			"kategorie": "items",
+			"name": "Übertaktete Zieloptik — reine Stat-Modifier",
+			"params": {},
+			"text": "+8 % Schaden und +5 % Krit-Chance, aber −4 max. Schild.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "shield_pierce",
+			"kategorie": "chips",
+			"name": "Brecher-Chip — Schild-Durchdringung",
+			"params": {
+				"pierce_pct": 35.0
+			},
+			"text": "Diese Waffe ignoriert 35 % des Gegner-Schilds.",
+			"wirkort": "battlefield.hit_enemy (Schild-Absorption)"
+		},
+		{
+			"id": "cascade",
+			"kategorie": "chips",
+			"name": "Kaskaden-Chip — Fremd-Abklingzeit kürzen",
+			"params": {
+				"cut_pct": 20.0,
+				"every_n": 4
+			},
+			"text": "Jeder 4. Schuss dieser Waffe verkürzt die laufende Abklingzeit ALLER anderen Waffen um 20 %.",
+			"wirkort": "player_ship._try_fire (nach dem Schuss, kein Selbst-Trigger)"
+		},
+		{
+			"id": "crit",
+			"kategorie": "chips",
+			"name": "Krit-Chip — Waffen-lokaler Krit-Bonus",
+			"params": {
+				"chance_bonus": 10.0,
+				"dmg_bonus": 25.0
+			},
+			"text": "+10 Krit-Chance und +25 Krit-Schaden für diese Waffe.",
+			"wirkort": "battlefield.hit_enemy (globaler Krit-Roll + Bonus aus opts)"
+		},
+		{
+			"id": "slow",
+			"kategorie": "chips",
+			"name": "Kryo-Chip — Ziel verlangsamen",
+			"params": {
+				"dauer_s": 2.0,
+				"slow_pct": 12.0
+			},
+			"text": "Treffer dieser Waffe verlangsamen das Angriffstempo des Ziels um 12 % für 2 s (Cap: ein Slow pro Ziel).",
+			"wirkort": "battlefield.hit_enemy → EnemyShip.apply_chip_slow"
+		},
+		{
+			"id": "resonance",
+			"kategorie": "chips",
+			"name": "Resonanz-Chip — Schaden je Treffer",
+			"params": {
+				"max_stapel": 10.0,
+				"pro_stapel_pct": 5.0
+			},
+			"text": "Jeder Treffer erhöht den Schaden dieser Waffe bis Kampfende um +5 % (max. 10 Stapel, Reset bei Kampfstart).",
+			"wirkort": "player_ship._try_fire (Multiplikator) + battlefield.hit_enemy (Stapel +1)"
+		},
+		{
+			"id": "lifesteal",
+			"kategorie": "chips",
+			"name": "Saug-Chip — Schaden heilt",
+			"params": {
+				"cap_pro_kampf": 40.0,
+				"heil_pct": 8.0
+			},
+			"text": "8 % des Schadens dieser Waffe heilen die Hülle (max. 40 HP pro Kampf).",
+			"wirkort": "battlefield.hit_enemy (Heilung mit Kampf-Cap)"
+		},
+		{
+			"id": "splash",
+			"kategorie": "chips",
+			"name": "Splitter-Chip — Flächenschaden",
+			"params": {
+				"splash_pct": 25.0
+			},
+			"text": "Treffer dieser Waffe verursachen zusätzlich 25 % ihres Schadens als Splash an angrenzenden Gegnern.",
+			"wirkort": "battlefield.hit_enemy → _chip_splash (Basis-Radius 120 px)"
+		},
+		{
+			"id": "tempo",
+			"kategorie": "chips",
+			"name": "Turbo-Chip — Tempo-Trade-off",
+			"params": {
+				"schaden_malus_pct": 10.0,
+				"tempo_pct": 15.0
+			},
+			"text": "+15 % Angriffstempo für diese Waffe, aber −10 % Schaden.",
+			"wirkort": "player_ship._try_fire (Schadens-Malus) + Abklingzeit-Tick (_chip_tempo_pct)"
+		},
+		{
+			"id": "kapitaen",
+			"kategorie": "crew",
+			"name": "B. Vega — Kapitän",
+			"params": {
+				"bonus_percent": true,
+				"bonus_stat": "DAMAGE",
+				"bonus_value": 0.0
+			},
+			"text": "Stat-Kanal: +0 % Schaden (StatType DAMAGE) — Werte im .tres (bonus_value) hochsetzen, um zu wirken.",
+			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+		},
+		{
+			"id": "waffenoffizier",
+			"kategorie": "crew",
+			"name": "S. Marlowe — Waffenoffizier",
+			"params": {
+				"bonus_percent": true,
+				"bonus_stat": "ATTACK_SPEED",
+				"bonus_value": 0.0
+			},
+			"text": "Stat-Kanal: +0 % Angriffstempo (StatType ATTACK_SPEED).",
+			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+		},
+		{
+			"id": "navigator",
+			"kategorie": "crew",
+			"name": "J. Ara — Navigator",
+			"params": {
+				"bonus_percent": true,
+				"bonus_stat": "SHIELD_REGEN",
+				"bonus_value": 0.0
+			},
+			"text": "Stat-Kanal: +0 % Schildregen (StatType SHIELD_REGEN).",
+			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+		},
+		{
+			"id": "ingenieur",
+			"kategorie": "crew",
+			"name": "R. Okonkwo — Ingenieur",
+			"params": {
+				"bonus_percent": true,
+				"bonus_stat": "HULL_REGEN",
+				"bonus_value": 0.0
+			},
+			"text": "Stat-Kanal: +0 % Hüllenregen (StatType HULL_REGEN).",
+			"wirkort": "RunState.reset_run (StatModifier) + RunState.crew_effect"
+		},
+		{
+			"id": "funker",
+			"kategorie": "crew",
+			"name": "T. Idris — Funker",
+			"params": {
+				"bonus_effect_id": "credits_mult",
+				"bonus_value": 0.0
+			},
+			"text": "Wirtschaftskanal: +0 % Credits (effect_id credits_mult) — wirkt über RunState.effect_total.",
+			"wirkort": "RunState.effect_total → battlefield._kill_enemy"
+		},
+		{
+			"id": "aegis_inverter",
+			"kategorie": "artefakte",
+			"name": "Aegis-Inverter — Reflektor-Trade-off",
+			"params": {
+				"reflektor_pct": 100.0,
+				"schildregen_flat": -100.0
+			},
+			"text": "Reflektor +100 % — erlittener Schaden wird zur Hälfte zurückgespiegelt; dafür fällt der Schildregen auf 0.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		},
+		{
+			"id": "instabiler_resonanzkern",
+			"kategorie": "artefakte",
+			"name": "Instabiler Resonanzkern — Selbstschaden",
+			"params": {
+				"self_damage": 3.0,
+				"self_damage_chance": 10.0
+			},
+			"text": "+100 % Schaden; jeder eigene Treffer hat 10 % Chance, 3 Hülle Selbstschaden zu verursachen.",
+			"wirkort": "battlefield.hit_enemy (Selbstschaden-Roll je Treffer)"
+		},
+		{
+			"id": "kaskaden_kondensator",
+			"kategorie": "artefakte",
+			"name": "Kaskaden-Kondensator — Splash-Radius",
+			"params": {
+				"splash_radius": 0.8
+			},
+			"text": "Splitter-Splash-Radius +80 %, aber Angriffstempo −10 %.",
+			"wirkort": "battlefield._chip_splash (Radius-Faktor)"
+		},
+		{
+			"id": "schrott_alchemist",
+			"kategorie": "artefakte",
+			"name": "Schrott-Alchemist — Kill-Credits-Trade-off",
+			"params": {
+				"kill_credits": 0.5,
+				"node_reward": -0.5
+			},
+			"text": "+50 % Credits je Abschuss, aber −50 % Knotenbelohnung.",
+			"wirkort": "RunState.effect_total → Kill-Credits + Knotenbelohnung"
+		},
+		{
+			"id": "ueberladungs_relais",
+			"kategorie": "artefakte",
+			"name": "Überladungs-Relais — Tempo/Hülle-Trade-off",
+			"params": {
+				"angriffstempo_pct": 40.0,
+				"huelle_pct": -25.0
+			},
+			"text": "+40 % Angriffstempo, aber −25 % maximale Hülle.",
+			"wirkort": "RunState.stats (StatModifier, kein Effekt-Kanal)"
+		}
+	],
+	"generator": "tools/dump_mechanics.gd",
+	"hinweis": "Automatisch generiert — NICHT von Hand editieren. Registry in systems/mechanics.gd ändern und den Dump neu laufen lassen.",
+	"kategorien": [
+		{
+			"id": "waffen",
+			"label": "Waffen-Mechaniken"
+		},
+		{
+			"id": "items",
+			"label": "Item-Effekte"
+		},
+		{
+			"id": "chips",
+			"label": "Chip-Effekte"
+		},
+		{
+			"id": "crew",
+			"label": "Crew-Boni"
+		},
+		{
+			"id": "artefakte",
+			"label": "Artefakt-Effekte"
+		}
+	],
+	"quelle": "systems/mechanics.gd (Mechanics.REGISTRY)"
+}

@@ -133,9 +133,12 @@ data/       .tres-Daten: enemies/ groups/ weapons/ items/ chips/ artifacts/
             crew/ (M8b) maps/ (M10: Sektor-Graphen) + run_config.tres (M8a)
 systems/    M8d: combat_system, economy_system, map_system (real) +
             morale_system, reputation_system, meta_base_system (Phase-3-Stubs)
+            mechanics.gd (M11): Mechanik-Registry — ALLE Waffen-/Item-/Chip-/
+            Crew-/Artefakt-Mechaniken mit Name/Beschreibung/Parametern/Wirkort
 assets/     Pixel-Art-Sprites (Art-Déco-Palette, aus tools/gen_sprites.py)
 tools/      gen_sprites.py — Pixel-Sprite-Pipeline (Pillow) · gen_data_doc.py —
-            Daten-Übersicht-Generator
+            Daten-Übersicht-Generator · dump_mechanics.gd — Mechanik-Registry als
+            docs/mechanics.json (headless Godot, M11)
 battle/     Kampffeld, Schiffe, Projektile, VFX, Hauptszenen-Logik
 ui/         Art-Déco-Theme-Helper + Ansichts-Logik + @tool-Deco-Klassen
 scenes/ui/  M6/M8: Ansichten als .tscn (siehe Tabelle unten)
@@ -176,3 +179,9 @@ Die verbindliche Spec liegt als Google-Dokument vor („Ion Saber – Gesamtspez
 Alle anpassbaren Werte (Waffen, Items, Artefakte, Chips, Crew) sind tabellarisch in
 `docs/DATEN-UEBERSICHT.md` dokumentiert — auto-generiert durch
 `python3 tools/gen_data_doc.py`, nach Daten-Änderungen neu generieren und mitscommitten.
+
+**Mechanik-Registry (M11):** Alle Mechanik-IDs (Waffen/Items/Chips/Crew/Artefakte)
+sind gesammelt in `systems/mechanics.gd` (Name, Beschreibung, Parameter, Wirkort).
+Neue Mechanik: Eintrag ergänzen + Dump neu laufen lassen
+(`GodotBinary --headless --path . --script res://tools/dump_mechanics.gd` →
+`docs/mechanics.json`) + `python3 tools/gen_data_doc.py`.
